@@ -72,7 +72,7 @@ export function initSiteMotion() {
     root.querySelectorAll(PANEL_SELECTOR).forEach((el) => candidates.push(el));
     for (const panel of candidates) {
       // Las páginas con el diseño de la demo v3 (.v3) traen su propio movimiento
-      if (panel.hasAttribute("data-scroll-panel") || panel.closest(".v3")) continue;
+      if (panel.hasAttribute("data-scroll-panel") || panel.closest(".v3") || panel.closest(".admin-shell")) continue;
       panel.setAttribute("data-scroll-panel", "");
       const siblings = panel.parentElement?.querySelectorAll(":scope > section, :scope > [data-testid^=\"section-\"]");
       const index = siblings ? Array.from(siblings).indexOf(panel) : 0;
