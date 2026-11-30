@@ -167,3 +167,25 @@ test("rich document justification respects mixed marks, explicit breaks and PDF 
   const fonts = new Set(sample.pages.flatMap(page => page.flatMap(line => line.fragments.map(fragment => fragment.fontName))));
   assert(fonts.size >= 4, "The PDF retains heading, regular, bold and italic fonts");
 });
+
+test("long unbroken text wraps at the letterhead width without shrinking the body font", async () => {
+  const sourceText = "A".repeat(1400);
+  const pdfBytes = await createBrandedPdf({
+    title: "",
+    sourceText,
+    mode: "preserve",
+    template: "clasica-carta",
+  });
+  const parsed = await getDocument({ data: new Uint8Array(pdfBytes), standardFontDataUrl, useSystemFonts: true, verbosity: 0 }).promise;
+  try {
+    const pages = await readLines(parsed);
+    const bodyLines = pages.flat().filter(line => line.text.length > 0);
+    assert(bodyLines.length > 1, "A long token must wrap into multiple lines");
+    for (const line of bodyLines) {
+      assert(Math.abs(line.fragments[0].size - 11) < 0.01, "The body font stays at 11pt");
+      assert(line.end <= 551, "Wrapped text stays inside the letterhead content width");
+    }
+  } finally {
+    await parsed.destroy();
+  }
+});

@@ -67,7 +67,7 @@ export function DocumentRichTextEditor({
         "aria-label": label,
         "aria-describedby": helpId,
         "aria-multiline": "true",
-        class: "min-h-60 max-w-full break-words px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#145385] [&_p]:!text-justify [&_p+p]:mt-2 [&_h2]:!text-left [&_h2]:mb-1 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:!text-left [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:text-base [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-s-2 [&_blockquote]:border-[#8CC63F] [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_a]:text-[#145385] [&_a]:underline",
+        class: "min-h-60 w-full min-w-0 max-w-full break-words whitespace-pre-wrap [overflow-wrap:anywhere] [word-break:break-word] px-4 py-3 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#145385] [&_p]:!text-justify [&_p]:break-words [&_p]:[overflow-wrap:anywhere] [&_p]:[word-break:break-word] [&_p+p]:mt-2 [&_h2]:!text-left [&_h2]:mb-1 [&_h2]:mt-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h3]:!text-left [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:text-base [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_blockquote]:my-3 [&_blockquote]:border-s-2 [&_blockquote]:border-[#8CC63F] [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_a]:text-[#145385] [&_a]:underline",
       },
     },
     onUpdate: ({ editor }) => {
@@ -132,9 +132,9 @@ export function DocumentRichTextEditor({
   return <div className="space-y-2">
     <p className="text-sm font-medium">Contenido</p>
     <p id={helpId} className="text-xs text-muted-foreground">
-      Escribe o pega el texto con formato. Selecciona texto para añadir un enlace.
+      Escribe o pega el texto con formato. Las líneas muy largas se envuelven sin cambiar el tamaño del texto. Selecciona texto para añadir un enlace.
     </p>
-    <div className="rounded-md border bg-background">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-md border bg-background">
       <div className="flex flex-wrap gap-0.5 border-b bg-muted/40 p-1.5" role="group" aria-label="Formato del documento">
         {controls.map(({ label, text, icon: Icon, active, unavailable, run }) => (
           <Button type="button" key={label} variant="ghost" size="sm" disabled={disabled || unavailable}
