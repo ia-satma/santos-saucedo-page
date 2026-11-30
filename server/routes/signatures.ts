@@ -7,7 +7,7 @@ import { authMiddleware, requireRole } from "../auth";
 import { db } from "../db";
 import { appStorageObjectKeyFromPath, deleteAppStorageObject, downloadAppStorageObject, uploadAppStorageObject } from "../replitStorage";
 import { emailSignatures } from "@shared/schema";
-import { createSignatureGenerator, normalizeSignatureData, type SignatureData } from "@shared/signatureGenerator";
+import { createSignatureGenerator, normalizeSignatureData, signatureIds, type SignatureData } from "@shared/signatureGenerator";
 import { consumeRateLimit } from "../security/rateLimit";
 
 const dataSchema = z.object({
@@ -17,7 +17,7 @@ const dataSchema = z.object({
 }).strict();
 const payloadSchema = z.object({
   label: z.string().trim().min(1).max(120),
-  templateId: z.string().regex(/^(0[1-9]|1[0-2])$/),
+  templateId: z.string().refine((value) => signatureIds.includes(value), "La plantilla de firma no está disponible."),
   data: dataSchema,
   photoUrl: z.string().trim().max(1000).nullable().optional(),
 }).strict();

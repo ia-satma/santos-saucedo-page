@@ -35,7 +35,8 @@ await deleteAppStorageObject(sourceKey);
 const data = { name: "QA Firma", role: "Directora", phone: "+52 81 5555 0000", email: "qa@example.test", addr1: "Calle QA 1", addr2: "Monterrey, NL", tagline: "DERECHO LABORAL", since: "Desde 2026", linkedin: "https://linkedin.com/qa", facebook: "", web: "qa.example.test", instagram: "@qa" };
 async function call(path: string, init: RequestInit = {}) { return fetch(base + path, { ...init, headers: { Authorization: `Bearer ${token}`, ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers || {}) } }); }
 const unauthorized = await fetch(`${base}/api/admin/signatures`); assert.equal(unauthorized.status, 401);
-const createdResponse = await call("/api/admin/signatures", { method: "POST", body: JSON.stringify({ label: "QA signature", templateId: "12", data }) });
+const invalidTemplateResponse = await call("/api/admin/signatures", { method: "POST", body: JSON.stringify({ label: "Invalid template", templateId: "19", data }) }); assert.equal(invalidTemplateResponse.status, 400);
+const createdResponse = await call("/api/admin/signatures", { method: "POST", body: JSON.stringify({ label: "QA signature", templateId: "18", data }) });
 const createdText = await createdResponse.text(); assert.equal(createdResponse.status, 201); const created = JSON.parse(createdText); assert.match(created.id, /^[0-9a-f-]{36}$/);
 const detailResponse = await call(`/api/admin/signatures/${created.id}`); assert.equal(detailResponse.status, 200); const detail = await detailResponse.json(); assert.match(detail.document, /http:\/\/127\.0\.0\.1.*\/signatures\/assets\//); assert.match(detail.document, /QA Firma/);
 const downloadResponse = await call(created.downloadUrl); assert.equal(downloadResponse.status, 200); assert.match(downloadResponse.headers.get("content-disposition") || "", /attachment/); assert.match(await downloadResponse.text(), /QA Firma/);

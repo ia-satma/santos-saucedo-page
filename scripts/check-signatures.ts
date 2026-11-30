@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { activeSignatureIds, createSignatureGenerator, signatureIds } from "../shared/signatureGenerator";
+import { activeSignatureIds, createSignatureGenerator, signatureIds, signatureSize } from "../shared/signatureGenerator";
 
-assert.deepEqual(signatureIds, ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]);
-assert.deepEqual(activeSignatureIds, ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"]);
+assert.deepEqual(signatureIds, ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
+assert.deepEqual(activeSignatureIds, ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"]);
+assert.deepEqual(signatureSize("03"), [600, 310]);
+assert.deepEqual(signatureSize("11"), [600, 310]);
+assert.deepEqual(signatureSize("12"), [640, 370]);
+assert.deepEqual(signatureSize("18"), [640, 280]);
 const generator = createSignatureGenerator({
   assetsUrl: "https://cms.example.test/signatures/assets/",
   data: {
@@ -27,7 +31,7 @@ for (const id of signatureIds) {
   assert.match(html, /Prueba &lt;CMS&gt;/);
   if (html.includes('alt="LinkedIn"')) assert.match(html, /href="https:\/\/linkedin\.example\/test"[^>]*target="_blank"/);
   if (html.includes('alt="Facebook"')) assert.match(html, /href="https:\/\/facebook\.example\/test"[^>]*target="_blank"/);
-  if (id === "12") {
+  if (Number(id) >= 12) {
     assert.match(html, /href="https:\/\/qa\.example\.test"/);
   }
 }

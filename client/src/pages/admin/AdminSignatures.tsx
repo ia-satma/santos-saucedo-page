@@ -5,7 +5,7 @@ import html2canvas from "html2canvas";
 import { adminApiRequest, readAdminJson, useAdminAuth } from "@/lib/adminAuth";
 import { uploadAdminMedia } from "@/lib/adminMediaUpload";
 import { queryClient } from "@/lib/queryClient";
-import { activeSignatureDescriptions, activeSignatureIds, createSignatureGenerator, signatureDefaults, type SignatureData } from "@shared/signatureGenerator";
+import { activeSignatureDescriptions, activeSignatureIds, createSignatureGenerator, signatureDefaults, signatureSize, type SignatureData } from "@shared/signatureGenerator";
 
 type SavedSignature = { id: string; label: string; templateId: string; data: SignatureData; photoUrl: string | null; updatedAt: string | null; downloadUrl: string };
 type FormState = { label: string; templateId: string; data: SignatureData; photoUrl: string | null };
@@ -229,8 +229,7 @@ function gmailImageMarkup(imageUrl: string, width: number, height: number, data:
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${width}" style="width:${width}px;border-collapse:collapse;font-family:Arial,sans-serif;"><tr><td style="padding:0;line-height:0;"><img src="${escapeHtml(imageUrl)}" alt="Firma de ${escapeHtml(data.name)}" width="${width}" height="${height}" style="display:block;width:${width}px;height:${height}px;border:0;"></td></tr><tr><td style="padding:5px 0 0;font-size:11px;line-height:16px;color:#0b2850;">${links}</td></tr></table>`;
 }
 async function copyExactSignatureForGmail(html: string, id: string, data: SignatureData, onStage?: (stage: string) => void) {
-  const width = id === "12" ? 640 : 600;
-  const height = id === "12" ? 370 : 250;
+  const [width, height] = signatureSize(id);
   let imageUrl = gmailImageCache.get(html);
   if (imageUrl) {
     onStage?.("Copiando la firma y sus enlaces…");
@@ -271,7 +270,7 @@ export default function AdminSignatures() {
   const edit = (item: SavedSignature) => { setEditingId(item.id); setForm({ label: item.label, templateId: item.templateId, data: { ...signatureDefaults, ...item.data }, photoUrl: item.photoUrl }); setNotice(""); setError(""); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const save = async () => {
     setBusy(true); setError(""); setNotice("");
-    try { const method = editingId ? "PUT" : "POST"; const url = editingId ? `/api/admin/signatures/${editingId}` : "/api/admin/signatures"; const saved = await readAdminJson<SavedSignature>(await adminApiRequest(method, url, form), "No se pudo guardar la firma."); setEditingId(saved.id); setNotice(`Firma guardada. Hay 11 diseños disponibles. Descarga actual: Firma ${saved.templateId}.`); await queryClient.invalidateQueries({ queryKey: ["/api/admin/signatures"] }); }
+    try { const method = editingId ? "PUT" : "POST"; const url = editingId ? `/api/admin/signatures/${editingId}` : "/api/admin/signatures"; const saved = await readAdminJson<SavedSignature>(await adminApiRequest(method, url, form), "No se pudo guardar la firma."); setEditingId(saved.id); setNotice(`Firma guardada. Hay 18 diseños disponibles. Descarga actual: Firma ${saved.templateId}.`); await queryClient.invalidateQueries({ queryKey: ["/api/admin/signatures"] }); }
     catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
   const remove = async (id: string) => {
@@ -307,7 +306,7 @@ export default function AdminSignatures() {
         .finally(() => { setBusy(false); setGmailStage(""); });
     }
     if (action === "download") downloadBlob(sourceDocument, `firma-${id}.html`);
-    if (action === "image") void downloadSignaturePng(sourceDocument, `firma-${id}.png`, id === "12" ? 640 : 600, id === "12" ? 370 : 250).then(() => setNotice(`Imagen PNG de la firma ${id} descargada.`)).catch((error: Error) => setError(error.message));
+    if (action === "image") { const [width, height] = signatureSize(id); void downloadSignaturePng(sourceDocument, `firma-${id}.png`, width, height).then(() => setNotice(`Imagen PNG de la firma ${id} descargada.`)).catch((error: Error) => setError(error.message)); }
   };
   if (!auth.isLoading && !auth.isAuthenticated) return null;
 
@@ -317,7 +316,7 @@ export default function AdminSignatures() {
         <div className="signature-sidebar-heading">
           <p className="signature-kicker">Santos Saucedo · Firmas</p>
           <h1>Datos de la firma</h1>
-          <p>El catálogo activo ofrece 11 diseños listos para usar.</p>
+          <p>El catálogo activo ofrece 18 diseños listos para usar.</p>
         </div>
         <div className="signature-sidebar-scroll">
           {groups.map((group) => (
@@ -346,7 +345,7 @@ export default function AdminSignatures() {
 
       <section className="signature-editor-catalog">
         <header className="signature-catalog-header">
-          <div><p className="signature-catalog-eyebrow">Editor de firmas</p><h2>{form.data.name || "Nueva firma"}</h2><p>11 plantillas activas · 600 × 250 px · imágenes a 2x</p><p className="signature-catalog-save-help">Elige un diseño para editarlo. Para Gmail usa «Copiar firma para Gmail»: conserva el diseño original y sus enlaces. «Copiar código fuente» y «Descargar .html» sirven para abrir el archivo en un navegador; Gmail no permite subir un archivo HTML directamente.</p></div>
+          <div><p className="signature-catalog-eyebrow">Editor de firmas</p><h2>{form.data.name || "Nueva firma"}</h2><p>18 plantillas activas · tamaños originales · imágenes a 2x</p><p className="signature-catalog-save-help">Elige un diseño para editarlo. Para Gmail usa «Copiar firma para Gmail»: conserva el diseño original y sus enlaces. «Copiar código fuente» y «Descargar .html» sirven para abrir el archivo en un navegador; Gmail no permite subir un archivo HTML directamente.</p></div>
           <div className="signature-catalog-actions"><button type="button" className="signature-outline-action" onClick={reset}><PlusIcon /> Nueva</button><button type="button" className="signature-save-action" disabled={busy} onClick={() => void save()}>{busy ? "Guardando…" : editingId ? "Actualizar firma" : "Guardar firma"}</button></div>
         </header>
         {gmailStage && <div role="status" aria-live="polite" className="signature-rendering-status"><span className="signature-rendering-spinner" aria-hidden="true" /> <span>{gmailStage}</span></div>}
@@ -358,9 +357,10 @@ export default function AdminSignatures() {
             const templateHtml = generator.build(id);
             const isSelected = form.templateId === id;
             const isCodeOpen = codeOpen === id;
+            const [width, height] = signatureSize(id);
             return <article className={`signature-template-card ${isSelected ? "is-selected" : ""}`} key={id}>
               <header className="signature-template-card-header"><button type="button" className="signature-template-title" aria-pressed={isSelected} onClick={() => setForm((old) => ({ ...old, templateId: id }))}><span>Firma {id}</span><small>{activeSignatureDescriptions[id]}</small>{isSelected && <em>Seleccionada para guardar y descargar</em>}</button><button type="button" className="signature-open-template" onClick={() => setForm((old) => ({ ...old, templateId: id }))}>Abrir <ArrowTopRightIcon /></button></header>
-              <div className="signature-template-preview"><iframe title={`Vista previa de Firma ${id}`} sandbox="allow-same-origin" srcDoc={templateHtml} className={Number(id) === 12 ? "signature-iframe signature-iframe-tall" : "signature-iframe"} /></div>
+              <div className="signature-template-preview"><iframe title={`Vista previa de Firma ${id}`} sandbox="allow-same-origin" srcDoc={templateHtml} className="signature-iframe" style={{ width, height, flexBasis: width }} /></div>
               <footer className="signature-template-card-footer"><button type="button" className="signature-copy-rich" disabled={busy} onClick={() => actionFor(id, "rich")}><CopyIcon /> Copiar firma para Gmail</button><button type="button" className="signature-copy-html" onClick={() => actionFor(id, "html")}><CodeIcon /> Copiar código fuente</button><button type="button" className="signature-download" onClick={() => actionFor(id, "download")}><DownloadIcon /> Descargar .html</button><button type="button" className="signature-download signature-image-download" onClick={() => actionFor(id, "image")}><ImageIcon /> Descargar PNG</button><button type="button" className="signature-view-code" onClick={() => setCodeOpen(isCodeOpen ? null : id)}>{isCodeOpen ? "Ocultar código" : "Ver código"}</button></footer>
               {isCodeOpen && <pre className="signature-code-block"><code>{templateHtml}</code></pre>}
             </article>;

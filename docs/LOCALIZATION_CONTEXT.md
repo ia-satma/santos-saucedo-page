@@ -70,7 +70,7 @@ Si Replit propone una migración, se revisa todo el SQL antes de aprobar. Si la 
 
 ## Editor de firmas de correo
 
-- El panel está en `/admin/signatures` y se limita a cuentas con permiso de medios. Incluye las 12 plantillas del ZIP de referencia, vista previa, edición de datos, carga de fotografía, copia de HTML, copia enriquecida y descarga.
+- El panel está en `/admin/signatures` y se limita a cuentas con permiso de medios. Incluye las 18 plantillas del paquete v2, vista previa con el tamaño original, edición de datos, carga de fotografía, copia de HTML, copia enriquecida y descarga.
 - Las plantillas viven en `shared/signatureTemplates.ts`; `shared/signatureGenerator.ts` es el generador compartido entre frontend y servidor. Los recursos visuales publicados están en `client/public/signatures/assets/`.
 - Las firmas se guardan en `email_signatures`. El documento HTML generado por el servidor se almacena en App Storage como `public/media/signature-<id>.html`. La descarga usa `GET /api/admin/signatures/:id/download`, autenticación y `Content-Disposition: attachment`.
 - Las fotografías pasan por la biblioteca de medios existente, con validación y escaneo, y se guardan en App Storage antes de asociarse a una firma. El servidor no acepta HTML arbitrario del navegador y regenera el documento desde la plantilla y los campos validados.
@@ -78,12 +78,12 @@ Si Replit propone una migración, se revisa todo el SQL antes de aprobar. Si la 
 
 ## Actualización del editor de firmas — 10 de noviembre de 2026
 
-- El editor publicado usa un panel de datos navy a la izquierda y un catálogo de las 12 plantillas a la derecha. El layout respeta el ancho real de `.admin-main-column`, por lo que la navegación global no cubre el formulario ni las vistas previas.
+- El editor publicado usa un panel de datos navy a la izquierda y un catálogo de las 18 plantillas a la derecha. El layout respeta el ancho real de `.admin-main-column`, por lo que la navegación global no cubre el formulario ni las vistas previas.
 - Cada plantilla ofrece copia HTML, copia enriquecida, descarga `.html`, descarga PNG a 2x y vista del código. El PNG se renderiza desde el DOM con `html2canvas`; las imágenes de App Storage se inlinéan antes de capturar y las fotografías se recortan en canvas a la proporción exacta de cada plantilla antes de exportar. El HTML de fotografías CMS usa `/api/signature-photo`, que genera y cachea un PNG 2x con el recorte exacto en App Storage para conservar la proporción en Gmail y Outlook aunque ignoren `object-fit`.
-- Los campos de LinkedIn y Facebook se convierten en hipervínculos en todas las plantillas que muestran esos iconos. La plantilla 12 mantiene también sus enlaces de sitio web y LinkedIn.
+- Los campos de LinkedIn y Facebook se convierten en hipervínculos en todas las plantillas que muestran esos iconos. Las plantillas 12 a 18 mantienen sus enlaces de sitio web y la plantilla 12 conserva también LinkedIn e Instagram.
 - La navegación lateral del CMS puede minimizarse a un rail de 72 px desde la barra superior. La preferencia se conserva en `localStorage` con la clave `ss-admin-sidebar-collapsed`; en móvil permanece el panel lateral existente.
 - Verificación real publicada en `https://santos-saucedo.replit.app/admin/signatures`: PNG `1200 × 500` descargado, HTML descargado, enlaces sociales actualizados y rail colapsado/expandido. La carga de fotografía queda cubierta por las pruebas de multipart y chunked upload del CMS. La selección de archivos desde el navegador de pruebas requiere permitir acceso a archivos locales en la extensión de Brave.
-- El guardado conserva los datos comunes, la fotografía y la variante seleccionada. Al editar una versión guardada se regeneran las 12 vistas. La interfaz indica la plantilla seleccionada y la descarga HTML vigente.
+- El guardado conserva los datos comunes, la fotografía y la variante seleccionada. Al editar una versión guardada se regeneran las 18 vistas. La interfaz indica la plantilla seleccionada y la descarga HTML vigente.
 - Las fotos se normalizan a URL pública absoluta y se recortan con `object-fit: cover` y `object-position: center` en los formatos JPG, JPEG, PNG, WebP y GIF. El test del generador comprueba también que no haya referencias a assets estáticos inexistentes.
 
 ## Estudio de contenido Santos & Saucedo

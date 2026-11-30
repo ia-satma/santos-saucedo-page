@@ -13,9 +13,14 @@ export const signatureDescriptions = [
   "Navy · foto · barra verde completa",
   "Navy · § · barra verde completa",
   "Premium · foto a color · iconos",
+  "16 años · Noche satinada",
+  "16 años · Marfil con §",
+  "16 años · Arquitectura",
+  "16 años · Seda",
+  "16 años · Líneas",
+  "16 años · Cinta lima",
 ] as const;
-// Las 11 variantes aprobadas siguen usando las plantillas originales para conservar sus diseños.
-export const activeSignatureIds = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"] as const;
+export const activeSignatureIds = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18"] as const;
 export const activeSignatureDescriptions = {
   "01": signatureDescriptions[0],
   "02": signatureDescriptions[1],
@@ -28,6 +33,13 @@ export const activeSignatureDescriptions = {
   "09": signatureDescriptions[8],
   "10": signatureDescriptions[9],
   "11": signatureDescriptions[10],
+  "12": signatureDescriptions[11],
+  "13": signatureDescriptions[12],
+  "14": signatureDescriptions[13],
+  "15": signatureDescriptions[14],
+  "16": signatureDescriptions[15],
+  "17": signatureDescriptions[16],
+  "18": signatureDescriptions[17],
 } as const;
 
 export const signatureDefaults = {
@@ -48,6 +60,11 @@ export const signatureDefaults = {
 export type SignatureData = Record<keyof typeof signatureDefaults, string>;
 export const signatureIds = Object.keys(signatureTemplates).sort();
 const templates = signatureTemplates as Record<string, string>;
+
+export function signatureSize(id: string): [number, number] {
+  const match = templates[id]?.match(/position:relative;width:(\d+)px;height:(\d+)px/);
+  return match ? [Number(match[1]), Number(match[2])] : [600, 250];
+}
 
 const esc = (s: string) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;");
 const bare = (s: string) => String(s || "").trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -104,9 +121,9 @@ export function createSignatureGenerator(options: { assetsUrl?: string; data?: P
     }
     if (id === "12") {
       html = swap(html, bare(signatureDefaults.linkedin), bare(d.linkedin)).replace(`href="${signatureDefaults.linkedin}"`, `href="${esc(full(d.linkedin))}"`);
-      html = swap(html, signatureDefaults.web, d.web || "").replace('href="https://www.santossaucedo.com"', `href="${esc(full(d.web))}"`);
       html = swap(html, signatureDefaults.instagram, d.instagram || "").replace('href="https://www.instagram.com/mariosaucedom"', `href="https://www.instagram.com/${esc((d.instagram || "").replace(/^@/, ""))}"`);
     }
+    if (Number(id) >= 12) html = swap(html, signatureDefaults.web, d.web || "").replace('href="https://www.santossaucedo.com"', `href="${esc(full(d.web))}"`);
     for (const key of ["addr2", "since", "name", "role", "phone", "email", "addr1", "tagline"] as const) html = swap(html, signatureDefaults[key], d[key] || "");
     html = html.split('alt="Mario Saucedo Montemayor"').join(`alt="${esc(d.name)}"`).split("· Mario Saucedo Montemayor</title>").join(`· ${esc(d.name)}</title>`);
     html = html.replace('href="tel:+528183352086"', `href="tel:${esc((d.phone || "").replace(/[^\d+]/g, ""))}"`).replace('href="mailto:info@santossaucedo.com"', `href="mailto:${esc(d.email)}"`);
