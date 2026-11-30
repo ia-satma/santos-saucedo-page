@@ -9,10 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAdminAuth, adminApiRequest } from "@/lib/adminAuth";
+import { useAdminAuth, adminApiRequest, getAuthHeaders, loadAdminSession } from "@/lib/adminAuth";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { DEFAULT_LETTERHEAD_TEMPLATE, letterheadTemplates, type LetterheadTemplateId } from "@shared/letterheadTemplates";
+import { DEFAULT_LETTERHEAD_TEMPLATE, letterheadTemplates, type LetterheadFormat, type LetterheadTemplate, type LetterheadTemplateId } from "@shared/letterheadTemplates";
 import { plainTextToRichText, richTextToPlainText, type DocumentRichText } from "@shared/documentRichText";
 
 const endpoint = "/api/admin/documents";
@@ -47,30 +47,42 @@ function dateLabel(value: string) {
   return new Date(value).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
 }
 
-function letterheadLabel(template: LetterheadTemplateId | null) {
-  return letterheadTemplates.find(option => option.id === template)?.label ?? "Membrete anterior";
+function letterheadLabel(template: LetterheadTemplateId | null, customTemplates: LetterheadTemplate[] = []) {
+  return [...letterheadTemplates, ...customTemplates].find(option => option.id === template)?.label ?? "Membrete anterior";
 }
 
-function LetterheadPicker({ template, allowLegacy = false, onChange }: {
+function LetterheadPicker({ template, allowLegacy = false, onChange, customTemplates = [] }: {
   template: LetterheadTemplateId | null;
   allowLegacy?: boolean;
   onChange: (value: LetterheadTemplateId | null) => void;
+  customTemplates?: LetterheadTemplate[];
 }) {
   const id = useId();
+  const templates = [...letterheadTemplates, ...customTemplates];
+  const selected = templates.find(option => option.id === template);
+  const [format, setFormat] = useState<LetterheadFormat>(selected?.format ?? "carta");
+  const visibleTemplates = templates.filter(option => option.format === format);
   return <fieldset className="space-y-2" aria-describedby={`${id}-help`}>
     <legend className="text-sm font-medium">Membrete</legend>
-    <p id={`${id}-help`} className="text-xs text-muted-foreground">El diseño elegido se aplica al DOCX y al PDF de esta versión.</p>
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      {letterheadTemplates.map(option => <label key={option.id} className="block min-w-0 cursor-pointer">
+    <p id={`${id}-help`} className="text-xs text-muted-foreground">Elige primero el formato y después el diseño. Se aplica al Word y al PDF de esta versión.</p>
+    <label className="block max-w-xs space-y-1 text-xs font-medium text-muted-foreground" htmlFor={`${id}-format`}>
+      Formato de hoja
+      <select id={`${id}-format`} value={format} onChange={event => setFormat(event.target.value as LetterheadFormat)} className="h-9 w-full rounded-md border bg-background px-2 text-sm font-normal text-foreground">
+        <option value="carta">Carta · 8.5 × 11 in</option>
+        <option value="oficio">Oficio · 8.5 × 13 in</option>
+      </select>
+    </label>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {visibleTemplates.map(option => <label key={option.id} className="block min-w-0 cursor-pointer">
         <input type="radio" name={`${id}-letterhead`} value={option.id} checked={template === option.id}
           onChange={() => onChange(option.id)} aria-labelledby={`${id}-${option.id}-label`}
           aria-describedby={`${id}-${option.id}-description`} className="peer sr-only" />
         <span className="relative block h-full rounded-sm border p-2 transition-colors hover:border-[#145385] peer-checked:border-[#0B2850] peer-checked:bg-[#0B2850]/5 peer-focus-visible:ring-2 peer-focus-visible:ring-[#145385] peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed">
-          <span className="flex h-16 items-center justify-center bg-muted/40 p-1 sm:h-20">
+          <span className="flex h-20 items-center justify-center bg-muted/40 p-1 sm:h-24">
             <img src={option.previewUrl} alt="" className="h-full max-w-full object-contain" />
           </span>
           <span id={`${id}-${option.id}-label`} className="mt-1.5 block break-words text-xs font-semibold text-[#0B2850]">{option.label}</span>
-          <span id={`${id}-${option.id}-description`} className="sr-only">{option.description}</span>
+          <span id={`${id}-${option.id}-description`} className="sr-only">{option.description ?? option.label}</span>
           {template === option.id && <Check aria-hidden="true" className="absolute right-1.5 top-1.5 size-4 rounded-sm bg-[#0B2850] p-0.5 text-white" />}
         </span>
       </label>)}
@@ -82,10 +94,57 @@ function LetterheadPicker({ template, allowLegacy = false, onChange }: {
   </fieldset>;
 }
 
-function DocumentWorkspace({ detail, onSaved, onClose }: {
+function LetterheadUpload({ onUploaded }: { onUploaded: () => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [format, setFormat] = useState<LetterheadFormat>("carta");
+  const [label, setLabel] = useState("");
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  async function upload(file: File) {
+    setUploading(true); setError(""); setStatus("Guardando el nuevo diseño…");
+    try {
+      await loadAdminSession(true);
+      const body = new FormData();
+      body.append("file", file);
+      body.append("label", label.trim() || file.name.replace(/\.[^.]+$/, ""));
+      body.append("format", format);
+      const response = await fetch("/api/admin/documents/letterheads/upload", { method: "POST", headers: getAuthHeaders(), body, credentials: "include" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || "No se pudo guardar el diseño.");
+      setLabel(""); setStatus("Diseño guardado y disponible para elegir."); onUploaded();
+    } catch (uploadError) {
+      setStatus(""); setError(uploadError instanceof Error ? uploadError.message : "No se pudo guardar el diseño.");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+  return <details className="border bg-background p-4">
+    <summary className="cursor-pointer font-medium text-[#0B2850]">Añadir un diseño nuevo</summary>
+    <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end">
+      <label className="space-y-1 text-xs font-medium text-muted-foreground">Nombre del diseño
+        <Input value={label} onChange={event => setLabel(event.target.value)} placeholder="Ej. Azul corporativo" maxLength={120} />
+      </label>
+      <label className="space-y-1 text-xs font-medium text-muted-foreground">Formato
+        <select value={format} onChange={event => setFormat(event.target.value as LetterheadFormat)} className="h-9 w-full rounded-md border bg-background px-2 text-sm font-normal text-foreground">
+          <option value="carta">Carta</option><option value="oficio">Oficio</option>
+        </select>
+      </label>
+      <Button type="button" variant="outline" disabled={uploading} onClick={() => inputRef.current?.click()}>{uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <FileText aria-hidden="true" />} Subir PNG, JPG, WebP o Word</Button>
+      <input ref={inputRef} className="hidden" type="file" accept=".png,.jpg,.jpeg,.webp,.docx" onChange={event => { const file = event.target.files?.[0]; if (file) void upload(file); }} />
+    </div>
+    <p className="mt-2 text-xs text-muted-foreground">Los archivos se validan, se guardan en App Storage y quedan disponibles después de publicar.</p>
+    {status && <p className="mt-2 text-xs text-emerald-700" role="status">{status}</p>}
+    {error && <p className="mt-2 text-xs text-destructive" role="alert">{error}</p>}
+  </details>;
+}
+
+function DocumentWorkspace({ detail, onSaved, onClose, customTemplates = [] }: {
   detail: DocumentDetail;
   onSaved: (saved: DocumentVersion) => void;
   onClose: () => void;
+  customTemplates?: LetterheadTemplate[];
 }) {
   const { document, versions } = detail;
   const { toast } = useToast();
@@ -111,7 +170,7 @@ function DocumentWorkspace({ detail, onSaved, onClose }: {
     <header className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
       <div className="min-w-0 space-y-1">
         <h2 id="document-workspace-heading" className="text-xl font-semibold text-[#0B2850]">Editar y descargar</h2>
-        <p className="break-words text-sm text-muted-foreground">{document.title || "Documento sin título"} · Versión {document.version}</p>
+        <p className="break-words text-sm text-muted-foreground">{document.title || "Documento sin título"} · Versión {document.version} · {letterheadLabel(document.template, customTemplates)}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         {preview.docxUrl && <AssetDownloadButton url={preview.docxUrl} filename={`documento-v${preview.version}.docx`}>Descargar DOCX</AssetDownloadButton>}
@@ -131,10 +190,10 @@ function DocumentWorkspace({ detail, onSaved, onClose }: {
           </div>
           <details className="group border-y py-3">
             <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm text-[#0B2850]">
-              <span>Cambiar membrete <span className="text-muted-foreground">· {letterheadLabel(template)}</span></span>
+              <span>Cambiar membrete <span className="text-muted-foreground">· {letterheadLabel(template, customTemplates)}</span></span>
               <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <div className="mt-3"><LetterheadPicker template={template} allowLegacy={document.template == null} onChange={setTemplate} /></div>
+            <div className="mt-3"><LetterheadPicker template={template} allowLegacy={document.template == null} onChange={setTemplate} customTemplates={customTemplates} /></div>
           </details>
           <Suspense fallback={<RichTextEditorFallback />}>
             <DocumentRichTextEditor label="Contenido de la versión" initialContent={initialContent} disabled={save.isPending || archived}
@@ -154,14 +213,14 @@ function DocumentWorkspace({ detail, onSaved, onClose }: {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="space-y-1">
             <h3 id="document-preview-heading" className="font-semibold text-[#0B2850]">Vista previa del PDF</h3>
-            <p className="text-xs text-muted-foreground">Versión {preview.version} guardada · {letterheadLabel(preview.template)}</p>
+            <p className="text-xs text-muted-foreground">Versión {preview.version} guardada · {letterheadLabel(preview.template, customTemplates)}</p>
           </div>
           {versions.length > 1 && <div className="space-y-1">
             <Label className="text-xs" htmlFor="document-preview-version">Versiones guardadas</Label>
             <Select value={preview.id} onValueChange={setPreviewId}>
               <SelectTrigger className="min-w-36" id="document-preview-version"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {versions.map(version => <SelectItem key={version.id} value={version.id}>Versión {version.version} · {letterheadLabel(version.template)}</SelectItem>)}
+                {versions.map(version => <SelectItem key={version.id} value={version.id}>Versión {version.version} · {letterheadLabel(version.template, customTemplates)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>}
@@ -202,6 +261,12 @@ export default function AdminDocuments() {
     enabled: isAuthenticated,
     queryFn: () => request<DocumentVersion[]>("GET", `${endpoint}?trash=${showTrash}`),
   });
+  const customLetterheads = useQuery<LetterheadTemplate[]>({
+    queryKey: ["admin-letterheads"],
+    enabled: isAuthenticated,
+    queryFn: () => request<LetterheadTemplate[]>("GET", "/api/admin/documents/letterheads"),
+  });
+  const customTemplates = customLetterheads.data ?? [];
   const detail = useQuery({
     queryKey: [endpoint, "detail", selectedId],
     enabled: isAuthenticated && Boolean(selectedId),
@@ -249,6 +314,7 @@ export default function AdminDocuments() {
 
   return <div className="mx-auto max-w-6xl space-y-6" data-testid="page-admin-documents">
     <AdminPageHeader title="Documentos con membrete" description="Prepara documentos con la identidad de Santos & Saucedo y descarga cada versión en Word o PDF." />
+    <LetterheadUpload onUploaded={() => void customLetterheads.refetch()} />
     <form className="space-y-5 border bg-background p-5 sm:p-7" onSubmit={event => {
       event.preventDefault();
       if (canGenerate && !generate.isPending) generate.mutate();
@@ -287,7 +353,7 @@ export default function AdminDocuments() {
           <Textarea id="document-instructions" value={instructions} maxLength={4_000} rows={3}
             onChange={event => setInstructions(event.target.value)} placeholder="Describe la estructura o el documento que necesitas" />
         </div>}
-        <LetterheadPicker template={template} onChange={setTemplate} />
+        <LetterheadPicker template={template} onChange={setTemplate} customTemplates={customTemplates} />
         <Button className={primaryClass} disabled={!canGenerate || generate.isPending} type="submit">
           {generate.isPending ? <Loader2 aria-hidden="true" className="animate-spin" /> : <FileText aria-hidden="true" />}
           {generate.isPending ? "Generando archivos…" : "Generar documento"}
@@ -300,7 +366,7 @@ export default function AdminDocuments() {
     {selectedId && <div ref={workspace} tabIndex={-1} className="scroll-mt-24">
       {detail.isPending ? <p role="status" className="border p-5 text-sm text-muted-foreground">Abriendo documento…</p>
         : detail.isError ? <p role="alert" className="border p-5 text-sm text-destructive">{detail.error.message}</p>
-        : <DocumentWorkspace key={detail.data.document.id} detail={detail.data}
+        : <DocumentWorkspace key={detail.data.document.id} detail={detail.data} customTemplates={customTemplates}
             onSaved={saved => onSaved(saved, "Nueva versión guardada")} onClose={() => setSelectedId(null)} />}
     </div>}
 
@@ -322,7 +388,7 @@ export default function AdminDocuments() {
         : <ul className="divide-y">{history.data.map(document => <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
           <div className="min-w-0">
             <h3 className="break-words font-medium text-[#0B2850]">{document.title || "Documento sin título"}</h3>
-            <p className="text-xs text-muted-foreground">Versión {document.version} · {letterheadLabel(document.template)} · {dateLabel(document.createdAt)}</p>
+            <p className="text-xs text-muted-foreground">Versión {document.version} · {letterheadLabel(document.template, customTemplates)} · {dateLabel(document.createdAt)}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="outline" aria-expanded={selectedId === document.id}

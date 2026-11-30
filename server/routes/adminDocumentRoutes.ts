@@ -4,14 +4,14 @@ import { desc, eq, or, sql } from "drizzle-orm";
 import { z } from "zod/v3";
 import { generatedDocuments, type GeneratedDocument } from "@shared/schema";
 import { documentRichTextSchema, plainTextToRichText, richTextToPlainText } from "@shared/documentRichText";
-import { DEFAULT_LETTERHEAD_TEMPLATE, LETTERHEAD_TEMPLATE_IDS } from "@shared/letterheadTemplates";
+import { DEFAULT_LETTERHEAD_TEMPLATE, LETTERHEAD_TEMPLATE_ID_PATTERN } from "@shared/letterheadTemplates";
 import { authMiddleware, requirePermission } from "../auth";
 import { db, editorialDb } from "../db";
 import { AiGovernanceBlockedError } from "../ai/dataGovernance";
 import { hydratePresentationInput } from "../media/presentationInputs";
 import { hasOpenAITextClient } from "../openai";
 import { deletePrivateStudioObject, downloadPrivateStudioObject, uploadPrivateStudioObject } from "../replitStorage";
-import { createBrandedDocx, createBrandedPdf } from "../services/documentGenerator";
+import { assertLetterheadTemplate, createBrandedDocx, createBrandedPdf } from "../services/documentGenerator";
 import { organizeDocument } from "../services/documentEditorial";
 
 const invalidCharacters = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/;
@@ -22,7 +22,7 @@ const documentInput = z.object({
   richContent: documentRichTextSchema.optional(),
   instructions: z.string().trim().max(4_000).default(""),
   mode: z.enum(["preserve", "organize"]).optional(),
-  template: z.enum(LETTERHEAD_TEMPLATE_IDS).nullable().optional(),
+  template: z.string().regex(LETTERHEAD_TEMPLATE_ID_PATTERN, "El identificador del membrete no es válido.").nullable().optional(),
   documents: z.array(z.object({
     url: z.string().regex(/^private:presentations\/[a-f0-9]{32}\.[a-z0-9]{1,5}$/),
     name: z.string().min(1).max(240),
@@ -135,6 +135,13 @@ async function saveDocument(raw: unknown, actorId: string | null, current?: Gene
   const docxUrl = storageKey(id, "docx");
   const pdfUrl = storageKey(id, "pdf");
   const output = { title, sourceText: finalText, richContent, mode: "preserve" as const, template };
+  if (template) {
+    try {
+      await assertLetterheadTemplate(template);
+    } catch {
+      throw new DocumentError(400, "Elige un diseño de membrete válido.");
+    }
+  }
   const [docx, pdf] = await Promise.all([createBrandedDocx(output), createBrandedPdf(output)]);
   let transactionStarted = false;
   try {

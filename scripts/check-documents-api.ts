@@ -180,7 +180,7 @@ try {
   const initial = await create.json();
   createdIds.push(initial.id);
   assert.equal(initial.version, 1);
-  assert.equal(initial.template, "clasica");
+  assert.equal(initial.template, "clasica-carta");
   assert.equal((await fetch(base + initial.pdfUrl)).status, 401);
   assert.equal((await call(initial.docxUrl, "GET", undefined, viewer)).status, 403);
   assert.equal((await fetch(`${base}/media/public/media/document-${initial.id}.pdf`)).status, 404);
@@ -198,8 +198,8 @@ try {
   const detail = await (await call(`${prefix}/${revision.id}`)).json();
   assert.deepEqual(detail.versions.map((version: { version: number }) => version.version), [2, 1]);
   assert.equal(detail.document.id, revision.id);
-  assert.equal(detail.document.template, "clasica");
-  assert.deepEqual(detail.versions.map((version: { template: string }) => version.template), ["clasica", "clasica"]);
+  assert.equal(detail.document.template, "clasica-carta");
+  assert.deepEqual(detail.versions.map((version: { template: string }) => version.template), ["clasica-carta", "clasica-carta"]);
 
   assert.equal((await call(`${prefix}/${revision.id}/archive`, "POST", { archived: true })).status, 200);
   assert(!(await (await call(prefix)).json()).some((row: { id: string }) => row.id === revision.id));
@@ -218,7 +218,7 @@ try {
   assert.equal(changedRow.template, "banda-azul");
   assert.equal(changedRow.version, 3);
   const changedDetail = await (await call(`${prefix}/${changedRow.id}`)).json();
-  assert.deepEqual(changedDetail.versions.map((version: { template: string }) => version.template), ["banda-azul", "clasica", "clasica"]);
+  assert.deepEqual(changedDetail.versions.map((version: { template: string }) => version.template), ["banda-azul", "clasica-carta", "clasica-carta"]);
   assert((await (await call(prefix)).json()).some((row: ExportedDocument) => row.id === changedRow.id && row.template === "banda-azul"));
   await verifyExport(call, changedRow, [revisedText]);
   assert((await readExport(call, initial.docxUrl)).equals(firstFiles.docx));

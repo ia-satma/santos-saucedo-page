@@ -172,6 +172,10 @@ export async function ensureCmsSchema() {
     await tx.execute(sql`ALTER TABLE generated_documents ADD COLUMN IF NOT EXISTS rich_content jsonb`);
     await tx.execute(sql`CREATE INDEX IF NOT EXISTS generated_documents_status_created_idx ON generated_documents (status, created_at DESC)`);
     await tx.execute(sql`CREATE INDEX IF NOT EXISTS generated_documents_parent_idx ON generated_documents (parent_id)`);
+    await tx.execute(sql`CREATE TABLE IF NOT EXISTS letterhead_template_records (
+      id varchar PRIMARY KEY, label text NOT NULL, format text NOT NULL, margins jsonb NOT NULL,
+      created_by varchar, created_at timestamp NOT NULL DEFAULT now()
+    )`);
     await tx.execute(sql`ALTER TABLE generated_presentations ADD COLUMN IF NOT EXISTS include_intro_slide boolean NOT NULL DEFAULT true`);
     await tx.execute(sql`CREATE TABLE IF NOT EXISTS social_assets (
       id varchar PRIMARY KEY DEFAULT gen_random_uuid(), kind text NOT NULL DEFAULT 'post',

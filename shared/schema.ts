@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, timestamp, integer, boolean, jsonb, index, uniqueIndex, doublePrecision } from "drizzle-orm/pg-core";
 import type { SocialRevision } from "./socialStudio";
-import type { LetterheadTemplateId } from "./letterheadTemplates";
+import type { LetterheadFormat, LetterheadMargins } from "./letterheadTemplates";
 import { documentRichTextSchema } from "./documentRichText";
 import { createInsertSchema } from "./drizzleZodCompat";
 import { z } from "zod/v3";
@@ -1467,7 +1467,7 @@ export const generatedDocuments = pgTable("generated_documents", {
   richContent: jsonb("rich_content"),
   instructions: text("instructions"),
   mode: text("mode").notNull().default("organize"),
-  template: text("template").$type<LetterheadTemplateId>(),
+  template: text("template"),
   language: text("language").notNull().default("es"),
   docxUrl: text("docx_url"),
   pdfUrl: text("pdf_url"),
@@ -1490,6 +1490,17 @@ export const insertGeneratedDocumentSchema = createInsertSchema(generatedDocumen
 
 export type InsertGeneratedDocument = z.infer<typeof insertGeneratedDocumentSchema>;
 export type GeneratedDocument = typeof generatedDocuments.$inferSelect;
+
+export const letterheadTemplateRecords = pgTable("letterhead_template_records", {
+  id: varchar("id").primaryKey(),
+  label: text("label").notNull(),
+  format: text("format").$type<LetterheadFormat>().notNull(),
+  margins: jsonb("margins").$type<LetterheadMargins>().notNull(),
+  createdBy: varchar("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type LetterheadTemplateRecord = typeof letterheadTemplateRecords.$inferSelect;
 
 /**
  * AI social assets generated from the CMS. The payload and versions are kept as

@@ -9,6 +9,7 @@
 | [ENGINEERING_RULES.md](ENGINEERING_RULES.md) | Reglas para cambiar código, contenido y contratos |
 | [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md) | Workspace, pruebas, publicación y rollback |
 | [CONTEXTO_ACTUAL_2026-11-18.md](CONTEXTO_ACTUAL_2026-11-18.md) | Estado operativo vigente |
+| [LETTERHEADS.md](LETTERHEADS.md) | Catálogo, carga y pruebas de hojas membretadas |
 | [CONTEXTO_ACTUAL_2026-10-23.md](CONTEXTO_ACTUAL_2026-10-23.md) | Estado histórico de octubre |
 
 ## Documentos históricos

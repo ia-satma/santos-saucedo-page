@@ -10,6 +10,7 @@ import { servePersistentManagedMedia } from "./routes/managedMedia";
 import { registerAgentUsageRoutes } from "./routes/agentUsageRoutes";
 import { registerAgentAssetHistoryRoutes } from "./routes/agentAssetHistoryRoutes";
 import { registerAdminDocumentRoutes } from "./routes/adminDocumentRoutes";
+import { registerLetterheadRoutes } from "./routes/letterheadRoutes";
 import { registerSocialAssetRoutes } from "./routes/socialAssetRoutes";
 import { registerRadarRoutes, enrichRadarDraftWithClassification } from "./routes/radarRoutes";
 import { registerSocialInputRoutes } from "./routes/socialInputRoutes";
@@ -249,6 +250,7 @@ export async function registerRoutes(
   registerAgentUsageRoutes(app);
   registerAgentReportRoutes(app);
   registerAgentAssetHistoryRoutes(app);
+  registerLetterheadRoutes(app);
   registerAdminDocumentRoutes(app);
   registerSocialInputRoutes(app);
   registerSocialAssetRoutes(app);

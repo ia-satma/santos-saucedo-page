@@ -73,7 +73,7 @@ export const AI_MODULE_DEFINITIONS = [
     href: '/admin/documents',
     provider: 'OpenAI para organización editorial',
     persistence: 'Biblioteca privada generated_documents con versiones y restauración',
-    capabilities: ['Organización editorial', 'DOCX', 'PDF', 'Cuatro membretes', 'Versiones', 'Edición'],
+    capabilities: ['Organización editorial', 'DOCX', 'PDF', 'Siete diseños Carta/Oficio', 'Carga de diseños', 'Versiones', 'Edición'],
   },
 ] as const;
 

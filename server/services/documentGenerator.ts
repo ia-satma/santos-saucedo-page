@@ -3,7 +3,8 @@ import path from "node:path";
 import JSZip from "jszip";
 import { PDFDocument, PDFHexString, StandardFonts, rgb, setWordSpacing, type PDFFont } from "pdf-lib";
 import sharp from "sharp";
-import type { LetterheadTemplateId } from "@shared/letterheadTemplates";
+import { getBuiltInLetterheadTemplate, letterheadFormats, letterheadWidth, type LetterheadTemplateId } from "@shared/letterheadTemplates";
+import { readLetterhead as readLetterheadArtwork } from "./letterheadCatalog";
 import type { DocumentBlock, DocumentInline, DocumentRichText } from "@shared/documentRichText";
 
 export type DocumentMode = "preserve" | "organize";
@@ -21,26 +22,33 @@ const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const logoPath = path.join(process.cwd(), "attached_assets", "logo-ss-color.png");
 const slogan = "DERECHO LABORAL PARA EMPRESAS";
 const website = "www.santossaucedo.com";
-const pageWidth = 612;
-const pageHeight = 792;
-// The four Letter-size artworks share the same gutter and have all contact
-// information and accent bands outside this content box.
-const artworkMargins = { horizontal: 62, top: 132, bottom: 76 };
+const legacyPageWidth = 612;
+const legacyPageHeight = 792;
+const legacyMargins = { top: 132, right: 62, bottom: 76, left: 62 };
 const pointsToTwips = 20;
 const pointsToEmu = 12_700;
 
-async function readLetterhead(template: LetterheadTemplateId): Promise<Buffer> {
-  const roots = process.env.NODE_ENV === "production"
-    ? ["dist/public", "client/public"]
-    : ["client/public", "dist/public"];
-  for (const root of roots) {
-    try {
-      return await fs.readFile(path.join(process.cwd(), root, "letterheads", `${template}.png`));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
-  }
-  throw new Error(`No se encontró el archivo de membrete ${template}.`);
+type ResolvedLetterhead = {
+  id: string;
+  format: "carta" | "oficio";
+  pageWidth: number;
+  pageHeight: number;
+  margins: { top: number; right: number; bottom: number; left: number };
+};
+
+async function resolveLetterhead(template: LetterheadTemplateId): Promise<ResolvedLetterhead> {
+  const builtIn = getBuiltInLetterheadTemplate(template);
+  if (builtIn) return { id: builtIn.id, format: builtIn.format, pageWidth: letterheadWidth, pageHeight: letterheadFormats[builtIn.format].height, margins: builtIn.margins };
+  const artwork = await readLetterheadArtwork(template);
+  return { id: template, format: artwork.format, pageWidth: letterheadWidth, pageHeight: letterheadFormats[artwork.format].height, margins: artwork.margins };
+}
+
+export async function assertLetterheadTemplate(template: LetterheadTemplateId) {
+  await resolveLetterhead(template);
+}
+
+async function readLetterhead(template: ResolvedLetterhead): Promise<Buffer> {
+  return (await readLetterheadArtwork(template.id)).bytes;
 }
 
 function escapeXml(value: string): string {
@@ -152,15 +160,16 @@ function wordPicture(width: number, height: number, filename: string, fullPage: 
 }
 
 export async function createBrandedDocx(input: DocumentInput): Promise<Buffer> {
-  const artwork = input.template ? await readLetterhead(input.template) : await fs.readFile(logoPath);
+  const template = input.template ? await resolveLetterhead(input.template) : null;
+  const artwork = template ? await readLetterhead(template) : await fs.readFile(logoPath);
   const filename = input.template ? "letterhead.png" : "logo.png";
-  const logoWidth = input.template ? pageWidth * pointsToEmu : 2_100_000;
+  const logoWidth = template ? template.pageWidth * pointsToEmu : 2_100_000;
   const { width, height } = await sharp(artwork).metadata();
-  const logoHeight = input.template ? pageHeight * pointsToEmu : Math.round(logoWidth * height / width);
+  const logoHeight = template ? template.pageHeight * pointsToEmu : Math.round(logoWidth * height / width);
   const drawing = wordPicture(logoWidth, logoHeight, filename, Boolean(input.template));
   const headerSpacing = input.template ? '<w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>' : "";
   const pageMargins = input.template
-    ? `<w:pgMar w:top="${artworkMargins.top * pointsToTwips}" w:right="${artworkMargins.horizontal * pointsToTwips}" w:bottom="${artworkMargins.bottom * pointsToTwips}" w:left="${artworkMargins.horizontal * pointsToTwips}" w:header="0" w:footer="0" w:gutter="0"/>`
+    ? `<w:pgMar w:top="${template!.margins.top * pointsToTwips}" w:right="${template!.margins.right * pointsToTwips}" w:bottom="${template!.margins.bottom * pointsToTwips}" w:left="${template!.margins.left * pointsToTwips}" w:header="0" w:footer="0" w:gutter="0"/>`
     : '<w:pgMar w:top="2000" w:right="1080" w:bottom="1180" w:left="1080" w:header="600" w:footer="560" w:gutter="0"/>';
   const zip = new JSZip();
   const heading = input.title ? `<w:p><w:pPr><w:keepNext/><w:spacing w:after="260"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Lora" w:hAnsi="Lora"/><w:b/><w:color w:val="0B2850"/><w:sz w:val="40"/></w:rPr>${wordText(input.title)}</w:r></w:p>` : "";
@@ -189,7 +198,9 @@ export async function createBrandedDocx(input: DocumentInput): Promise<Buffer> {
   const headerLabel = input.template ? "" : `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="5" w:color="8CC63F"/></w:pBdr></w:pPr><w:r><w:rPr><w:color w:val="0B2850"/><w:sz w:val="17"/></w:rPr><w:t>${slogan}</w:t></w:r></w:p>`;
   zip.file("word/header1.xml", `${xml}<w:hdr xmlns:w="${wordNs}" xmlns:r="${relNs}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:p>${headerSpacing}<w:r><w:drawing>${drawing}</w:drawing></w:r></w:p>${headerLabel}</w:hdr>`);
   if (!input.template) zip.file("word/footer1.xml", `${xml}<w:ftr xmlns:w="${wordNs}"><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="6" w:space="6" w:color="8CC63F"/></w:pBdr></w:pPr><w:r><w:rPr><w:color w:val="0B2850"/><w:sz w:val="18"/></w:rPr><w:t>${website} · San Pedro Garza García · Desde 2010</w:t></w:r></w:p></w:ftr>`);
-  zip.file("word/document.xml", `${xml}<w:document xmlns:w="${wordNs}" xmlns:r="${relNs}"><w:body>${heading}${body}<w:sectPr><w:headerReference w:type="default" r:id="rId2"/>${input.template ? "" : '<w:footerReference w:type="default" r:id="rId3"/>'}<w:pgSz w:w="${pageWidth * pointsToTwips}" w:h="${pageHeight * pointsToTwips}"/>${pageMargins}</w:sectPr></w:body></w:document>`);
+  const outputPageWidth = template?.pageWidth ?? legacyPageWidth;
+  const outputPageHeight = template?.pageHeight ?? legacyPageHeight;
+  zip.file("word/document.xml", `${xml}<w:document xmlns:w="${wordNs}" xmlns:r="${relNs}"><w:body>${heading}${body}<w:sectPr><w:headerReference w:type="default" r:id="rId2"/>${input.template ? "" : '<w:footerReference w:type="default" r:id="rId3"/>'}<w:pgSz w:w="${outputPageWidth * pointsToTwips}" w:h="${outputPageHeight * pointsToTwips}"/>${pageMargins}</w:sectPr></w:body></w:document>`);
   return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
 }
 
@@ -301,19 +312,22 @@ export async function createBrandedPdf(input: DocumentInput): Promise<Buffer> {
   pdf.setTitle(input.title);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const heading = await pdf.embedFont(StandardFonts.TimesRomanBold);
-  const artwork = await pdf.embedPng(input.template ? await readLetterhead(input.template) : await fs.readFile(logoPath));
-  const margin = input.template ? artworkMargins.horizontal : 54;
-  const lineWidth = pageWidth - margin * 2;
-  const bottom = input.template ? artworkMargins.bottom + 8 : 68;
+  const template = input.template ? await resolveLetterhead(input.template) : null;
+  const artwork = await pdf.embedPng(template ? await readLetterhead(template) : await fs.readFile(logoPath));
+  const outputPageWidth = template?.pageWidth ?? legacyPageWidth;
+  const outputPageHeight = template?.pageHeight ?? legacyPageHeight;
+  const margin = template ? template.margins.left : 54;
+  const lineWidth = outputPageWidth - margin - (template ? template.margins.right : margin);
+  const bottom = template ? template.margins.bottom + 8 : 68;
   const navy = rgb(11 / 255, 40 / 255, 80 / 255);
   const green = rgb(140 / 255, 198 / 255, 63 / 255);
   const ink = rgb(35 / 255, 35 / 255, 43 / 255);
   let y = 0;
   const addPage = () => {
-    const page = pdf.addPage([pageWidth, pageHeight]);
-    if (input.template) {
-      page.drawImage(artwork, { x: 0, y: 0, width: pageWidth, height: pageHeight });
-      y = pageHeight - artworkMargins.top - 17;
+    const page = pdf.addPage([outputPageWidth, outputPageHeight]);
+    if (template) {
+      page.drawImage(artwork, { x: 0, y: 0, width: outputPageWidth, height: outputPageHeight });
+      y = outputPageHeight - template.margins.top - 17;
     } else {
       const logoSize = artwork.scaleToFit(166, 34);
       page.drawImage(artwork, { x: margin, y: 749 - logoSize.height, ...logoSize });

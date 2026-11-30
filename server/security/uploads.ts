@@ -40,7 +40,10 @@ function hasPrefix(buffer: Buffer, bytes: number[]): boolean {
 }
 
 export async function validatePublicMediaSignature(filePath: string, mimeType: string): Promise<boolean> {
-  const header = await firstBytes(filePath);
+  return matchesPublicMediaSignature(await firstBytes(filePath), mimeType);
+}
+
+export function matchesPublicMediaSignature(header: Buffer, mimeType: string): boolean {
   switch (mimeType) {
     case "image/jpeg":
       return hasPrefix(header, [0xff, 0xd8, 0xff]);
