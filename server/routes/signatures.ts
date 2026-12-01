@@ -49,7 +49,9 @@ function originFor(req: Request) {
 }
 function objectKey(id: string) { return `public/media/signature-${id}.html`; }
 function dto(row: typeof emailSignatures.$inferSelect) {
-  return { id: row.id, label: row.label, templateId: row.templateId, data: row.data, photoUrl: row.photoUrl, updatedAt: row.updatedAt, createdAt: row.createdAt, downloadUrl: `/api/admin/signatures/${row.id}/download` };
+  const data = row.data as Partial<SignatureData> | null;
+  const label = row.label === "Firma nueva" && typeof data?.name === "string" ? data.name.trim() || row.label : row.label;
+  return { id: row.id, label, templateId: row.templateId, data: row.data, photoUrl: row.photoUrl, updatedAt: row.updatedAt, createdAt: row.createdAt, downloadUrl: `/api/admin/signatures/${row.id}/download` };
 }
 function sendError(res: Response, status: number, error: string) { return res.status(status).json({ error }); }
 

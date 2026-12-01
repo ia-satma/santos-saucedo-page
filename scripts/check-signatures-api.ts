@@ -38,9 +38,16 @@ const unauthorized = await fetch(`${base}/api/admin/signatures`); assert.equal(u
 const invalidTemplateResponse = await call("/api/admin/signatures", { method: "POST", body: JSON.stringify({ label: "Invalid template", templateId: "19", data }) }); assert.equal(invalidTemplateResponse.status, 400);
 const createdResponse = await call("/api/admin/signatures", { method: "POST", body: JSON.stringify({ label: "QA signature", templateId: "18", data }) });
 const createdText = await createdResponse.text(); assert.equal(createdResponse.status, 201); const created = JSON.parse(createdText); assert.match(created.id, /^[0-9a-f-]{36}$/);
+assert.equal(created.label, "QA signature");
+await db.update(schema.emailSignatures).set({ label: "Firma nueva" }).where((await import("drizzle-orm")).eq(schema.emailSignatures.id, created.id));
+const listed = await (await call("/api/admin/signatures")).json(); assert.equal(listed.find((item: { id: string }) => item.id === created.id)?.label, data.name);
 const detailResponse = await call(`/api/admin/signatures/${created.id}`); assert.equal(detailResponse.status, 200); const detail = await detailResponse.json(); assert.match(detail.document, /http:\/\/127\.0\.0\.1.*\/signatures\/assets\//); assert.match(detail.document, /QA Firma/);
+assert.equal(detail.label, data.name);
 const downloadResponse = await call(created.downloadUrl); assert.equal(downloadResponse.status, 200); assert.match(downloadResponse.headers.get("content-disposition") || "", /attachment/); assert.match(await downloadResponse.text(), /QA Firma/);
 const updatedResponse = await call(`/api/admin/signatures/${created.id}`, { method: "PUT", body: JSON.stringify({ label: "QA updated", templateId: "01", data: { ...data, name: "QA Updated" } }) }); assert.equal(updatedResponse.status, 200);
+assert.equal((await (await call(`/api/admin/signatures/${created.id}`)).json()).label, "QA updated");
+const renamedResponse = await call(`/api/admin/signatures/${created.id}`, { method: "PUT", body: JSON.stringify({ label: "QA Nombre actualizado", templateId: "01", data: { ...data, name: "QA Nombre actualizado" } }) }); assert.equal(renamedResponse.status, 200);
+assert.equal((await (await call("/api/admin/signatures")).json()).find((item: { id: string }) => item.id === created.id)?.label, "QA Nombre actualizado");
 const deletedResponse = await call(`/api/admin/signatures/${created.id}`, { method: "DELETE" }); assert.equal(deletedResponse.status, 204);
 const missingResponse = await call(`/api/admin/signatures/${created.id}`); assert.equal(missingResponse.status, 404);
 await db.delete(schema.adminSessions).where((await import("drizzle-orm")).eq(schema.adminSessions.token, hashSessionToken(token))); await db.delete(schema.adminUsers).where((await import("drizzle-orm")).eq(schema.adminUsers.id, user.id));
