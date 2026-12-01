@@ -28,7 +28,11 @@ No se crean desplegables anidados para esconder campos de un mismo bloque. Si el
 - Cambios de API validan entrada con los esquemas existentes y mantienen mensajes por campo.
 - Cambios de contenido por cliente se hacen desde el CMS.
 - Cambios de fallback se hacen en `shared/cms-defaults.json`.
+- Al ampliar defaults, revisar `cmsLightDefaults`, el fallback del componente, los validadores y `editorMetadata.ts`: `mergeCms` no incorpora propiedades ausentes de la forma base del consumidor.
+- `fields` acota lo que muestra una pestaña; el guardado debe preservar las ramas restantes de la fuente compartida.
 - Las ampliaciones de esquema son aditivas y reversibles.
+
+Los aliases de Express deben registrarse desde el prefijo más específico al más general. Mantener la regresión de `/es/careers/interns` → `/es/pasantias`, incluidos los parámetros.
 
 ## Pruebas por cambio
 
@@ -62,6 +66,8 @@ git status --short
 ```
 
 No se publica si falla TypeScript, build, una prueba relacionada, una ruta canónica o una comprobación de seguridad.
+
+Para cambios solo documentales, verificar los enlaces modificados y `git diff --check`. Citar las pruebas funcionales con su commit y entorno originales; no volver a ejecutar suites de escritura ni declarar resultados nuevos sin necesidad.
 
 ## Performance y compatibilidad
 

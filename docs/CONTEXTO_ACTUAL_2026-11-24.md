@@ -1,5 +1,7 @@
 # Contexto actual del proyecto
 
+> Histórico desde el 1 de diciembre de 2026. Consultar el [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md); las pruebas enumeradas abajo conservan su fecha y alcance originales.
+
 ## Edición del CMS
 
 El CMS utiliza el editor por formularios organizado por página y bloque en `/admin/page/:pageId`. Cada página reúne sus campos editoriales, medios, catálogos relacionados, idioma, visibilidad, vista previa privada, borradores, publicación y restauración. El directorio técnico `/admin/site-config/:section` permanece como respaldo interno.

@@ -1,4 +1,4 @@
-> **Actualización vigente: 2026-10-23.** Consultar [Contexto actual](docs/CONTEXTO_ACTUAL_2026-10-23.md) antes de trabajar. Carpeta activa: `santos-saucedo-cms`; runtime dinámico en Replit. Local y remoto revisados en c45b0de el 27 de octubre. La sincronización de Replit queda pendiente de comprobación posterior al push. Lo que sigue es un documento histórico de julio, no el estado operativo actual.
+> **Referencia vigente: 2026-12-01.** Leer [Contexto actual](docs/CONTEXTO_ACTUAL_2026-12-01.md) y [Auditoría frontend–CMS](docs/CMS_FRONTEND_AUDIT_2026-12-01.md). Carpeta activa: `santos-saucedo-cms`; runtime dinámico en Replit; código `a6f7c32` publicado y bundle comprobado. El contexto distingue la documentación posterior, las pruebas locales y la verificación CMS autenticada pendiente. El cuerpo de este archivo conserva la historia de julio; no describe el estado vigente.
 
 ---
 

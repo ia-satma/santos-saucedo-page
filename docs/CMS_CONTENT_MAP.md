@@ -73,7 +73,7 @@ La página separa sus bloques editables para que cada control tenga un efecto in
 - `mapa` controla la presencia y el mapa.
 - `hero` controla el encabezado de la página.
 
-En `Socios y equipo → Colaboradores` cada fotografía se edita en línea. El formulario permite elegir o cargar el medio, cambiar el orden, ocultar una sola fotografía, editar el texto alternativo por idioma, ajustar el punto focal y quitar o añadir elementos. Las listas antiguas de rutas siguen siendo válidas durante la migración y se normalizan a objetos estructurados al guardar.
+En `Socios y equipo → Carrusel de colaboradores` cada fotografía se edita en línea. El formulario permite elegir o cargar el medio, cambiar el orden, ocultar una sola fotografía, editar el texto alternativo por idioma, ajustar el punto focal y quitar o añadir elementos. Las listas antiguas de rutas siguen siendo válidas durante la migración y se normalizan a objetos estructurados al guardar.
 
 ## Formato tipográfico editorial
 
@@ -92,3 +92,6 @@ La auditoría del [1 de diciembre de 2026](CMS_FRONTEND_AUDIT_2026-12-01.md) reg
 - Testimonios incluye el formulario de invitación que vive en `testimonials.form`, además del contenido localizado de su página.
 - Portada usa la forma canónica completa del contenido en diez idiomas y permite ordenar Industrias por separado. Los catálogos siguen siendo las fuentes de fichas, orden y publicación.
 - Las pestañas compartidas usan `fields` para mostrar solo sus ramas de esa página; guardar conserva la sección completa. Menús y enlaces del pie se editan en `navigation`. Las etiquetas técnicas antiguas de `chrome.nav` no se presentan como el menú vigente.
+- Los redirects de Express priorizan el alias más específico: `/es/careers/interns` debe llegar a `/es/pasantias`, sin ser capturado por el prefijo de Carreras y conservando parámetros.
+
+El [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md) separa las comprobaciones locales, el código publicado y las verificaciones de producción pendientes.

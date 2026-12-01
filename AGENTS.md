@@ -2,6 +2,8 @@
 
 Estas reglas aplican a cualquier persona, agente o automatización que cambie este repositorio.
 
+Leer primero el [contexto operativo vigente](docs/CONTEXTO_ACTUAL_2026-12-01.md) y el [inventario frontend–CMS](docs/CMS_FRONTEND_AUDIT_2026-12-01.md). El editor vigente es por formularios; no reintroducir Puck.
+
 ## Fuentes únicas de verdad
 
 - El contenido editable vive en el CMS y sus APIs. `shared/cms-defaults.json` contiene el fallback versionado y la forma esperada de los datos.
@@ -14,6 +16,7 @@ Estas reglas aplican a cualquier persona, agente o automatización que cambie es
 ## Contenido público
 
 - Cada texto, cifra, etiqueta, botón, imagen, video, caption, texto alternativo, estado de formulario y metadato visible debe tener una fuente editable o una razón documentada para ser fijo.
+- Al ampliar defaults, revisar también el fallback del consumidor, `cmsLightDefaults`, metadatos y validadores. Un campo visible en el formulario no demuestra que el frontend lo consuma.
 - Un bloque público debe tener página, nombre humano, fuente de datos, estado de visibilidad, idioma, componente consumidor y prueba.
 - Los campos que aparecen en varias páginas deben conservar una fuente compartida y mostrar en el CMS dónde más se usan.
 - Las animaciones se conservan. Deben tener fallback para `prefers-reduced-motion`, ahorro de datos, reproducción bloqueada y ausencia de WebGL cuando aplique.
@@ -25,6 +28,7 @@ Estas reglas aplican a cualquier persona, agente o automatización que cambie es
 - La visibilidad global de una página controla ruta pública, menú, pie y contenido. La visibilidad de bloque controla solo ese bloque.
 - La vista previa privada puede mostrar una página desactivada únicamente a una sesión CMS autenticada. No relajar esta autorización.
 - El flujo editorial es borrador, revisión, vista previa, publicación y restauración. Un conflicto de revisión `409` no puede sobrescribir cambios ajenos.
+- Una pestaña acotada mediante `fields` debe conservar al guardar las ramas de otras páginas que comparten su fuente.
 - Guardar contenido en el CMS no requiere hacer commit ni publicar código. Cambiar componentes, contratos o rutas sí requiere commit, build y despliegue.
 
 ## Rutas y catálogos
@@ -56,3 +60,5 @@ Antes de cerrar un cambio que afecte al sitio o al CMS:
 9. Actualiza el inventario y la documentación si cambió una ruta, bloque, fuente o flujo.
 
 No declares una tarea completa por haber compilado. El cambio debe aparecer en el flujo normal del usuario.
+
+En cambios exclusivamente documentales, verificar enlaces, coherencia de evidencia y `git diff --check`; no presentar pruebas históricas como una nueva ejecución. Un push de documentación tampoco demuestra una publicación en Replit.

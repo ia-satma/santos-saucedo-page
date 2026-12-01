@@ -1,5 +1,7 @@
 # Contexto actual — Santos & Saucedo
 
+> Histórico desde el 1 de diciembre de 2026. Consultar el [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md); los commits, pruebas e incidencias de este archivo corresponden al corte de noviembre.
+
 Corte documental: **2026-11-18**, zona America/Monterrey. Este documento sustituye como referencia operativa al corte de octubre. Los documentos fechados antes conservan historia.
 
 ## Coordenadas
