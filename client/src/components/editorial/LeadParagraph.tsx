@@ -1,4 +1,5 @@
 import { inlineText, FormattedText } from './FormattedText';
+import { isCmsRichText } from '@shared/cmsText';
 interface LeadParagraphProps {
   eyebrow?: string;
   firstParagraph: string;
@@ -70,6 +71,7 @@ export function LeadParagraph({
   testId,
 }: LeadParagraphProps) {
   const complete=[firstParagraph,...restParagraphs].join('\n\n');
+  if ([firstParagraph, ...restParagraphs].some(isCmsRichText)) return <div className={className} data-testid={testId}>{[firstParagraph, ...restParagraphs].map((text, index) => <div key={index} className={index ? 'mt-5' : ''}><FormattedText text={text} /></div>)}</div>;
   if(/(^|\n)\s*(?:#{1,3}\s|[-*]\s)/.test(complete))return <div className={className} data-testid={testId}><FormattedText text={complete}/></div>;
   const [lead, firstBody] = splitLead(firstParagraph);
   const body = [firstBody, ...restParagraphs].filter((p) => p.trim().length > 0);

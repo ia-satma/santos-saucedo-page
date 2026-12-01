@@ -1,6 +1,7 @@
 import { integrationSchema, consentSchema } from "./siteIntegrations";
 import { navigationSchema, formControlsSchema, siteLink } from "./siteControls";
 import defaults from "./cms-defaults.json";
+import { isCmsFormattingField, isCmsRichText, parseCmsText } from "./cmsText";
 
 export type CmsValue =
   | string
@@ -314,6 +315,18 @@ export function validateCmsValue(
   section: CmsSection,
   value: unknown,
 ): string[] {
+  const formattingErrors: string[] = [];
+  const pending: { item: unknown; path: string[] }[] = [{ item: value, path: [] }];
+  let visited = 0;
+  while (pending.length && formattingErrors.length <= 20) {
+    const { item, path } = pending.pop()!;
+    if (++visited > 100_000 || path.length > 30) { formattingErrors.push("El contenido supera la estructura permitida."); break; }
+    if (typeof item === "string" && isCmsRichText(item)) {
+      if (!isCmsFormattingField(section, path)) formattingErrors.push(`${path.join(".")}: este campo requiere texto sin formato.`);
+      else try { parseCmsText(item); } catch { formattingErrors.push(`${path.join(".")}: formato de texto no permitido.`); }
+    } else if (Array.isArray(item)) item.forEach((child, index) => pending.push({ item: child, path: [...path, String(index)] }));
+    else if (item && typeof item === "object") for (const [key, child] of Object.entries(item)) pending.push({ item: child, path: [...path, key] });
+  }
   const specialized =
     section === "integrations"
       ? integrationSchema
@@ -327,10 +340,10 @@ export function validateCmsValue(
   if (specialized) {
     const result = specialized.safeParse(value);
     return result.success
-      ? []
-      : result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`);
+      ? formattingErrors
+      : [...formattingErrors, ...result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`)];
   }
-  const errors: string[] = [];
+  const errors: string[] = formattingErrors;
   if (section === "theme" && value && typeof value === "object") {
     for (const [key, color] of Object.entries(value as Record<string, unknown>))
       if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color))

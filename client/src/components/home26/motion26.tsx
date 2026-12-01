@@ -1,3 +1,4 @@
+import { cmsText, cmsTextWords } from "@/components/editorial/CmsText";
 import { Fragment, useEffect, useRef, type ImgHTMLAttributes, type ReactNode } from "react";
 import {
   motion,
@@ -25,8 +26,8 @@ export function ReadingReveal({ text, id, className }: { text: string; id?: stri
   const reduce = useReducedMotion();
   // Empieza cuando el titular asoma por abajo y termina antes de media pantalla: en reposo se lee entero
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "start 0.45"] });
-  if (reduce) return <h2 id={id} className={className}>{text}</h2>;
-  const words = text.split(" ");
+  if (reduce) return <h2 id={id} className={className}>{cmsText(text)}</h2>;
+  const words = cmsTextWords(text);
   return (
     <h2 ref={ref} id={id} className={className}>
       {words.map((w, i) => (

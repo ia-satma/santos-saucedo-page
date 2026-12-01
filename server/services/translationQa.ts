@@ -1,4 +1,5 @@
 import type { CmsValue } from "@shared/cms";
+import { cmsPlainText, parseCmsText, type CmsTextNode } from "@shared/cmsText";
 
 export type TranslationQaSeverity = "critical" | "warning";
 export interface TranslationQaFinding {
@@ -56,6 +57,15 @@ function htmlTags(text: string): string[] {
   return Array.from(text.matchAll(/<\/?([a-z][a-z0-9-]*)\b[^>]*>/gi), (match) => match[1].toLowerCase());
 }
 
+function formatStructure(text: string) {
+  const nodes = parseCmsText(text);
+  if (!nodes) return null;
+  function signature(node: CmsTextNode): unknown {
+    return [node.tag, Object.entries(node.attrs).sort(([a], [b]) => a.localeCompare(b)), node.children.filter((child): child is CmsTextNode => typeof child !== "string").map(signature)];
+  }
+  return JSON.stringify(nodes.map(signature));
+}
+
 /** Deterministic QA for pending CMS translations. It never calls an AI provider. */
 export function reviewTranslation(source: CmsValue, translated: CmsValue, targetLanguage: string): TranslationQaResult {
   const findings: TranslationQaFinding[] = [];
@@ -69,16 +79,24 @@ export function reviewTranslation(source: CmsValue, translated: CmsValue, target
       findings.push({ code: "missing_field", severity: "critical", path: field.path, message: "Falta la traducción de este campo." });
       continue;
     }
+    try {
+      if (formatStructure(field.text) !== formatStructure(value)) findings.push({ code: "format_mismatch", severity: "critical", path: field.path, message: "El formato y las fuentes no coinciden con el texto original." });
+    } catch {
+      findings.push({ code: "format_invalid", severity: "critical", path: field.path, message: "El texto contiene formato no permitido." });
+      continue;
+    }
+    const sourcePlain = cmsPlainText(field.text);
+    const translatedPlain = cmsPlainText(value);
     if (NON_TRANSLATABLE_PATH.test(field.path)) {
       if (JSON.stringify(urls(field.text)) !== JSON.stringify(urls(value))) {
         findings.push({ code: "url_mismatch", severity: "critical", path: field.path, message: "Las URLs no coinciden con la fuente." });
       }
       continue;
     }
-    if (value.trim() === field.text.trim()) {
+    if (translatedPlain.trim() === sourcePlain.trim()) {
       findings.push({ code: "unchanged_text", severity: "warning", path: field.path, message: "El texto traducido es idéntico al texto fuente." });
     }
-    if (marker && field.text.trim().length >= 16 && value.trim().length >= 4 && !marker.test(value)) {
+    if (marker && sourcePlain.trim().length >= 16 && translatedPlain.trim().length >= 4 && !marker.test(translatedPlain)) {
       findings.push({ code: "language_marker_missing", severity: "critical", path: field.path, message: `No se detectaron marcadores esperados para ${targetLanguage}.` });
     }
     if (JSON.stringify(placeholders(field.text)) !== JSON.stringify(placeholders(value))) {

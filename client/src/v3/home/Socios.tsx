@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 /* «Nuestros socios» (demo v3, sh-socini): los nombres en grande como índice y, a la izquierda, el
    retrato del socio activo, que cambia solo cada 4.2 s con la línea de turno. La API pública entrega
    únicamente los perfiles que el CMS mantiene visibles. */
@@ -43,7 +44,7 @@ export function SociosBand({ lang }: { lang: V3Lang }) {
     <section ref={ref} className="sh-socini" aria-labelledby="ini-socios-h" data-socini="">
       <div className="sh-wrap sh-socini__grid">
         <div className="sh-socini__cab">
-          <h2 id="ini-socios-h" className="sh-h2">{titulo}</h2>
+          <h2 id="ini-socios-h" className="sh-h2">{cmsText(titulo)}</h2>
           <figure className="sh-socini__foto" aria-hidden="true">
             {people.map((p, i) => {
               const srcSet = getTeamPhotoSrcSet(p.imageUrl);
@@ -72,13 +73,13 @@ export function SociosBand({ lang }: { lang: V3Lang }) {
             {people.map((p, i) => (
               <li key={p.slug}>
                 <Link href={`/team/${p.slug}`} data-i={i}>
-                  <span className="sh-socini__n">{p.name}</span>
-                  <span className="sh-socini__c">{p.role}</span>
+                  <span className="sh-socini__n">{cmsText(p.name, false)}</span>
+                  <span className="sh-socini__c">{cmsText(p.role, false)}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link className="sh-boton" href="/team" aria-label={t.boton || titulo}>{t.boton}</Link>
+          <Link className="sh-boton" href="/team" aria-label={t.boton || titulo}>{cmsText(t.boton, false)}</Link>
         </div>
       </div>
     </section>

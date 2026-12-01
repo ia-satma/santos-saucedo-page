@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
@@ -225,7 +226,7 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
       id="search-dialog"
       role="dialog"
       aria-modal="false"
-      aria-label={t.dialog}
+      aria-label={cmsTextLabel(t.dialog)}
       {...attrs}
       data-testid="modal-search"
       className="ss26 fixed right-4 top-[calc(68px+1rem)] z-[70] flex max-h-[min(78vh,720px)] w-[min(92vw,560px)] flex-col overflow-y-auto overscroll-contain rounded-2xl bg-ss-navy p-5 text-white shadow-2xl ring-1 ring-white/20 sm:right-6 sm:top-24 sm:p-7"
@@ -237,7 +238,7 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
           data-testid="button-close-search"
           onClick={onClose}
         >
-          {t.close}
+          {cmsText(t.close, false)}
           <span aria-hidden="true" className="hidden text-white/50 lg:inline">
             Esc
           </span>
@@ -262,7 +263,7 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
         onKeyDown={onKeyDown}
       >
         <label htmlFor="ss26-search-input" className="ss-label block text-white/75">
-          {t.label}
+          {cmsText(t.label)}
         </label>
         <input
           ref={inputRef}
@@ -273,7 +274,7 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
             focusFirstWhenReady.current = false;
             setQuery(e.target.value);
           }}
-          placeholder={t.placeholder}
+          placeholder={cmsTextLabel(t.placeholder)}
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -290,11 +291,11 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
           id="ss26-search-hint"
           className={`mt-3 max-w-[60ch] text-[16px] leading-relaxed text-white/75 ${query.trim().length >= MIN_CHARS ? "sr-only" : ""}`}
         >
-          {t.hint}
+          {cmsText(t.hint)}
         </p>
 
         <p role="status" aria-live="polite" className="ss-label ss-num mt-10 min-h-[1.35em] text-white/75">
-          {status}
+          {cmsText(status)}
         </p>
 
         {groups.length > 0 && (
@@ -306,7 +307,7 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
                 className="grid gap-4 lg:grid-cols-[minmax(160px,3fr)_9fr] lg:gap-10"
               >
                 <h2 id={`ss26-search-${g.id}`} className="ss-label pt-1 text-white/[.66] lg:pt-5">
-                  {groupLabel[g.id]}
+                  {cmsText(groupLabel[g.id])}
                 </h2>
                 <ul className="border-t border-white/15">
                   {g.rows.map((row) => (
@@ -322,12 +323,12 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
                         {/* Nombres y titulares en la romana 400, como las tarjetas y las filas del Monitor */}
                         <span className="ss-display block text-[22px] font-normal leading-snug tracking-[-0.01em] text-white lg:text-[25px]">
                           <span className="ss-link" lang={row.titleLang}>
-                            {row.title}
+                            {cmsText(row.title, false)}
                           </span>
                         </span>
                         {row.meta && (
                           <span className="ss-label ss-num text-white/75" lang={row.metaLang}>
-                            {row.meta}
+                            {cmsText(row.meta, false)}
                           </span>
                         )}
                       </Link>

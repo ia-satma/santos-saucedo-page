@@ -1,5 +1,8 @@
 import React, { Fragment, type ReactNode } from "react";
+import { isCmsRichText } from "@shared/cmsText";
+import { CmsText } from "./CmsText";
 export function inlineText(text: string): ReactNode {
+  if (isCmsRichText(text)) return <CmsText text={text} />;
   const tokens = text.split(
     /(\*\*[^*\n]+\*\*|_[^_\n]+_|\[[^\]\n]+\]\([^\s)]+\))/g,
   );
@@ -24,6 +27,7 @@ export function inlineText(text: string): ReactNode {
   });
 }
 export function FormattedText({ text }: { text: string }) {
+  if (isCmsRichText(text)) return <div className="ss-prose whitespace-pre-wrap"><CmsText text={text} /></div>;
   return (
     <div className="space-y-5">
       {text.split(/\n\s*\n/).map((block, i) => {

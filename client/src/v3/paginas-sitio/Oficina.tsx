@@ -1,3 +1,6 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsTextLabel } from "@/components/editorial/CmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* «La oficina» (/offices) con el diseño de la demo v3: el recorrido de fotos del panel en filas a todo
    el ancho de la retícula, con las dos historias entre ellas, la dirección con sus datos sobre la línea
    de cota y la foto ampliada. Las fotos se descubren al entrar como en «Nuestras oficinas» de la demo
@@ -105,7 +108,7 @@ export function Recorrido({
   }
 
   return (
-    <section ref={ref} className="ps-rec" aria-label={label} data-testid={testId}>
+    <section ref={ref} className="ps-rec" aria-label={cmsTextLabel(label)} data-testid={testId}>
       {tramos.map((tramo, ti) => {
         let idx = tramo.desde;
         const historia = historias.find((h) => h.despuesDe + 1 === tramo.desde + tramo.fotos.length);
@@ -125,12 +128,12 @@ export function Recorrido({
                     return (
                       <figure key={`${f.src}-${i}`} className={`sh-ofi__f ps-rec__f${r < 1 ? " ps-rec__f--vertical" : ""}`} style={style}>
                         <div className="sh-ofi__m">
-                          <button type="button" className="ps-rec__btn" onClick={() => onAbrir(i)} aria-label={`${ampliar}: ${f.alt}`}>
+                          <button type="button" className="ps-rec__btn" onClick={() => onAbrir(i)} aria-label={`${cmsPlainText(ampliar)}: ${cmsPlainText(f.alt)}`}>
                             <img
                               src={f.src}
                               srcSet={f.small !== f.src ? `${f.small} 768w, ${f.src} 1536w` : undefined}
                               sizes={sola ? "(min-width: 1416px) 1240px, 92vw" : "(min-width: 901px) 56vw, (min-width: 641px) 60vw, 92vw"}
-                              alt={f.alt}
+                              alt={cmsTextLabel(f.alt)}
                               loading="lazy"
                               decoding="async"
                               onLoad={(e) => medir(f.src, e.currentTarget)}
@@ -150,8 +153,8 @@ export function Recorrido({
               <section className="ps-historia" aria-labelledby={historia.id} data-testid={historia.testId}>
                 <div className="sh-wrap">
                   <div className="ps-historia__in">
-                    <h2 id={historia.id} className="sh-h2">{historia.titulo}</h2>
-                    <p className="ps-historia__p">{historia.texto}</p>
+                    <h2 id={historia.id} className="sh-h2"><CmsText text={historia.titulo} /></h2>
+                    <p className="ps-historia__p">{typeof historia.texto === "string" ? <CmsText text={historia.texto} /> : historia.texto}</p>
                   </div>
                 </div>
               </section>
@@ -188,13 +191,13 @@ export function FotoAmpliada({
         <DialogTitle className="sr-only">{titulo}</DialogTitle>
         {foto ? (
           <>
-            <img src={foto.src} alt={foto.alt} className="ps-caja__img" />
+            <img src={foto.src} alt={cmsTextLabel(foto.alt)} className="ps-caja__img" />
             <div className="ps-caja__pie">
-              <button type="button" className="ps-caja__btn" aria-label={anterior} onClick={() => onPaso(-1)}>
+              <button type="button" className="ps-caja__btn" aria-label={cmsTextLabel(anterior)} onClick={() => onPaso(-1)}>
                 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               <p aria-live="polite" className="ps-caja__n">{(indice ?? 0) + 1} / {fotos.length}</p>
-              <button type="button" className="ps-caja__btn" aria-label={siguiente} onClick={() => onPaso(1)}>
+              <button type="button" className="ps-caja__btn" aria-label={cmsTextLabel(siguiente)} onClick={() => onPaso(1)}>
                 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
             </div>

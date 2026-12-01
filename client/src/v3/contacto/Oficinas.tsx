@@ -1,3 +1,5 @@
+import { cmsTextLabel } from "@/components/editorial/CmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* «Nuestras oficinas» de la demo v3 (contacto): el mosaico de seis fotos de la oficina, cada una se
    descubre una vez al entrar (shell.js), y al final el mapa que la página ya tenía. Fotos: las del
    sitio (panel → Medios, las mismas de /offices); textos del panel donde existen en 10 idiomas. */
@@ -87,11 +89,11 @@ export function Oficinas({
   return (
     <section ref={ref} className="sh-oficinas" id="oficinas" aria-labelledby="oficinas-h" data-testid="section-contact-offices">
       <div className="sh-wrap sh-oficinas__cab">
-        <h2 id="oficinas-h" className="sh-h2">{titulo}</h2>
+        <h2 id="oficinas-h" className="sh-h2"><CmsText text={titulo} /></h2>
         <div className="ct-ofi-texto">
-          <p className="sh-oficinas__lead">{lead}</p>
+          <p className="sh-oficinas__lead"><CmsText text={lead} /></p>
           <p className="ct-ofi-mas" {...attrs}>
-            <Link href="/offices" data-testid="link-contact-offices">{ct.oficinasMas}</Link>
+            <Link href="/offices" data-testid="link-contact-offices"><CmsText text={ct.oficinasMas} allowLinks={false} /></Link>
           </p>
         </div>
       </div>
@@ -108,7 +110,7 @@ export function Oficinas({
                     src={m.url}
                     srcSet={m.smallUrl && m.smallUrl !== m.url ? `${m.smallUrl} 768w, ${m.url} 1536w` : undefined}
                     sizes={f.sizes}
-                    alt={alt}
+                    alt={cmsTextLabel(alt)}
                     {...(en ? { lang: "en" } : {})}
                     width={f.w}
                     height={f.h}
@@ -116,7 +118,7 @@ export function Oficinas({
                     decoding="async"
                   />
                 </div>
-                <figcaption {...attrs}><span className="sh-cap">{cap.cap}</span> {cap.txt}</figcaption>
+                <figcaption {...attrs}><span className="sh-cap"><CmsText text={cap.cap} /></span> <CmsText text={cap.txt} /></figcaption>
               </figure>
             );
           })}
@@ -125,7 +127,7 @@ export function Oficinas({
             <div className="sh-ofi__m">
               <iframe
                 src={mapaUrl}
-                title={mapaTitulo}
+                title={cmsTextLabel(mapaTitulo)}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
@@ -133,7 +135,7 @@ export function Oficinas({
               />
             </div>
             <figcaption>
-              <span className="sh-cap" {...attrs}>{ct.mapaCap}</span> {direccion.slice(0, 2).join(", ")}
+              <span className="sh-cap" {...attrs}><CmsText text={ct.mapaCap} /></span> {direccion.slice(0, 2).join(", ")}
             </figcaption>
           </figure>
         </div>

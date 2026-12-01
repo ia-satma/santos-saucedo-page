@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -92,7 +93,7 @@ export function InlineCatalogFields({ kind }: { kind: CatalogKind }) {
             <article key={String(item.id)} className="rounded-xl border p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-semibold">{String(item.nameEs || item.name || item.titleEs || item.title || item.slug || "Ficha sin nombre")}</h3>
+                  <h3 className="font-semibold">{cmsPlainText(String(item.nameEs || item.name || item.titleEs || item.title || item.slug || "Ficha sin nombre"))}</h3>
                   <p className="text-sm text-muted-foreground">{String(item.slug || item.email || item.departmentEs || item.department || "Ficha del catálogo")}</p>
                 </div>
                 <Button type="button" variant="outline" onClick={() => setDraft({ ...item })}>{active ? "Editando" : "Editar ficha"}</Button>

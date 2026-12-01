@@ -43,3 +43,13 @@ test("translation QA blocks changed contact, date and HTML tokens", () => {
   assert.ok(result.findings.some((finding) => finding.code === "date_mismatch"));
   assert.ok(result.findings.some((finding) => finding.code === "html_mismatch"));
 });
+
+test("translation QA preserves CMS formatting and checks text without markup", () => {
+  const format = (text: string) => `<span data-ss-text="1"><p><span data-ss-font="serif" data-ss-size="large"><em>${text}</em></span></p></span>`;
+  assert.equal(reviewTranslation({ title: format("Hola") }, { title: format("Hello") }, "en").status, "passed");
+  const changed = reviewTranslation({ title: format("Hola") }, { title: format("Hello").replace('data-ss-font="serif"', 'data-ss-font="sans"') }, "en");
+  assert.equal(changed.status, "blocked");
+  assert.ok(changed.findings.some(finding => finding.code === "format_mismatch"));
+  const unsafe = reviewTranslation({ title: format("Hola") }, { title: '<span data-ss-text="1"><script>x</script></span>' }, "en");
+  assert.ok(unsafe.findings.some(finding => finding.code === "format_invalid"));
+});

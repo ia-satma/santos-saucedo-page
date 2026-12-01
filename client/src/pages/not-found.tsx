@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/editorial/CmsText";
 // Página no encontrada con el lenguaje de la demo v3 aprobada (5-11-2026), que no la tenía: sobre la piedra, el
 // título y la entrada de una cabecera de la demo, los dos enlaces de siempre y, cerrando, la línea de cota con
 // el «404» como una cifra del inicio. Textos de siempre (10 idiomas, panel: "not-found").
@@ -90,14 +91,14 @@ export default function NotFound() {
         <section className="px-404" aria-labelledby="px-404-h" data-testid="section-not-found-hero">
           <div className="sh-wrap px-404__in">
             <h1 id="px-404-h" className="sh-h1" data-testid="text-404-title">
-              {t.title}
+              <CmsText text={t.title} />
             </h1>
-            <p className="sh-lead" data-testid="text-404-subtitle">{t.subtitle}</p>
+            <p className="sh-lead" data-testid="text-404-subtitle"><CmsText text={t.subtitle} /></p>
 
             {/* Enlaces de texto, sin botones grandes: el inicio (con el marco de la demo) y volver */}
             <div className="px-404__enlaces">
               <Link href="/" className="sh-boton" data-testid="button-go-home">
-                {t.goHome}
+                <CmsText text={t.goHome} allowLinks={false} />
               </Link>
               <button
                 type="button"
@@ -106,7 +107,7 @@ export default function NotFound() {
                 data-testid="button-go-back"
               >
                 <Flecha c="←" />
-                <span>{t.goBack}</span>
+                <span><CmsText text={t.goBack} allowLinks={false} /></span>
               </button>
             </div>
 

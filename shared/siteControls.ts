@@ -1,4 +1,5 @@
 import { z } from "zod/v3";
+import { cmsPlainText, parseCmsText } from "./cmsText";
 
 export const siteLink = z
   .string()
@@ -17,7 +18,10 @@ export const siteLink = z
     }
   }, "Use una ruta del sitio o una URL HTTPS válida.");
 const labels = z
-  .record(z.string().max(120))
+  .record(z.string().max(4000).refine((value) => {
+    try { parseCmsText(value); return cmsPlainText(value).length <= 120; }
+    catch { return false; }
+  }, "La etiqueta admite hasta 120 caracteres y formato del sitio."))
   .refine(
     (v) => Object.values(v).some((s) => s.trim()),
     "Escriba al menos una etiqueta.",

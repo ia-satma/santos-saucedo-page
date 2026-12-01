@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 // «Nuestra firma» (/about) con el diseño de la demo v3 aprobada (5-11-2026): cabecera con la luna sobre la
 // sierra, el texto de la firma con sus cifras, el tríptico solo «como un cuadro colgado», «Cómo trabajamos»,
 // el lema de la prioridad, las láminas 1/7 (carnero) y 2/7 (turbina → avión), la oficina y la siguiente página.
@@ -435,7 +436,7 @@ export default function About() {
   const pageT = editablePageContent[language] || editablePageContent.en;
   const cmsChrome = useCmsContent("chrome", chrome26);
   const nav = cmsChrome[language].nav;
-  const t = { ...baseT, title: nav[0].label };
+  const t = { ...baseT, title: baseT.title || nav[0].label };
   const { lang, attrs } = useV3Lang();
   const sourceT = v3.firma as unknown as FirmaTextos;
   const T = {
@@ -494,9 +495,9 @@ export default function About() {
             height={1600}
             position="50% 62%"
             title={t.title}
-            lead={<span className="nf-in" {...attrs}>{keepFirmName(T.lead)}</span>}
+            lead={<span className="nf-in" {...attrs}>{cmsText(keepFirmName(T.lead))}</span>}
           >
-            <p {...attrs}>{T.cabP}</p>
+            <p {...attrs}>{cmsText(T.cabP)}</p>
           </V3PageHeader>}
 
           {(blockVisible(layout, "about", "historia") || blockVisible(layout, "about", "cifras")) && <FirmaTexto

@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 // Pasantías S&S (/careers/interns) con el lenguaje de la demo v3 aprobada (5-11-2026), que no tenía esta página:
 // cabecera con la foto del mezanine, «Cómo postularse» con el correo junto al formulario azul de la demo (como
 // Contacto) y, al final, la vuelta a Carreras. Textos de siempre (10 idiomas, panel: "interns"); el formulario y su
@@ -132,7 +134,7 @@ export default function Interns() {
   const { locale: v3 } = useV3Content();
   const foto = useFotoOficina();
   const mezanine = foto("mezanine", language as LanguageCode, (v3.px as unknown as PaginasExtraTexts).mezanineAlt);
-  const applyHref = `mailto:${t.applyEmail}?subject=${encodeURIComponent(t.heroTitle)}`;
+  const applyHref = `mailto:${t.applyEmail}?subject=${encodeURIComponent(cmsPlainText(t.heroTitle))}`;
   // Correo de reclutamiento en dos piezas: se parte tras la arroba si la columna es estrecha
   const [emailUser, emailDomain] = t.applyEmail.split("@");
 
@@ -152,8 +154,8 @@ export default function Interns() {
             width={1536}
             height={1024}
             position="50% 52%"
-            title={<span data-testid="text-interns-title">{keepProgramName(t.heroTitle)}</span>}
-            lead={<span data-testid="text-interns-subtitle">{keepProgramName(t.heroSubtitle)}</span>}
+            title={<span data-testid="text-interns-title"><CmsText text={keepProgramName(t.heroTitle)} /></span>}
+            lead={<span data-testid="text-interns-subtitle"><CmsText text={keepProgramName(t.heroSubtitle)} /></span>}
           />
         </div>
 
@@ -162,10 +164,10 @@ export default function Interns() {
           <div className="sh-wrap">
             <div className="sh-contacto__grid px-filete">
               <div className="px-post__datos">
-                <h2 id="px-postular-h" className="sh-h2" data-testid="text-cta-title">{t.ctaTitle}</h2>
-                <p className="px-post__p">{keepProgramName(t.ctaIntro)}</p>
+                <h2 id="px-postular-h" className="sh-h2" data-testid="text-cta-title"><CmsText text={t.ctaTitle} /></h2>
+                <p className="px-post__p"><CmsText text={keepProgramName(t.ctaIntro)} /></p>
                 <div className="px-post__correo">
-                  <p className="px-post__p">{t.ctaInstructions}</p>
+                  <p className="px-post__p"><CmsText text={t.ctaInstructions} /></p>
                   {/* A 320 px el correo no cabía: corte tras la arroba y overflow-wrap:anywhere */}
                   <a href={applyHref} className="px-correo" data-testid="link-cta-email">
                     {emailUser}@<wbr />{emailDomain}
@@ -179,7 +181,7 @@ export default function Interns() {
 
         {/* La vuelta a Carreras: la página siguiente de la demo */}
         <div data-testid="button-view-careers">
-          <V3NextPage href="/careers" title={t.viewCareers} label={nextLabel(language as LanguageCode)} ariaLabel={keepProgramName(t.heroTitle)} />
+          <V3NextPage href="/careers" title={t.viewCareers} label={nextLabel(language as LanguageCode)} ariaLabel={cmsPlainText(keepProgramName(t.heroTitle))} />
         </div>
       </V3Main>
 

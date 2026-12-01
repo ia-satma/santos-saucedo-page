@@ -1,3 +1,5 @@
+import { isCmsRichText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Piezas de «Nuestra firma» (/about) con el diseño de la demo v3: el texto de la firma y el tríptico,
    «Cómo trabajamos», el lema de la prioridad, la lámina 1/7 (el carnero) y las fotos de la oficina. La
    lámina 2/7 (el avión) también vive aquí y la usa la página de Prácticas.
@@ -40,7 +42,7 @@ function pedirReaccion(): Promise<Html> {
 const SIN_CORTE = /(San Pedro Garza García|Cerro de la Silla|Río Tamazunchale 205)/g;
 const sinCortes = (s: string) => s.replace(SIN_CORTE, (m) => m.replace(/ /g, "\u00a0"));
 /** Las frases de un texto, cada una con su punto (sin «lookbehind», que Safari < 16.4 no entiende) */
-const frases = (s: string) => { const p = s.split(/\.\s+(?=\S)/); return p.map((f, i) => (i < p.length - 1 ? `${f}.` : f)); };
+const frases = (s: string) => { if (isCmsRichText(s)) return [s]; const p = s.split(/\.\s+(?=\S)/); return p.map((f, i) => (i < p.length - 1 ? `${f}.` : f)); };
 
 /** Envoltorio de la página. El marcador mk-js (la demo lo ponía en <html> desde el módulo «marca»)
     activa los estados de reposo de sus piezas: demo.css lo admite en <html> o en un antepasado dentro de .v3. */
@@ -66,16 +68,16 @@ export function FirmaTexto({
     <section className="sh-firma sh-firma--pagina" id="firma-texto" aria-labelledby="nf-firma-h" data-testid="section-history">
       <div className="sh-wrap sh-firma__grid">
         <div className="nf-texto">
-          <h2 id="nf-firma-h" className="nf-texto__h" data-testid="text-about-subtitle">{titulo}</h2>
+          <h2 id="nf-firma-h" className="nf-texto__h" data-testid="text-about-subtitle">{cmsText(titulo)}</h2>
           {showHistory && <div className="nf-texto__cuerpo">
-            <p className="nf-texto__p1" data-testid="text-about-lead">{parrafos[0]}</p>
-            <p>{parrafos[1]}</p>
+            <p className="nf-texto__p1" data-testid="text-about-lead">{cmsText(parrafos[0])}</p>
+            <p>{cmsText(parrafos[1])}</p>
           </div>}
           {showStats && <dl className="sh-cifras nf-cifras" data-testid="section-stats">
             {cifras.map((c, i) => (
               <div key={i} data-testid={`stat-${i}`}>
-                <dt>{c.label}</dt>
-                <dd>{c.value}</dd>
+                <dt>{cmsText(c.label)}</dt>
+                <dd>{cmsText(c.value)}</dd>
               </div>
             ))}
           </dl>}
@@ -86,7 +88,7 @@ export function FirmaTexto({
               src={cuadro.src}
               srcSet={cuadro.srcSet}
               sizes="(min-width: 1416px) 1240px, 92vw"
-              alt={cuadro.alt}
+              alt={cmsTextLabel(cuadro.alt)}
               {...attrs}
               loading="lazy"
               decoding="async"
@@ -94,7 +96,7 @@ export function FirmaTexto({
               height={1024}
             />
           </div>
-          <figcaption {...attrs}><span className="sh-cap">{t.cuadroCap}</span> {sinCortes(t.cuadroTexto)}</figcaption>
+          <figcaption {...attrs}><span className="sh-cap">{cmsText(t.cuadroCap)}</span> {cmsText(sinCortes(t.cuadroTexto))}</figcaption>
         </figure>
       </div>
     </section>
@@ -107,13 +109,13 @@ export function Principios({ titulo, valores }: { titulo: string; valores: { tit
     <section className="nf-principios" aria-labelledby="nf-principios-h" data-testid="section-values">
       <div className="sh-wrap">
         <div className="nf-principios__in">
-          <h2 id="nf-principios-h" className="sh-h2">{titulo}</h2>
+          <h2 id="nf-principios-h" className="sh-h2">{cmsText(titulo)}</h2>
           <ol className="nf-principios__lista">
             {valores.map((v, i) => (
               <li key={i} className="nf-principio" data-testid={`card-value-${i}`}>
-                <span className="nf-principio__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="nf-principio__t">{v.title}</h3>
-                <p className="nf-principio__p">{v.text}</p>
+                <span className="nf-principio__n" aria-hidden="true">{cmsText(String(i + 1).padStart(2, "0"))}</span>
+                <h3 className="nf-principio__t">{cmsText(v.title)}</h3>
+                <p className="nf-principio__p">{cmsText(v.text)}</p>
               </li>
             ))}
           </ol>
@@ -136,11 +138,11 @@ export function Prioridad({ t, attrs }: { t: FirmaTextos; attrs: LangAttrs }) {
         </div>
         <div className="mk-prioridad__texto">
           <h2 className="mk-prioridad__lema" id="mk-prioridad-lema">
-            <span className="mk-prioridad__linea mk-prioridad__linea--1">{t.lema[0].antes}<em>{t.lema[0].em}</em>{t.lema[0].fin}</span>{" "}
-            <span className="mk-prioridad__linea mk-prioridad__linea--2">{t.lema[1].antes}<em>{t.lema[1].em}</em>{t.lema[1].fin}</span>
+            <span className="mk-prioridad__linea mk-prioridad__linea--1">{cmsText(t.lema[0].antes)}<em>{cmsText(t.lema[0].em)}</em>{cmsText(t.lema[0].fin)}</span>{cmsText(" ")}
+            <span className="mk-prioridad__linea mk-prioridad__linea--2">{cmsText(t.lema[1].antes)}<em>{cmsText(t.lema[1].em)}</em>{cmsText(t.lema[1].fin)}</span>
           </h2>
           <div className="mk-prioridad__notas">
-            {t.notas.map((n, i) => <p key={i} className="mk-prioridad__nota">{n}</p>)}
+            {t.notas.map((n, i) => <p key={i} className="mk-prioridad__nota">{cmsText(n)}</p>)}
           </div>
         </div>
       </div>
@@ -155,7 +157,7 @@ function Lista({ n, L, activa, elegir }: { n: string; L: Lamina; activa?: number
   const pz = viva && activa >= 0 ? L.piezas[activa] : null;
   return (
     <>
-      <ol className="fi-lista" aria-label={L.listaLabel}>
+      <ol className="fi-lista" aria-label={cmsTextLabel(L.listaLabel)}>
         {L.piezas.map((pz, i) => {
           const p = String(i + 1);
           const on = viva && i === activa;
@@ -167,16 +169,16 @@ function Lista({ n, L, activa, elegir }: { n: string; L: Lamina; activa?: number
                 onFocus={viva ? () => elegir(i) : undefined}
                 onClick={viva ? () => elegir(i) : undefined}
               >
-                <span className="fi-n">{n ? `${n}.${p}` : p.padStart(2, "0")}</span>
-                <span className="fi-nom">{pz.nom}</span>
+                <span className="fi-n">{cmsText(n ? `${n}.${p}` : p.padStart(2, "0"), false)}</span>
+                <span className="fi-nom">{cmsText(pz.nom, false)}</span>
               </button>
-              <p className="fi-desc"><span className="fi-parte">{pz.parte}</span> {pz.desc}</p>
+              <p className="fi-desc"><span className="fi-parte">{cmsText(pz.parte)}</span> {cmsText(pz.desc)}</p>
             </li>
           );
         })}
       </ol>
       <p className="fi-lectura" aria-hidden="true" data-on={pz ? "" : undefined}>
-        {pz ? <><span className="fi-parte">{pz.parte}</span> {pz.desc}</> : null}
+        {pz ? <><span className="fi-parte">{cmsText(pz.parte)}</span> {cmsText(pz.desc)}</> : null}
       </p>
     </>
   );
@@ -186,9 +188,9 @@ function Cajetin({ lamina, titulo, t, logo }: { lamina: string; titulo: string; 
   return (
     <div className="fi-cajetin" aria-hidden="true">
       <div className="fi-caj-cell fi-caj-logo"><img src={logo} alt="" width={128} height={21} /></div>
-      {lamina ? <div className="fi-caj-cell"><span className="fi-caj-k">{t.lamina}</span> <span className="fi-caj-n">{lamina}</span></div> : null}
-      <div className="fi-caj-cell fi-caj-title">{titulo}</div>
-      <div className="fi-caj-cell fi-caj-lugar">{t.lugar}</div>
+      {lamina ? <div className="fi-caj-cell"><span className="fi-caj-k">{cmsText(t.lamina)}</span> <span className="fi-caj-n">{cmsText(lamina)}</span></div> : null}
+      <div className="fi-caj-cell fi-caj-title">{cmsText(titulo)}</div>
+      <div className="fi-caj-cell fi-caj-lugar">{cmsText(t.lugar)}</div>
     </div>
   );
 }
@@ -237,16 +239,16 @@ export function LaminaCarnero({ t, attrs, logo, lang }: { t: FirmaTextos; attrs:
       <div className="fi-escena">
         <div className="fi-marco" aria-hidden="true" />
         <div className="fi-texto">
-          <h2 className="fi-h" id="carnero-t">{C.h}</h2>
-          {C.p.map((p, i) => <p key={i} className="fi-p">{p}</p>)}
-          {C.instr ? <p className="fi-instr">{C.instr}</p> : null}
+          <h2 className="fi-h" id="carnero-t">{cmsText(C.h)}</h2>
+          {C.p.map((p, i) => <p key={i} className="fi-p">{cmsText(p)}</p>)}
+          {C.instr ? <p className="fi-instr">{cmsText(C.instr)}</p> : null}
           <Lista n="" L={C} activa={activa} elegir={elegir} />
         </div>
         <div className="fi-plano">
           <div className="fi-lienzo fi-lienzo--vivo">
-            <iframe ref={marco} className="fi-vivo" src={src} title={C.svgLabel} loading="lazy" />
+            <iframe ref={marco} className="fi-vivo" src={src} title={cmsTextLabel(C.svgLabel)} loading="lazy" />
           </div>
-          {C.nota ? <p className="fi-nota">{C.nota}</p> : null}
+          {C.nota ? <p className="fi-nota">{cmsText(C.nota)}</p> : null}
         </div>
         <Cajetin lamina="" titulo={C.cajetin} t={t} logo={logo} />
       </div>
@@ -278,12 +280,12 @@ export function SiempreAdelante({ t, attrs, lang }: { t: FirmaTextos; attrs: Lan
   return (
     <section ref={ref} className="sh-filo sobre-azul fi-huasteca" id="carnero" aria-labelledby="carnero-t" {...attrs}>
       <figure className="sh-filo__foto">
-        <img src={foto} srcSet={v3SrcSet(foto, 2400)} sizes="(max-width: 820px) 100vw, 60vw" alt={HUASTECA_ALT[lang]}
+        <img src={foto} srcSet={v3SrcSet(foto, 2400)} sizes="(max-width: 820px) 100vw, 60vw" alt={cmsTextLabel(HUASTECA_ALT[lang])}
           width={2400} height={1320} loading="lazy" decoding="async" />
       </figure>
       <div className="sh-wrap sh-filo__in">
-        <h2 id="carnero-t" className="sh-filo__frase">{C.h}</h2>
-        {C.p.map((p, i) => <p key={i} className="sh-filo__p">{p}</p>)}
+        <h2 id="carnero-t" className="sh-filo__frase">{cmsText(C.h)}</h2>
+        {C.p.map((p, i) => <p key={i} className="sh-filo__p">{cmsText(p)}</p>)}
       </div>
     </section>
   );
@@ -314,16 +316,16 @@ export function LaminaReaccion({ t, attrs, logo }: { t: FirmaTextos; attrs: Lang
       <div className="fi-escena">
         <div className="fi-marco" aria-hidden="true" />
         <div className="fi-texto">
-          <h2 className="fi-h" id="reaccion-t">{R.h}</h2>
-          {R.p.map((p, i) => <p key={i} className="fi-p">{p}</p>)}
+          <h2 className="fi-h" id="reaccion-t">{cmsText(R.h)}</h2>
+          {R.p.map((p, i) => <p key={i} className="fi-p">{cmsText(p)}</p>)}
           <Lista n="" L={R} />
         </div>
         <div className="fi-plano">
-          <svg className="fi-fig" viewBox="-240.4 -211.9 970.1 578.1" preserveAspectRatio="xMidYMid meet" role="img" aria-label={R.svgLabel} focusable="false" dangerouslySetInnerHTML={reaccion ?? undefined} />
+          <svg className="fi-fig" viewBox="-240.4 -211.9 970.1 578.1" preserveAspectRatio="xMidYMid meet" role="img" aria-label={cmsTextLabel(R.svgLabel)} focusable="false" dangerouslySetInnerHTML={reaccion ?? undefined} />
           <div className="fi-tags" aria-hidden="true">
             {R.piezas.map((pz, i) => (
               <span key={i} className="fi-tag" data-p={String(i + 1)}>
-                <span className="fi-tag-n">{String(i + 1).padStart(2, "0")}</span><span className="fi-tag-t">{pz.tag}</span>
+                <span className="fi-tag-n">{cmsText(String(i + 1).padStart(2, "0"))}</span><span className="fi-tag-t">{cmsText(pz.tag)}</span>
               </span>
             ))}
           </div>
@@ -381,11 +383,11 @@ export function Oficina({
     <section ref={ref} className="nf-oficina" aria-labelledby="nf-oficina-h" data-testid="gallery-about-office">
       <div className="sh-wrap nf-oficina__cab">
         <h2 id="nf-oficina-h" className="sh-h2">
-          <Link className="nf-oficina__a" href={href} data-testid="link-about-offices">{titulo}</Link>
+          <Link className="nf-oficina__a" href={href} data-testid="link-about-offices">{cmsText(titulo, false)}</Link>
         </h2>
         {/* la dirección y la frase del cristal, cada una en su línea (si no, «En / el cristal» en el teléfono) */}
         <p className="nf-oficina__lead" {...leadAttrs}>
-          {frases(sinCortes(lead)).map((frase, i) => <span key={i} className="nf-oficina__frase">{frase} </span>)}
+          {frases(sinCortes(lead)).map((frase, i) => <span key={i} className="nf-oficina__frase">{cmsText(frase)} </span>)}
         </p>
       </div>
       <div className="sh-wrap">
@@ -395,7 +397,7 @@ export function Oficina({
             return (
               <figure key={k} className={`sh-ofi__f nf-ofi__f nf-ofi__f--${k}`}>
                 <div className="sh-ofi__m">
-                  <img src={f.src} srcSet={f.srcSet} sizes={OFI_SIZES[k]} alt={f.alt} {...f.attrs} width={f.w} height={f.h} loading="lazy" decoding="async" />
+                  <img src={f.src} srcSet={f.srcSet} sizes={OFI_SIZES[k]} alt={cmsTextLabel(f.alt)} {...f.attrs} width={f.w} height={f.h} loading="lazy" decoding="async" />
                 </div>
               </figure>
             );

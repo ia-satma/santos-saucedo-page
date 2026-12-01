@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* Formulario de contacto en dos pasos de la demo v3 («Sus datos» → «Su asunto» → gracias), con el
    envío real del sitio: POST /api/contact (consentimiento, campo trampa, límite de envíos 429), las
    prácticas de /api/practice-groups, el modo estático (mailto) y los controles del panel (formulario
@@ -97,8 +99,8 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
     onError: (error: Error) => {
       // apiRequest lanza "429: …" cuando el servidor limita los envíos (J4)
       toast({
-        title: fb.errorTitle,
-        description: error.message.startsWith("429") ? fb.rateLimitedDescription : fb.errorDescription,
+        title: cmsPlainText(fb.errorTitle),
+        description: cmsPlainText(error.message.startsWith("429") ? fb.rateLimitedDescription : fb.errorDescription),
         variant: "destructive",
       });
     },
@@ -150,7 +152,7 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
         ].filter(Boolean).join("\n"),
       );
       window.location.href = `mailto:${firm.email}?subject=${subject}&body=${body}`;
-      toast({ title: fb.staticTitle, description: fb.staticDescription });
+      toast({ title: cmsPlainText(fb.staticTitle), description: cmsPlainText(fb.staticDescription) });
       return;
     }
     mutation.mutate(data);
@@ -182,7 +184,7 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
     const msg = errors[k]?.message;
     return {
       a11y: { "aria-invalid": msg ? (true as const) : (false as const), "aria-describedby": msg ? id(`${k}-err`) : undefined },
-      msg: msg ? <p className="sh-error" id={id(`${k}-err`)} data-testid={`error-${testid}`}>{String(msg)}</p> : null,
+      msg: msg ? <p className="sh-error" id={id(`${k}-err`)} data-testid={`error-${testid}`}><CmsText text={String(msg)} /></p> : null,
     };
   };
   const nombre = err("fullName", "fullname"), correo = err("email", "email"), empresa = err("company", "company");
@@ -194,9 +196,9 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
   if (!formSettings.enabled) {
     return (
       <div className="sh-form ct-form ct-form--off" {...(dePagina ? { "data-contacto-forma": "" } : {})}>
-        <h3 id={id("h")} className="sh-form__h">{titulo}</h3>
+        <h3 id={id("h")} className="sh-form__h"><CmsText text={titulo} /></h3>
         <p className="sh-form__ok" role="status">
-          {formSettings.disabledMessage[language as "es" | "en"] || formSettings.disabledMessage.en}
+          <CmsText text={formSettings.disabledMessage[language as "es" | "en"] || formSettings.disabledMessage.en} />
         </p>
         <p><a className="ct-form__correo" href={`mailto:${firm.email}`}>{firm.email}</a></p>
       </div>
@@ -213,49 +215,49 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
       data-testid={dePagina ? "form-contact" : "form-contact-sheet"}
       {...(dePagina ? { "data-contacto-forma": "" } : {})}
     >
-      <h3 id={id("h")} className="sh-form__h" {...(titulo === ct.formH ? attrs : {})}>{titulo}</h3>
+      <h3 id={id("h")} className="sh-form__h" {...(titulo === ct.formH ? attrs : {})}><CmsText text={titulo} /></h3>
       <ol className="sh-form__pasos" aria-hidden="true" hidden={paso === 3} {...attrs}>
-        <li className={paso === 1 ? "is-on" : undefined}>{ct.pasos[0]}</li>
-        <li className={paso === 2 ? "is-on" : undefined}>{ct.pasos[1]}</li>
+        <li className={paso === 1 ? "is-on" : undefined}><CmsText text={ct.pasos[0]} /></li>
+        <li className={paso === 2 ? "is-on" : undefined}><CmsText text={ct.pasos[1]} /></li>
       </ol>
 
       <div className="sh-step" data-step="1" data-state={estado(1)}>
         <div className="sh-campo">
-          <label htmlFor={id("nombre")}>{t.fullName}{req}</label>
+          <label htmlFor={id("nombre")}><CmsText text={t.fullName} allowLinks={false} />{req}</label>
           <input id={id("nombre")} autoComplete="name" aria-required="true" {...nombre.a11y} {...register("fullName")} data-testid="input-fullname" />
           {nombre.msg}
         </div>
         <div className="sh-campo">
-          <label htmlFor={id("empresa")}>{sinParentesis(t.companyLabel)}{req}</label>
+          <label htmlFor={id("empresa")}><CmsText text={sinParentesis(t.companyLabel)} allowLinks={false} />{req}</label>
           <input id={id("empresa")} autoComplete="organization" aria-required="true" {...empresa.a11y} {...register("company")} data-testid="input-company" />
           {empresa.msg}
         </div>
         <div className="sh-campo">
-          <label htmlFor={id("correo")}>{t.emailLabel}{req}</label>
+          <label htmlFor={id("correo")}><CmsText text={t.emailLabel} allowLinks={false} />{req}</label>
           <input id={id("correo")} type="email" inputMode="email" autoComplete="email" aria-required="true" {...correo.a11y} {...register("email")} data-testid="input-email" />
           {correo.msg}
         </div>
         <div className="sh-campo">
-          <label htmlFor={id("tel")}>{t.telLabel}</label>
+          <label htmlFor={id("tel")}><CmsText text={t.telLabel} allowLinks={false} /></label>
           <input id={id("tel")} type="tel" autoComplete="tel" {...tel.a11y} {...register("phone")} data-testid="input-phone" />
           {tel.msg}
         </div>
-        <button type="button" className="sh-btn" onClick={() => void continuar()} data-testid="button-contact-next" {...attrs}>{ct.continuar}</button>
+        <button type="button" className="sh-btn" onClick={() => void continuar()} data-testid="button-contact-next" {...attrs}><CmsText text={ct.continuar} allowLinks={false} /></button>
       </div>
 
       <div className="sh-step" data-step="2" data-state={estado(2)}>
         <div className="sh-campo">
-          <label htmlFor={id("tema")}>{t.practiceAreaLabel}</label>
+          <label htmlFor={id("tema")}><CmsText text={t.practiceAreaLabel} allowLinks={false} /></label>
           {/* Selector nativo, como en la demo (en el teléfono abre el del sistema) */}
           <select id={id("tema")} dir={language === "ar" ? "rtl" : undefined} {...register("practiceArea")} data-testid="select-practice-area">
             <option value="">—</option>
             {options.map((value) => (
-              <option key={value} value={value} data-testid={`option-practice-area-${value}`}>{practiceLabel(value, language)}</option>
+              <option key={value} value={value} data-testid={`option-practice-area-${value}`}>{cmsPlainText(practiceLabel(value, language))}</option>
             ))}
           </select>
         </div>
         <div className="sh-campo">
-          <label htmlFor={id("msg")}>{t.messageLabel}{req}</label>
+          <label htmlFor={id("msg")}><CmsText text={t.messageLabel} allowLinks={false} />{req}</label>
           <textarea id={id("msg")} rows={4} aria-required="true" {...mensaje.a11y} {...register("message")} data-testid="textarea-message" />
           {mensaje.msg}
         </div>
@@ -263,9 +265,9 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
           <label className="sh-check" data-testid="label-consent">
             <input type="checkbox" aria-required="true" {...(submitCount > 0 ? acepta.a11y : {})} {...register("consent")} data-testid="checkbox-consent" />
             <span>
-              {consentT.before}
-              <Link href="/privacy-policy" data-testid="link-consent-privacy">{consentT.link}</Link>
-              {consentT.after}
+              <CmsText text={consentT.before} allowLinks={false} />
+              <Link href="/privacy-policy" data-testid="link-consent-privacy"><CmsText text={consentT.link} allowLinks={false} /></Link>
+              <CmsText text={consentT.after} allowLinks={false} />
             </span>
           </label>
           {submitCount > 0 ? acepta.msg : null}
@@ -275,25 +277,25 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
           <input type="text" tabIndex={-1} autoComplete="off" {...register("website")} data-testid="input-website" />
         </div>
         <div className="sh-form__acciones">
-          <button type="button" className="sh-btn sh-btn--ghost" onClick={() => setPaso(1)} data-testid="button-contact-back" {...attrs}>{ct.regresar}</button>
+          <button type="button" className="sh-btn sh-btn--ghost" onClick={() => setPaso(1)} data-testid="button-contact-back" {...attrs}><CmsText text={ct.regresar} allowLinks={false} /></button>
           <button type="submit" className="sh-btn" disabled={mutation.isPending} aria-disabled={mutation.isPending} data-testid="button-submit-contact">
-            {mutation.isPending ? t.submitting : t.submit}
+            <CmsText text={mutation.isPending ? t.submitting : t.submit} allowLinks={false} />
           </button>
         </div>
-        {errorEnvio ? <p className="sh-error ct-form__fallo" role="alert">{errorEnvio}</p> : null}
-        <p className="sh-form__resp" {...attrs}>{ct.resp}</p>
+        {errorEnvio ? <p className="sh-error ct-form__fallo" role="alert"><CmsText text={errorEnvio} /></p> : null}
+        <p className="sh-form__resp" {...attrs}><CmsText text={ct.resp} /></p>
         {/* Aviso del panel (10 idiomas): el formulario no crea una relación abogado-cliente */}
-        {t.formSubtitle ? <p className="sh-form__resp ct-form__aviso">{t.formSubtitle}</p> : null}
+        {t.formSubtitle ? <p className="sh-form__resp ct-form__aviso"><CmsText text={t.formSubtitle} /></p> : null}
       </div>
 
       <div className="sh-step" data-step="3" data-state={estado(3)} role="status">
         {paso === 3 ? (
           <>
-            <p className="ct-form__ok-k">{fb.successTitle}</p>
-            <p className="sh-form__ok" data-testid="text-contact-success">{fb.successDescription}</p>
+            <p className="ct-form__ok-k"><CmsText text={fb.successTitle} /></p>
+            <p className="sh-form__ok" data-testid="text-contact-success"><CmsText text={fb.successDescription} /></p>
           </>
         ) : null}
-        <button type="button" className="sh-btn sh-btn--ghost" onClick={otroMensaje} data-testid="button-contact-again" {...attrs}>{ct.otroMensaje}</button>
+        <button type="button" className="sh-btn sh-btn--ghost" onClick={otroMensaje} data-testid="button-contact-again" {...attrs}><CmsText text={ct.otroMensaje} allowLinks={false} /></button>
       </div>
     </form>
   );

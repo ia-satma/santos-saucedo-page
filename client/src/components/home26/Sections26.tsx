@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { OfficePhotoPair } from "@/components/editorial/OfficePhotography";
 import { useCmsMedia } from "@/lib/cmsMedia";
 import { useCmsContent } from "@/hooks/useCmsContent";
@@ -92,13 +93,13 @@ export function Firma26({ lang }: { lang: Lang26 }) {
             <div className="ss-prose mt-10 max-w-[34rem] space-y-6 text-ss-tinta lg:max-w-none">
               {/* "Santos & Saucedo" sin partirse entre líneas */}
               {t.body.map((p) => (
-                <p key={p.slice(0, 24)}>{keepFirmName(p)}</p>
+                <p key={p.slice(0, 24)}>{cmsText(keepFirmName(p))}</p>
               ))}
             </div>
           </Reveal>
           <Reveal delay={0.18}>
             <TextLink href="/about" className="mt-10">
-              {navLabel(lang, "firma")}
+              {cmsText(navLabel(lang, "firma"))}
             </TextLink>
           </Reveal>
         </div>
@@ -117,7 +118,7 @@ export function Firma26({ lang }: { lang: Lang26 }) {
               src={photos.fachada.url}
               srcSet={photos.fachada.smallUrl && photos.fachada.smallUrl !== photos.fachada.url ? `${photos.fachada.smallUrl} 768w, ${photos.fachada.url} 1159w` : undefined}
               sizes="(min-width: 1280px) min(760px, 52vw), (min-width: 768px) 708px, calc(100vw - 40px)"
-              alt={t.alt}
+              alt={cmsTextLabel(t.alt)}
               loading="lazy"
               decoding="async"
               width={1159}
@@ -132,7 +133,7 @@ export function Firma26({ lang }: { lang: Lang26 }) {
           {/* Enlace a la oficina, sin pie descriptivo de la foto. */}
           <div className="mt-4 flex justify-end">
             <TextLink href="/offices" data-testid="link-home-offices">
-              {officeNameFor(lang)}
+              {cmsText(officeNameFor(lang))}
             </TextLink>
           </div>
         </figure>
@@ -163,7 +164,7 @@ export function Creemos26({ lang }: { lang: Lang26 }) {
         <div className="ss-creemos-body text-ss-tinta">
           {t.body.map((p, i) => (
             <Reveal key={p.slice(0, 24)} delay={0.14 + i * 0.06}>
-              <p className="ss-prose text-[18px]">{p}</p>
+              <p className="ss-prose text-[18px]">{cmsText(p)}</p>
             </Reveal>
           ))}
         </div>
@@ -219,7 +220,7 @@ export function Practicas26({ lang }: { lang: Lang26 }) {
             </h2>
           </div>
           <Reveal delay={0.1}>
-            <TextLink href="/practice-groups">{navLabel(lang, "practicas")}</TextLink>
+            <TextLink href="/practice-groups">{cmsText(navLabel(lang, "practicas"))}</TextLink>
           </Reveal>
         </div>
 
@@ -250,7 +251,7 @@ export function Practicas26({ lang }: { lang: Lang26 }) {
                     )}
                     {/* 01–04 simples, como las filas de /practice-groups; la lista ya numera */}
                     <span aria-hidden className="ss-label ss-num pt-[0.7em] text-ss-medio">
-                      {String(i + 1).padStart(2, "0")}
+                      {cmsText(String(i + 1).padStart(2, "0"), false)}
                     </span>
                     <span>
                       <span
@@ -259,7 +260,7 @@ export function Practicas26({ lang }: { lang: Lang26 }) {
                           on ? "" : "lg:text-ss-marino/55"
                         }`}
                       >
-                        {item.title}
+                        {cmsText(item.title, false)}
                       </span>
                       <span
                         className={`mt-4 grid grid-rows-[1fr] transition-[grid-template-rows,opacity,margin] duration-700 ss-ease-editorial motion-reduce:transition-none ${
@@ -269,10 +270,10 @@ export function Practicas26({ lang }: { lang: Lang26 }) {
                         <span className="overflow-hidden">
                           {/* 60ch a 17 px (507 px): la misma medida de las entradillas del Monitor */}
                           <span id={`ss26-prd-${item.slug}`} className="ss-prose block max-w-[46ch] text-[18px] text-ss-tinta">
-                            {item.body}
+                            {cmsText(item.body, false)}
                           </span>
                           <span aria-hidden className="ss-label mt-4 inline-block text-ss-marino">
-                            {lang === "es" ? "Ver la práctica" : "View the practice"} →
+                            {cmsText(lang === "es" ? "Ver la práctica" : "View the practice", false)} →
                           </span>
                         </span>
                       </span>
@@ -308,9 +309,9 @@ export function Practicas26({ lang }: { lang: Lang26 }) {
                   )}
                 </div>
                 <figcaption className="ss-label mt-4 flex justify-between gap-4 text-ss-medio">
-                  <span className="text-ss-marino">{items[active]?.title}</span>
+                  <span className="text-ss-marino">{cmsText(items[active]?.title)}</span>
                   <span className="ss-num">
-                    {String(active + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+                    {cmsText(String(active + 1).padStart(2, "0"))} / {cmsText(String(items.length).padStart(2, "0"))}
                   </span>
                 </figcaption>
               </div>
@@ -362,7 +363,7 @@ export function Extranjeras26({ lang }: { lang: Lang26 }) {
               <Lineas text={t.title} />
             </h2>
             <Reveal delay={0.12}>
-              <p className="hm-ext__p ss-prose mt-8 text-white/80">{t.body}</p>
+              <p className="hm-ext__p ss-prose mt-8 text-white/80">{cmsText(t.body)}</p>
             </Reveal>
             {/* Cifras de la firma que cuentan al entrar (21st.dev «Count Up»); el sufijo «+»
                 va en el acento de la marca */}
@@ -371,10 +372,10 @@ export function Extranjeras26({ lang }: { lang: Lang26 }) {
                 <dl className="hm-ext__cifras mt-12 grid grid-cols-1 gap-y-6 border-t border-white/15 pt-8 sm:grid-cols-2 sm:gap-x-10">
                   {t.figures.map((f) => (
                     <div key={f.label} className="flex flex-row-reverse items-center justify-end gap-5 sm:flex-col-reverse sm:items-start sm:justify-end sm:gap-3">
-                      <dt className="ss-label text-white/70">{f.label}</dt>
+                      <dt className="ss-label text-white/70">{cmsText(f.label)}</dt>
                       <dd className="ss-figure min-w-[2.2em] text-[clamp(40px,3.6vw,56px)] leading-none sm:min-w-0">
                         <CountUp to={parseInt(f.value, 10) || 0} />
-                        {f.suffix && <span className="hm-ext__mas text-ss-lime">{f.suffix}</span>}
+                        {f.suffix && <span className="hm-ext__mas text-ss-lime">{cmsText(f.suffix)}</span>}
                       </dd>
                     </div>
                   ))}
@@ -384,7 +385,7 @@ export function Extranjeras26({ lang }: { lang: Lang26 }) {
             {/* Sin lista de pasos (K3): repetía el párrafo. Queda el enlace a Prácticas */}
             <Reveal delay={0.18}>
               <TextLink href="/practice-groups" tone="dark" className="hm-boton mt-10">
-                {navLabel(lang, "practicas")}
+                {cmsText(navLabel(lang, "practicas"))}
               </TextLink>
             </Reveal>
           </div>
@@ -424,12 +425,12 @@ export function Monitor26({ lang, limit = 3 }: { lang: Lang26; limit?: number })
             </h2>
             {hasItems && (
               <Reveal delay={0.1}>
-                <p className="hm-mon__lead ss-lead mt-5 max-w-[38em]">{t.intro}</p>
+                <p className="hm-mon__lead ss-lead mt-5 max-w-[38em]">{cmsText(t.intro)}</p>
               </Reveal>
             )}
           </div>
           <Reveal delay={0.1}>
-            <TextLink href="/news" className="hm-boton">{navLabel(lang, "monitor")}</TextLink>
+            <TextLink href="/news" className="hm-boton">{cmsText(navLabel(lang, "monitor"))}</TextLink>
           </Reveal>
         </div>
 
@@ -483,7 +484,7 @@ export function Socios26({ lang }: { lang: Lang26 }) {
             </h2>
           </div>
           <Reveal delay={0.1}>
-            <TextLink href="/team">{navLabel(lang, "socios")}</TextLink>
+            <TextLink href="/team">{cmsText(navLabel(lang, "socios"))}</TextLink>
           </Reveal>
         </div>
 

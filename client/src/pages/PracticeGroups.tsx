@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -175,9 +176,9 @@ export default function PracticeGroups() {
           <header className="sh-pp sh-cab pg-cab" aria-labelledby="pg-h" aria-busy={isLoading} data-testid="section-practice-groups-hero">
             <div className="sh-wrap sh-pp__cuerpo">
               <div className="sh-pp__texto">
-                <h1 id="pg-h" className="sh-h1" tabIndex={-1} data-testid="text-practice-groups-title">{title}</h1>
-                <p className="sh-lead" data-testid="text-practice-groups-subtitle">{t.subtitle}</p>
-                {!isLoading && <p className="pg-aviso" role="status" data-testid="container-practice-groups-empty">{emptyMessage}</p>}
+                <h1 id="pg-h" className="sh-h1" tabIndex={-1} data-testid="text-practice-groups-title">{cmsText(title)}</h1>
+                <p className="sh-lead" data-testid="text-practice-groups-subtitle">{cmsText(t.subtitle)}</p>
+                {!isLoading && <p className="pg-aviso" role="status" data-testid="container-practice-groups-empty">{cmsText(emptyMessage)}</p>}
               </div>
             </div>
           </header>

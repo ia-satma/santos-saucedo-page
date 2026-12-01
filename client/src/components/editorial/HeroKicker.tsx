@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 import { heroLabels as heroLabelsDefaults } from "@shared/cms-defaults.json";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -15,7 +16,7 @@ export function HeroKicker({ page, testId, light = false }: { page: HeroLabelKey
       className={`contact-hero-kicker${light ? " contact-hero-kicker--light" : ""}`}
       data-testid={testId}
     >
-      {label}
+      {cmsText(label)}
     </p>
   );
 }

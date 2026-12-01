@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 // Monitor Laboral (/news) con el diseño de la demo v3 (aprobada el 5-11-2026): cabecera con la biblioteca
 // jurídica de la oficina, las notas en tarjetas con su foto (la más reciente, destacada), filtros, búsqueda
 // y páginas como antes, la banda azul de la suscripción con la estancia del mapamundi y la página siguiente.
@@ -73,10 +74,10 @@ export default function NewsPage() {
               width={1536}
               height={1024}
               position="50% 58%"
-              title={<span data-testid="text-news-title">{title}</span>}
-              lead={subtitle ? <span data-testid="text-news-subtitle">{subtitle}</span> : undefined}
+              title={<span data-testid="text-news-title">{cmsText(title)}</span>}
+              lead={subtitle ? <span data-testid="text-news-subtitle">{cmsText(subtitle)}</span> : undefined}
             >
-              {translationBanner ? <p data-testid="text-translation-banner">{translationBanner}</p> : null}
+              {translationBanner ? <p data-testid="text-translation-banner">{cmsText(translationBanner)}</p> : null}
             </V3PageHeader>
           </div>}
 

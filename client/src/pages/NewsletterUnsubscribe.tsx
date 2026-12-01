@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/editorial/CmsText";
 /* Baja del Monitor Laboral (/newsletter/unsubscribe?token=…) con el diseño de la demo v3, como la
    suscripción: el título y la frase a la izquierda y, en el panel azul, la confirmación. La baja es la de
    siempre: POST /api/newsletter/unsubscribe con el token del enlace del correo. Textos: panel «forms»
@@ -53,20 +54,20 @@ export default function NewsletterUnsubscribe() {
           <section className="sh-contacto ps-bol ps-bol--baja" aria-labelledby="baja-h">
             <div className="sh-wrap sh-contacto__grid" lang={textLang}>
               <div className="sh-contacto__datos">
-                <h1 id="baja-h" className="sh-h2" tabIndex={-1}>{t.title}</h1>
+                <h1 id="baja-h" className="sh-h2" tabIndex={-1}><CmsText text={t.title} /></h1>
               </div>
               <div className="sh-form">
                 {done ? (
-                  <p role="status" className="ps-bol__ok" data-testid="text-unsubscribe-success">{t.success}</p>
+                  <p role="status" className="ps-bol__ok" data-testid="text-unsubscribe-success"><CmsText text={t.success} /></p>
                 ) : (
                   <>
-                    <p className="ps-bol__ok">{t.body}</p>
+                    <p className="ps-bol__ok"><CmsText text={t.body} /></p>
                     <button type="button" className="sh-btn" disabled={busy} onClick={() => void submit()} data-testid="button-unsubscribe">
-                      {t.submit}
+                      <CmsText text={t.submit} allowLinks={false} />
                     </button>
                   </>
                 )}
-                {error && <p role="alert" className="sh-error" data-testid="text-unsubscribe-error">{t.error}</p>}
+                {error && <p role="alert" className="sh-error" data-testid="text-unsubscribe-error"><CmsText text={t.error} /></p>}
               </div>
             </div>
           </section>

@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { integrationsDefaults } from "@/lib/cmsLightDefaults";
 import type { LanguageCode } from "@shared/schema";
@@ -95,7 +96,7 @@ export function ArticleJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).split(SITE_URL).join(siteUrl.replace(/\/$/,'')).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema, (_key, value) => typeof value === "string" ? cmsPlainText(value) : value).split(SITE_URL).join(siteUrl.replace(/\/$/,'')).replace(/</g, "\\u003c") }}
     />
   );
 }
@@ -188,7 +189,7 @@ export function PersonJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(cleanSchema).split(SITE_URL).join(siteUrl.replace(/\/$/,'')).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(cleanSchema, (_key, value) => typeof value === "string" ? cmsPlainText(value) : value).split(SITE_URL).join(siteUrl.replace(/\/$/,'')).replace(/</g, "\\u003c") }}
     />
   );
 }
@@ -215,7 +216,7 @@ export function BreadcrumbJsonLd({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).split(SITE_URL).join(siteUrl.replace(/\/$/,'')).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema, (_key, value) => typeof value === "string" ? cmsPlainText(value) : value).split(SITE_URL).join(siteUrl.replace(/\/$/,'')).replace(/</g, "\\u003c") }}
     />
   );
 }

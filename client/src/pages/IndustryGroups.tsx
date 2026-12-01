@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
@@ -61,7 +62,7 @@ function IndustryGroupCard({ group, index, learnMoreText }: IndustryGroupCardPro
           className="ss-numeral mb-4"
           data-testid={`number-industry-group-${group.slug}`}
         >
-          {numberLabel}
+          {cmsText(numberLabel, false)}
         </span>
         <div className="relative aspect-[4/3] overflow-hidden bg-ss-paper mb-5">
           <img
@@ -84,19 +85,19 @@ function IndustryGroupCard({ group, index, learnMoreText }: IndustryGroupCardPro
           className="ss-h3 mb-2"
           data-testid={`text-industry-group-name-${group.slug}`}
         >
-          {displayName}
+          {cmsText(displayName, false)}
         </h3>
         <p
           className="text-base leading-[1.55] text-ss-tinta mb-4 line-clamp-3 flex-1"
           data-testid={`text-industry-group-desc-${group.slug}`}
         >
-          {displayDescription}
+          {cmsText(displayDescription, false)}
         </p>
         <span
           className="inline-flex items-center gap-2 text-[17px] font-semibold text-ss-marino"
           data-testid={`link-industry-group-${group.slug}`}
         >
-          <span className="text-[17px] group-hover:underline decoration-1 underline-offset-4">{learnMoreText}</span>
+          <span className="text-[17px] group-hover:underline decoration-1 underline-offset-4">{cmsText(learnMoreText, false)}</span>
           <span aria-hidden="true" className="text-[17px] inline-block transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1">→</span>
         </span>
       </article>
@@ -258,12 +259,12 @@ export default function IndustryGroups() {
               className="mb-5"
               data-testid="text-industry-groups-title"
             >
-              {t.title}
+              {cmsText(t.title)}
             </h1>
             <p
               data-testid="text-industry-groups-subtitle"
             >
-              {t.subtitle}
+              {cmsText(t.subtitle)}
             </p>
           </motion.div>
         </div>
@@ -274,7 +275,7 @@ export default function IndustryGroups() {
           {error ? (
             <div className="py-12" data-testid="container-industry-groups-error">
               <p className="text-base text-ss-medio" data-testid="text-industry-groups-error">
-                {t.errorMessage}
+                {cmsText(t.errorMessage)}
               </p>
             </div>
           ) : isLoading ? (

@@ -5,6 +5,7 @@ import { SUPPORTED_LANGUAGES, type LanguageCode } from "@shared/constants";
 import { readStaticCmsSection } from "../localization/staticSnapshots";
 import { fromSpanishRoute, publicRoute } from "@shared/publicRoutes";
 import { getNewsSlugRedirect } from "./newsSlugRedirects";
+import { cmsPlainText } from "@shared/cmsText";
 
 // Dominio de las etiquetas del index.html; injectSiteMetadata lo cambia por el siteUrl del CMS.
 const SITE = "https://www.santossaucedo.com";
@@ -28,7 +29,7 @@ const escapeAttr = (value: string) =>
 
 // Texto llano para la descripción: sin HTML ni marcas de Markdown, en una sola línea.
 function plainText(value: string | null | undefined) {
-  return String(value ?? "")
+  return cmsPlainText(String(value ?? ""))
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/(^|\n)\s*(#{1,6}|[-*]|>)\s+/g, "$1")

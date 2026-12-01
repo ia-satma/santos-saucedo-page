@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Piezas comunes de las páginas con el diseño de la demo v3 (aprobada por el cliente el 5-11-2026).
    El CSS de la demo vive en ./demo.css, encerrado en .v3 para no tocar el resto del sitio.
    Ver client/src/v3/README.md. */
@@ -86,7 +87,7 @@ export function V3PageHeader({
           src={img}
           srcSet={set}
           sizes={set ? sizes ?? v3HeaderSizes(width, height) : undefined}
-          alt={alt}
+          alt={cmsTextLabel(alt)}
           width={width}
           height={height}
           {...PRIORIDAD_ALTA}
@@ -96,8 +97,8 @@ export function V3PageHeader({
       </figure>
       <div className="sh-wrap sh-pp__cuerpo">
         <div className="sh-pp__texto">
-          <h1 id={id} className="sh-h1" tabIndex={-1}>{title}</h1>
-          {lead ? <p className="sh-lead">{lead}</p> : null}
+          <h1 id={id} className="sh-h1" tabIndex={-1}>{cmsText(title)}</h1>
+          {lead ? <p className="sh-lead">{cmsText(lead)}</p> : null}
           {children}
         </div>
       </div>
@@ -115,20 +116,20 @@ export function V3NextPage({
   practicesLabel?: string;
 }) {
   return (
-    <nav className="sh-sigue" aria-label={ariaLabel}>
+    <nav className="sh-sigue" aria-label={cmsTextLabel(ariaLabel)}>
       <div className="sh-wrap sh-sigue__in">
         {practices && practices.length ? (
-          <ul className="sh-sigue__pr" aria-label={practicesLabel}>
+          <ul className="sh-sigue__pr" aria-label={cmsTextLabel(practicesLabel)}>
             {practices.map((p) => (
               <li key={p.href}>
-                <Link href={p.href} aria-current={p.href === current ? "page" : undefined}>{p.label}</Link>
+                <Link href={p.href} aria-current={p.href === current ? "page" : undefined}>{cmsText(p.label, false)}</Link>
               </li>
             ))}
           </ul>
         ) : null}
         <Link className="sh-sigue__a" href={href}>
-          <span className="sh-sigue__k">{label}</span>
-          <span className="sh-sigue__t">{title}</span>
+          <span className="sh-sigue__k">{cmsText(label, false)}</span>
+          <span className="sh-sigue__t">{cmsText(title, false)}</span>
         </Link>
       </div>
     </nav>

@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* Formulario de candidatura (Carreras y Pasantías S&S) con la forma del formulario de la demo v3
    (sh-form, sh-campo, sh-check, sh-btn: panel azul, campos con filete, botón claro).
    El envío es el mismo de features/public-forms/CareerForm: POST multipart a /api/careers/apply con
@@ -51,7 +53,7 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
       form.reset();
       setArchivo("");
     } catch (err) {
-      setError(`${t.error} ${(err as Error).message === t.error ? "" : (err as Error).message}`);
+      setError(`${cmsPlainText(t.error)} ${(err as Error).message === t.error ? "" : cmsPlainText((err as Error).message)}`);
     } finally {
       setBusy(false);
     }
@@ -61,9 +63,9 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
   if (!settings.enabled)
     return (
       <div className="sh-form px-form px-form--off" data-testid="career-application-form-disabled" {...formAttrs}>
-        <h3 className="sh-form__h">{t.title}</h3>
+        <h3 className="sh-form__h"><CmsText text={t.title} /></h3>
         <p role="status" className="sh-form__ok">
-          {settings.disabledMessage[language as "es" | "en"] || settings.disabledMessage.en}
+          <CmsText text={settings.disabledMessage[language as "es" | "en"] || settings.disabledMessage.en} />
         </p>
       </div>
     );
@@ -72,7 +74,7 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
   const campo = (key: "fullName" | "email" | "phone" | "interest") => (
     <div className="sh-campo" key={key}>
       <label htmlFor={id(key)}>
-        {key === "fullName" ? t.name : t[key]}
+        <CmsText text={key === "fullName" ? t.name : t[key]} allowLinks={false} />
         {key === "fullName" || key === "email" ? req : null}
       </label>
       <input
@@ -94,9 +96,9 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
       data-testid="career-application-form"
       {...formAttrs}
     >
-      <h3 id={id("h")} className="sh-form__h">{t.title}</h3>
+      <h3 id={id("h")} className="sh-form__h"><CmsText text={t.title} /></h3>
       {success ? (
-        <p role="status" className="sh-form__ok">{t.success}</p>
+        <p role="status" className="sh-form__ok"><CmsText text={t.success} /></p>
       ) : (
         <form onSubmit={send} className="px-form__f">
           <div className="px-form__par">
@@ -108,13 +110,13 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
             {campo("interest")}
           </div>
           <div className="sh-campo">
-            <label htmlFor={id("message")}>{t.message}</label>
+            <label htmlFor={id("message")}><CmsText text={t.message} allowLinks={false} /></label>
             <textarea id={id("message")} name="message" rows={4} maxLength={12000} />
           </div>
           {/* El campo nativo cubre la fila (transparente): se abre con un clic o el teclado y admite arrastrar
               el PDF; encima se ven el botón de la demo y el nombre del archivo en el idioma de la página */}
           <div className="sh-campo px-archivo">
-            <label htmlFor={id("cv")}>{t.cv}{req}</label>
+            <label htmlFor={id("cv")}><CmsText text={t.cv} allowLinks={false} />{req}</label>
             <div className="px-archivo__fila">
               <input
                 id={id("cv")}
@@ -125,8 +127,8 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
                 aria-describedby={id("cv-nombre")}
                 onChange={(e) => setArchivo(e.currentTarget.files?.[0]?.name ?? "")}
               />
-              <span className="px-archivo__btn" aria-hidden="true">{T.elegirArchivo}</span>
-              <span id={id("cv-nombre")} className={`px-archivo__nombre${archivo ? " is-lleno" : ""}`}>{archivo || T.sinArchivo}</span>
+              <span className="px-archivo__btn" aria-hidden="true"><CmsText text={T.elegirArchivo} allowLinks={false} /></span>
+              <span id={id("cv-nombre")} className={`px-archivo__nombre${archivo ? " is-lleno" : ""}`}>{archivo || <CmsText text={T.sinArchivo} allowLinks={false} />}</span>
             </div>
           </div>
           {/* Campo trampa: solo un programa lo rellena */}
@@ -139,13 +141,13 @@ export function Candidatura({ source = "careers", idPrefix }: { source?: string;
           <label className="sh-check">
             <input name="consent" type="checkbox" value="true" required />
             <span>
-              <Link href="/privacy-policy" target="_blank">{t.consent}</Link>
+              <Link href="/privacy-policy" target="_blank"><CmsText text={t.consent} allowLinks={false} /></Link>
             </span>
           </label>
-          {error ? <p role="alert" className="sh-error">{error}</p> : null}
+          {error ? <p role="alert" className="sh-error"><CmsText text={error} /></p> : null}
           <div className="sh-form__acciones">
             <button type="submit" className="sh-btn" disabled={busy} data-testid={`submit-application-${source}`}>
-              {busy ? t.sending : t.submit}
+              <CmsText text={busy ? t.sending : t.submit} allowLinks={false} />
             </button>
           </div>
         </form>

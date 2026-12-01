@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Portada «telón» del Inicio (demo v3, módulo marca, pieza «portada»; aprobada el 5-11-2026).
    La § oficial es una ventana al video del dron; con el scroll crece y abre la escena como un telón.
    Abierta, la § queda como marca de agua al 12 % y llegan el logo, la frase que rota, la línea de
@@ -262,7 +263,7 @@ export default function Telon({ lang }: { lang: V3Lang }) {
               <h1 className="sh-portada__logo" id="portada-h">
                 <img
                   src={logoSrc}
-                  alt={firmName}
+                  alt={cmsTextLabel(firmName)}
                   width={2400}
                   height={393}
                  
@@ -289,20 +290,20 @@ export default function Telon({ lang }: { lang: V3Lang }) {
                   sola (el segundo campo vacío), una frase que puede ocupar dos renglones. */}
               {lugar.length > 1 ? (
                 <p className="sh-portada__lugar">
-                  <span className="mk-lugar">{lugar[0]}</span>{" "}
+                  <span className="mk-lugar">{cmsText(lugar[0])}</span>{" "}
                   <span className="mk-lugar__punto" aria-hidden="true">·</span>{" "}
-                  <span className="mk-lugar">{lugar[1]}</span>
+                  <span className="mk-lugar">{cmsText(lugar[1])}</span>
                 </p>
               ) : lugar.length ? (
-                <p className="sh-portada__lugar sh-portada__lugar--frase">{lugar[0]}</p>
+                <p className="sh-portada__lugar sh-portada__lugar--frase">{cmsText(lugar[0])}</p>
               ) : null}
             </div>
-            <p className="mk-telon__firma">{txt.firma}</p>
+            <p className="mk-telon__firma">{cmsText(txt.firma)}</p>
             {(videoEnabled || parts) && (
               <button
                 className="sh-pausa"
                 type="button"
-                aria-label={paused ? labels.play : labels.pause}
+                aria-label={cmsTextLabel(paused ? labels.play : labels.pause)}
                 onClick={toggle}
                 data-testid="button-hero-video"
               >

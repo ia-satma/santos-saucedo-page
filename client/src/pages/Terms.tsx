@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 // Términos de uso (/terms) con el lenguaje de la demo v3 aprobada (5-11-2026), que no tenía esta
 // página: cabecera con foto, índice fijo y el texto a una medida de lectura cómoda, la banda azul con el correo
 // y el teléfono, y la página siguiente (el otro aviso). El texto legal de cada idioma no cambia (panel: "terms");
@@ -1998,10 +2000,10 @@ Escluse le festività federali messicane`
             width={1536}
             height={1024}
             position="50% 45%"
-            title={<span data-testid="text-terms-title">{title}</span>}
-            lead={<span data-testid="text-terms-subtitle">{t.subtitle}</span>}
+            title={<span data-testid="text-terms-title"><CmsText text={title} /></span>}
+            lead={<span data-testid="text-terms-subtitle"><CmsText text={t.subtitle} /></span>}
           >
-            <p className="px-fecha" data-testid="text-terms-updated">{t.lastUpdated}</p>
+            <p className="px-fecha" data-testid="text-terms-updated"><CmsText text={t.lastUpdated} /></p>
           </V3PageHeader>
         </div>
 
@@ -2017,7 +2019,7 @@ Escluse le festività federali messicane`
           phoneTestId="link-terms-phone"
         />
 
-        <V3NextPage href="/privacy-policy" title={nextTitle} label={nextLabel(language as SupportedLanguage)} ariaLabel={title} />
+        <V3NextPage href="/privacy-policy" title={nextTitle} label={nextLabel(language as SupportedLanguage)} ariaLabel={cmsPlainText(title)} />
       </V3Main>
 
       <Footer />

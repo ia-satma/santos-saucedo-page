@@ -1,3 +1,4 @@
+import { cmsText, cmsTextWords } from "@/components/editorial/CmsText";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { SiteLink as Link } from "./SiteLink";
 import { useCmsContent } from "@/hooks/useCmsContent";
@@ -32,7 +33,7 @@ export function Reveal({
 /** Asiento (sistema «Folio»): las palabras de un titular suben una tras otra desde su máscara
     al aparecer, una sola vez. Va dentro del h1/h2, que conserva su id y sus clases. */
 export function Lineas({ text, delay = 0 }: { text: string; delay?: number }) {
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = cmsTextWords(text);
   const style = delay ? ({ "--reveal-delay": `${delay}s` } as CSSProperties) : undefined;
   return (
     <span data-lineas="" style={style}>
@@ -139,7 +140,7 @@ export function SectionHead({
       </span>
       <ShortRule />
       {/* Etiqueta en Gris Medio (blanco tenue sobre Azul Profundo), como en <Eyebrow> */}
-      {label && <span>{label}</span>}
+      {label && <span>{cmsText(label)}</span>}
     </p>
   );
 }
@@ -171,7 +172,7 @@ export function TextLink({
       className={`ss-label group relative inline-flex items-center gap-3 before:absolute before:inset-x-0 before:-inset-y-3 ${dark ? "text-white" : "text-ss-marino"} ${className}`}
     >
       {/* Subrayado de 1 px y flecha en el color del texto: la lima no va en enlaces */}
-      <span className="ss-link">{children}</span>
+      <span className="ss-link">{cmsText(children, false)}</span>
       <span aria-hidden className="ss-arrow">
         →
       </span>

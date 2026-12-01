@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 /* «Nuestras prácticas»: el efecto «Trending Content» de la home de Baker McKenzie (demo v3, módulo
    practicas, bloque #pr-practicas; el que le gustó a Mario). Un solo bloque a todo lo ancho con UN fondo
    común (el degradado marino que deriva despacio) cortado por líneas de 1 px; al señalar o enfocar un
@@ -111,13 +112,13 @@ export function PracticasBaker({ lang, items, pagina }: { lang: V3Lang; items: P
         <div className="pr-bk-cabeza">
           {pagina ? (
             <>
-              <h1 className="pr-titulo" id={tituloId} tabIndex={-1} data-testid="text-practice-groups-title">{pagina.titulo}</h1>
-              <p className="pr-entrada" data-testid="text-practice-groups-subtitle">{pagina.entrada}</p>
+              <h1 className="pr-titulo" id={tituloId} tabIndex={-1} data-testid="text-practice-groups-title">{cmsText(pagina.titulo)}</h1>
+              <p className="pr-entrada" data-testid="text-practice-groups-subtitle">{cmsText(pagina.entrada)}</p>
             </>
           ) : (
             <>
-              <h2 className="pr-titulo" id={tituloId}>{titulo}</h2>
-              <p className="pr-entrada">{t.entrada}</p>
+              <h2 className="pr-titulo" id={tituloId}>{cmsText(titulo)}</h2>
+              <p className="pr-entrada">{cmsText(t.entrada)}</p>
             </>
           )}
         </div>
@@ -151,23 +152,23 @@ export function PracticasBaker({ lang, items, pagina }: { lang: V3Lang; items: P
                   lang={p.nameLang}
                   data-testid={pagina ? `text-practice-group-name-${p.slug}` : undefined}
                 >
-                  {p.name}
+                  {cmsText(p.name, false)}
                 </Nombre>
                 {/* Página de Prácticas: la descripción a la vista en teléfono y con toque (sin panel); con
                     cursor fino se esconde y la muestra el panel (PracticeGroups.css) */}
                 {pagina && p.summary ? (
-                  <p className="pg-bk-resumen" id={descId} lang={p.summaryLang} data-testid={`text-practice-group-desc-${p.slug}`}>{p.summary}</p>
+                  <p className="pg-bk-resumen" id={descId} lang={p.summaryLang} data-testid={`text-practice-group-desc-${p.slug}`}>{cmsText(p.summary, false)}</p>
                 ) : null}
                 <div className="pr-bk-panel" aria-hidden="true">
                   <div className="pr-bk-dentro">
-                    <p className="pr-bk-ptitulo" lang={p.nameLang}>{p.name}</p>
-                    <p className="pr-bk-desc" lang={p.summaryLang}>{p.summary}</p>
+                    <p className="pr-bk-ptitulo" lang={p.nameLang}>{cmsText(p.name, false)}</p>
+                    <p className="pr-bk-desc" lang={p.summaryLang}>{cmsText(p.summary, false)}</p>
                   </div>
-                  <span className="pr-bk-ver" {...(pagina?.verAttrs ?? {})}>{t.ver}</span>
+                  <span className="pr-bk-ver" {...(pagina?.verAttrs ?? {})}>{cmsText(t.ver, false)}</span>
                 </div>
               </Link>
               {/* La descripción del enlace, fuera del panel (que es aria-hidden): oculta a la vista */}
-              {!pagina && p.summary ? <span className="sh-sr" id={descId}>{p.summary}</span> : null}
+              {!pagina && p.summary ? <span className="sh-sr" id={descId}>{cmsText(p.summary)}</span> : null}
             </li>
             );
           })}

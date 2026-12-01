@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { integrationsDefaults, testimonialsSeoDefaults, testimonialWriteSeoDefaults } from "@/lib/cmsLightDefaults";
 import { useCmsMedia } from "@/lib/cmsMedia";
 import { useCmsContent } from "@/hooks/useCmsContent";
@@ -30,7 +31,7 @@ const LANGS: LanguageCode[] = ["en", "es", "de", "zh", "ko", "ja", "ar", "ru", "
 
 // Las etiquetas de chrome26 llevan guiones suaves (U+00AD) y cortes (U+200B) para el pie;
 // en el título de la pestaña no hacen falta.
-const plain = (text: string) => text.replace(/[­​]/g, "");
+const plain = (text: string) => cmsPlainText(text).replace(/[­​]/g, "");
 
 // Título de pestaña de las seis páginas del menú: la etiqueta de su enlace en cada idioma
 // (01 Nuestra firma … 06 Contacto). Así el Monitor Laboral se llama igual en el h1, el menú
@@ -55,12 +56,12 @@ export function publicationName(language: LanguageCode): string {
 
 /** Título de una ficha (socio, práctica): "Nombre | Santos & Saucedo" */
 export function detailTitle(name: string): string {
-  return `${name} | ${SITE_NAME}`;
+  return `${cmsPlainText(name)} | ${SITE_NAME}`;
 }
 
 /** Título de una nota: "Titular | Monitor Laboral" (el nombre de la publicación en el idioma) */
 export function articleTitle(headline: string, language: LanguageCode): string {
-  return `${headline} | ${publicationName(language)}`;
+  return `${cmsPlainText(headline)} | ${publicationName(language)}`;
 }
 
 // Fin de oración: . ! ? tras una minúscula, una cifra o un cierre (paréntesis, comillas), o
@@ -72,7 +73,7 @@ const MIN_SENTENCE = 40;
 
 /** Descripción a partir de un texto largo (biografía, resumen, entradilla): la primera oración, hasta ~155 caracteres en límite de palabra */
 export function metaDescription(text: string | null | undefined, max = 155): string {
-  const clean = (text ?? "").replace(/\s+/g, " ").trim();
+  const clean = cmsPlainText(text ?? "").replace(/\s+/g, " ").trim();
   if (!clean) return "";
   let sentence = clean;
   for (const m of Array.from(clean.matchAll(SENTENCE_END))) {
@@ -439,8 +440,8 @@ export default function SEOHead({
     const config = liveSEO[page];
     if (!config) return;
 
-    const title = customTitle || config.title[language] || config.title.es;
-    const description = customDescription || config.description[language] || config.description.es;
+    const title = cmsPlainText(customTitle || config.title[language] || config.title.es);
+    const description = cmsPlainText(customDescription || config.description[language] || config.description.es);
     // Canonical por página e idioma: cada idioma tiene una URL indexable propia.
     const rawPath = customPath || (location.startsWith("/") ? location : config.path) || "/";
     const path = localizedRoute(language, rawPath);

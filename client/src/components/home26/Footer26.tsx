@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { useSiteNavigation } from "./useSiteNavigation";
 import { useCmsMedia } from "@/lib/cmsMedia";
 import { SiteLink as Link } from "./SiteLink";
@@ -68,7 +69,7 @@ export default function Footer26({ localized = false }: Footer26Props) {
       <div className="ss-container relative z-[1] pt-8 lg:pt-12">
         <img
           src={media.brand.logoLight}
-          alt={media.brand.name}
+          alt={cmsTextLabel(media.brand.name)}
           data-curtain=""
           className="block h-auto w-full max-w-[360px]"
           width={2400}
@@ -81,36 +82,36 @@ export default function Footer26({ localized = false }: Footer26Props) {
         </div>
 
         {navigation.footer.officeEnabled&&<address className="col-span-2 not-italic md:col-span-1 lg:col-span-3" data-testid="text-footer-address">
-          <p className={headCls}>{t.office}</p>
+          <p className={headCls}>{cmsText(t.office)}</p>
           <p className="mt-3 text-[17px] leading-[1.45] text-white/80">
             {/* bdi: en árabe (RTL) el punto final de "N.L." no salta al principio de la línea */}
             {address.map((line, i) => (
               <span key={i} className="block">
-                <bdi>{line}</bdi>
+                <bdi>{cmsText(line)}</bdi>
               </span>
             ))}
           </p>
           {/* Teléfono y correo siempre de izquierda a derecha: en árabe los grupos de cifras se invertían */}
           <div className="mt-2 flex flex-col items-start">
             <a href={phoneHref} dir="ltr" className={`${linkCls} ss-num text-white`} data-testid="link-footer-phone">
-              <span className="ss-link">{phone}</span>
+              <span className="ss-link">{cmsText(phone, false)}</span>
             </a>
             {/* Si no cabe, el correo se corta antes de la @ (nunca a media palabra) */}
             <a href={`mailto:${email}`} dir="ltr" className={`${linkCls} text-white`} data-testid="link-footer-email">
-              <span className="ss-link">{email.includes("@") ? <>{email.slice(0, email.indexOf("@"))}<wbr />{email.slice(email.indexOf("@"))}</> : email}</span>
+              <span className="ss-link">{email.includes("@") ? <>{cmsText(email.slice(0, email.indexOf("@")), false)}<wbr />{cmsText(email.slice(email.indexOf("@")), false)}</> : email}</span>
             </a>
           </div>
         </address>}
 
         {navigation.footer.linksEnabled&&<nav aria-labelledby="ss26-footer-firm" className="lg:col-span-2">
           <p id="ss26-footer-firm" className={headCls}>
-            {t.firm}
+            {cmsText(t.firm)}
           </p>
           <ul className={listCls}>
             {items.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={`${linkCls} text-white/80 hover:text-white`}>
-                  <span className="ss-link">{item.label}</span>
+                  <span className="ss-link">{cmsText(item.label, false)}</span>
                 </Link>
               </li>
             ))}
@@ -120,10 +121,10 @@ export default function Footer26({ localized = false }: Footer26Props) {
         <div className="flex flex-col gap-5 lg:col-span-3">
           {navigation.footer.legalEnabled&&<nav aria-labelledby="ss26-footer-legal">
             <p id="ss26-footer-legal" className={headCls}>
-              {t.legal}
+              {cmsText(t.legal)}
             </p>
             <ul className={listCls}>
-              {navigation.legalItems.map(item=><li key={item.id}><Link href={item.href} className={`${linkCls} text-white/80 hover:text-white`} data-testid={`link-${item.id}`}><span className="ss-link">{item.label}</span></Link></li>)}
+              {navigation.legalItems.map(item=><li key={item.id}><Link href={item.href} className={`${linkCls} text-white/80 hover:text-white`} data-testid={`link-${item.id}`}><span className="ss-link">{cmsText(item.label, false)}</span></Link></li>)}
               <li>
                 <button
                   type="button"
@@ -131,7 +132,7 @@ export default function Footer26({ localized = false }: Footer26Props) {
                   className={`${linkCls} group text-white/80 hover:text-white`}
                   data-testid="button-cookies"
                 >
-                  <span className="ss-link group-hover:[background-size:100%_1px] group-focus-visible:[background-size:100%_1px]">{t.cookies}</span>
+                  <span className="ss-link group-hover:[background-size:100%_1px] group-focus-visible:[background-size:100%_1px]">{cmsText(t.cookies, false)}</span>
                 </button>
               </li>
             </ul>
@@ -147,7 +148,7 @@ export default function Footer26({ localized = false }: Footer26Props) {
 
           {navigation.footer.languagesEnabled&&<div role="group" aria-labelledby="ss26-footer-lang">
             <p id="ss26-footer-lang" className={headCls}>
-              {chrome.langs.label}
+              {cmsText(chrome.langs.label)}
             </p>
             <div className="mt-2 flex flex-wrap gap-x-5">
               {(["es", "en"] as const).map((code) => (
@@ -159,7 +160,7 @@ export default function Footer26({ localized = false }: Footer26Props) {
                   aria-pressed={language === code}
                   className={`${linkCls} ${language === code ? "text-white" : "text-white/60 hover:text-white"}`}
                 >
-                  {code === "es" ? "Español" : "English"}
+                  {cmsText(code === "es" ? "Español" : "English", false)}
                 </button>
               ))}
               {activeOther && (
@@ -169,7 +170,7 @@ export default function Footer26({ localized = false }: Footer26Props) {
                   aria-pressed="true"
                   className={`${linkCls} text-white`}
                 >
-                  <span dir={activeOther.code === "ar" ? "rtl" : undefined}>{activeOther.nameNative}</span>
+                  <span dir={activeOther.code === "ar" ? "rtl" : undefined}>{cmsText(activeOther.nameNative, false)}</span>
                 </button>
               )}
             </div>
@@ -179,10 +180,10 @@ export default function Footer26({ localized = false }: Footer26Props) {
 
       <div className="ss-container relative z-[1]">
         <div className="flex flex-col gap-3 border-t border-white/15 py-5 text-[15px] leading-relaxed text-white/75 md:flex-row md:items-center md:justify-between md:gap-10">
-          <p>{t.disclaimer}</p>
+          <p>{cmsText(t.disclaimer)}</p>
           <div className="flex shrink-0 items-center gap-3">
             <p className="ss-num" data-testid="text-copyright">
-              © {year} {t.rights}
+              © {cmsText(year)} {cmsText(t.rights)}
             </p>
             <a
               href="https://satma.mx/"

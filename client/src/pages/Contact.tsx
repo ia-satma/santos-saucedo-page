@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 /* Contacto con el diseño de la demo v3 (aprobada el 5-11-2026): datos y formulario en dos columnas
    (sh-contacto) y, debajo, «Nuestras oficinas» con el mapa. Todos los datos de contacto salen del
    sitio (/api/site-content y el panel); el formulario es el real (POST /api/contact). */
@@ -58,41 +59,41 @@ export default function Contact() {
         <section className="sh-contacto" id="contacto" aria-labelledby="contacto-h" data-testid="section-contact">
           <div className="sh-wrap sh-contacto__grid">
             {blockVisible(layout, "contact", "datos") && <div className="sh-contacto__datos" data-testid="section-contact-office">
-              {blockVisible(layout, "contact", "hero") && <h1 id="contacto-h" className="sh-h2" data-testid="text-contact-title">{t.title}</h1>}
+              {blockVisible(layout, "contact", "hero") && <h1 id="contacto-h" className="sh-h2" data-testid="text-contact-title">{cmsText(t.title)}</h1>}
               {/* bdi: en árabe (RTL) el punto final de «N.L.» no salta al principio de la línea */}
               <address className="sh-dir" data-testid="text-office-address">
-                {firm.address.map((line, i) => <span key={i}><bdi>{line}</bdi></span>)}
+                {firm.address.map((line, i) => <span key={i}><bdi>{cmsText(line)}</bdi></span>)}
               </address>
               <dl className="sh-datos">
                 <div>
-                  <dt>{telLabel}</dt>
-                  <dd><a href={firm.phoneHref} dir="ltr" data-testid="link-office-phone">{firm.phone}</a></dd>
+                  <dt>{cmsText(telLabel)}</dt>
+                  <dd><a href={firm.phoneHref} dir="ltr" data-testid="link-office-phone">{cmsText(firm.phone, false)}</a></dd>
                 </div>
                 <div>
-                  <dt>{mailLabel}</dt>
-                  <dd><a href={`mailto:${firm.email}`} dir="ltr" data-testid="link-office-email">{firm.email}</a></dd>
+                  <dt>{cmsText(mailLabel)}</dt>
+                  <dd><a href={`mailto:${firm.email}`} dir="ltr" data-testid="link-office-email">{cmsText(firm.email, false)}</a></dd>
                 </div>
                 {details.linkedinUrl ? (
                   <div>
                     <dt>LinkedIn</dt>
                     <dd>
                       <a href={details.linkedinUrl} target="_blank" rel="noopener noreferrer" data-testid="button-linkedin">
-                        Santos&nbsp;&amp;&nbsp;Saucedo<span className="sr-only">{` ${t.newTab}`}</span>
+                        Santos&nbsp;&amp;&nbsp;Saucedo<span className="sr-only">{cmsText(` ${t.newTab}`, false)}</span>
                       </a>
                     </dd>
                   </div>
                 ) : null}
               </dl>
               <p className="sh-llegar">
-                <span className="sh-cap">{t.getDirections}</span>
+                <span className="sh-cap">{cmsText(t.getDirections)}</span>
                 <a href={details.directionsUrl} target="_blank" rel="noopener noreferrer" data-testid="button-get-directions">
-                  Google Maps<span className="sr-only">{` ${t.newTab}`}</span>
+                  Google Maps<span className="sr-only">{cmsText(` ${t.newTab}`, false)}</span>
                 </a>
                 <a href={wazeUrl} target="_blank" rel="noopener noreferrer" data-testid="button-waze">
-                  Waze<span className="sr-only">{` ${t.newTab}`}</span>
+                  Waze<span className="sr-only">{cmsText(` ${t.newTab}`, false)}</span>
                 </a>
               </p>
-              {showPartnersNote ? <p className="ct-nota" data-testid="text-contact-subtitle">{t.partnersNote}</p> : null}
+              {showPartnersNote ? <p className="ct-nota" data-testid="text-contact-subtitle">{cmsText(t.partnersNote)}</p> : null}
             </div>}
             {blockVisible(layout, "contact", "formulario") && <FormularioContacto idPrefix="f" dePagina />}
           </div>

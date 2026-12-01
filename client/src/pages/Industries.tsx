@@ -1,3 +1,4 @@
+import { cmsText as renderCmsText } from "@/components/editorial/CmsText";
 // Página «Industrias» (demo v3, aprobada el 5-11-2026): cabecera con Monterrey al atardecer, las cuatro
 // industrias (foto fija en escritorio) y, al final, «Nuestros socios». El mapa de la red vive en Socios
 // (/team#presencia) desde el 6-11-2026: el cliente lo vio repetido aquí.
@@ -91,7 +92,7 @@ export default function Industries() {
             title={t.cab.title}
             lead={t.cab.lead}
           >
-            <p>{t.cab.text}</p>
+            <p>{renderCmsText(t.cab.text)}</p>
           </V3PageHeader>
           <Sectores t={t} headingId={H1} />
           <V3NextPage href="/team" label={t.sigue.label} title={t.sigue.title} ariaLabel={t.sigue.aria} />

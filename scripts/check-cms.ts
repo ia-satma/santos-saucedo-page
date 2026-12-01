@@ -13,6 +13,7 @@ import {
   mediaItems,
 } from "../shared/schema";
 import { cmsDefaults, validateCmsValue, mergeCms } from "../shared/cms";
+import { serializeCmsText } from "../shared/cmsText";
 import { hashPassword, hashSessionToken } from "../server/auth";
 import { isNamedOnTeamPage } from "../shared/teamVisibility";
 import { isPublicMediaKey } from "../server/replitStorage";
@@ -271,8 +272,39 @@ try {
   );
   assert.equal(again.body.content.es.hero.tagline, "Prueba de conexión del CMS");
   assert.equal(typeof again.body.content.es.hero.tagline, "string");
+  for (const section of ["home", "about"] as const) {
+    const rowKey = `editorial.${section}`;
+    if (!backup.has(rowKey)) backup.set(rowKey, (await db.select().from(siteConfig).where(eq(siteConfig.key, rowKey)))[0]);
+    const current = await call("GET", `/api/admin/site-config/${section}`, undefined, "editor");
+    const formatted = serializeCmsText([{ tag: "p", attrs: { "data-ss-align": "center" }, children: [{ tag: "span", attrs: { "data-ss-font": "serif" }, children: [{ tag: "em", attrs: {}, children: [`CMS ${section} ${suffix}`] }] }] }]);
+    const draft = structuredClone(current.body.content);
+    const title = (content: any, language = "es") => section === "home" ? (content ?? cmsDefaults[section])[language].firma.title : (content ?? cmsDefaults[section])[language].title;
+    for (const language of ["es", "en"]) {
+      if (section === "home") draft[language].firma.title = formatted;
+      else draft[language].title = formatted;
+    }
+    const publishedBefore = (await call("GET", "/api/site-config")).body[section];
+    const draftSaved = await call("PUT", "/api/admin/site-config-bundle", { sections: [{ section, content: draft, revision: current.body.revision }] }, "editor");
+    assert.equal(draftSaved.status, 200, JSON.stringify(draftSaved.body));
+    const persisted = await call("GET", `/api/admin/site-config/${section}`, undefined, "editor");
+    assert.equal(title(persisted.body.content), formatted);
+    assert.equal(title(persisted.body.content, "en"), formatted);
+    assert.equal(title((await call("GET", "/api/site-config")).body[section]), title(publishedBefore), "Draft formatting must remain private");
+    const invalid = structuredClone(draft);
+    if (section === "home") invalid.es.firma.alt = formatted;
+    else invalid.es.title = '<span data-ss-text="1"><script>alert(1)</script></span>';
+    assert.equal((await call("PUT", "/api/admin/site-config-bundle", { sections: [{ section, content: invalid, revision: persisted.body.revision }] }, "editor")).status, 400);
+    const published = await call("POST", "/api/admin/site-config-bundle/publish", { sections: [{ section, revision: persisted.body.revision }] }, "editor");
+    assert.equal(published.status, 200, JSON.stringify(published.body));
+    assert.equal(title((await call("GET", "/api/site-config")).body[section]), formatted);
+    const restored = await call("PUT", "/api/admin/site-config-bundle", { sections: [{ section, content: draftSaved.body.sections[section].previous, revision: published.body.sections[section].revision }] }, "editor");
+    assert.equal(restored.status, 200, JSON.stringify(restored.body));
+    const restoredRead = await call("GET", `/api/admin/site-config/${section}`, undefined, "editor");
+    assert.deepEqual(restoredRead.body.content, draftSaved.body.sections[section].previous);
+    assert.equal(title((await call("GET", "/api/site-config")).body[section]), formatted, "Restoration must load a draft until published");
+  }
   console.log(
-    "CMS integration: defaults, RBAC, persistence, conflicts, validation, multipart media, integrity, video ranges, private inbox and public jobs passed.",
+    "CMS integration: defaults, RBAC, persistence, conflicts, validation, multipart media, integrity, video ranges, private inbox, public jobs and formatted home/about draft/publish/restore passed.",
   );
 } catch (error) {
   console.error(error);

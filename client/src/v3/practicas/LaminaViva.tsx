@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Lámina viva de una práctica: la figura interactiva a la izquierda, en su propio documento
    (public/v3/laminas/<id>.html, el mismo lienzo y motor del carnero de «Nuestra firma»), y a la derecha el
    texto que cambia con lo que hace el visitante. La lista le dice a la figura a qué pieza ir y la figura
@@ -27,12 +29,12 @@ function Detalle({ L, C, i, caso }: { L: VivaTexto; C: VivasComun; i: number; ca
   if (L.meses) {
     return (
       <>
-        <h3>{C.meses[i]}</h3>
+        <h3>{cmsText(C.meses[i])}</h3>
         <ul>
-          {obligaciones(i, C).map(([t, ley]) => <li key={t}>{t}<span className="lv-ley">{ley}</span></li>)}
+          {obligaciones(i, C).map(([t, ley]) => <li key={t}>{cmsText(t)}<span className="lv-ley">{cmsText(ley)}</span></li>)}
         </ul>
         <dl className="lv-anio">
-          <div><dt>{C.todoElAnio}</dt><dd>{C.idse[0]}<span className="lv-ley">{C.idse[1]}</span></dd></div>
+          <div><dt>{cmsText(C.todoElAnio)}</dt><dd>{cmsText(C.idse[0])}<span className="lv-ley">{cmsText(C.idse[1])}</span></dd></div>
         </dl>
       </>
     );
@@ -46,23 +48,23 @@ function Detalle({ L, C, i, caso }: { L: VivaTexto; C: VivasComun; i: number; ca
     const vencidos = `${D.partes.vencidos} (${Math.min(m, 12)} × ${D.moneda(caso.sueldo)})`;
     return (
       <>
-        <h3>{p[0]}</h3>
-        <p className="lv-monto"><span className="lv-monto__k">{D.total}</span><span className="lv-monto__n">{D.moneda(c.total)}</span></p>
+        <h3>{cmsText(p[0])}</h3>
+        <p className="lv-monto"><span className="lv-monto__k">{cmsText(D.total)}</span><span className="lv-monto__n">{cmsText(D.moneda(c.total))}</span></p>
         <dl className="lv-cuenta">
-          <div><dt>{D.partes.indemnizacion}</dt><dd>{D.moneda(c.indemnizacion)}</dd></div>
-          <div><dt>{D.partes.prima}</dt><dd>{D.moneda(c.prima)}</dd></div>
-          {m > 0 ? <div><dt>{vencidos}</dt><dd>{D.moneda(c.vencidos)}</dd></div> : null}
-          {c.intereses > 0 ? <div><dt>{D.partes.intereses}</dt><dd>{D.moneda(c.intereses)}</dd></div> : null}
+          <div><dt>{cmsText(D.partes.indemnizacion)}</dt><dd>{cmsText(D.moneda(c.indemnizacion))}</dd></div>
+          <div><dt>{cmsText(D.partes.prima)}</dt><dd>{cmsText(D.moneda(c.prima))}</dd></div>
+          {m > 0 ? <div><dt>{cmsText(vencidos)}</dt><dd>{cmsText(D.moneda(c.vencidos))}</dd></div> : null}
+          {c.intereses > 0 ? <div><dt>{cmsText(D.partes.intereses)}</dt><dd>{cmsText(D.moneda(c.intereses))}</dd></div> : null}
         </dl>
-        <p className="lv-msj">{p[1]}</p>
+        <p className="lv-msj">{cmsText(p[1])}</p>
       </>
     );
   }
   return (
     <>
-      <h3>{p[0]}</h3>
+      <h3>{cmsText(p[0])}</h3>
       <dl>
-        {(L.etiquetas || []).map((et, k) => (p[k + 1] ? <div key={et}><dt>{et}</dt><dd>{p[k + 1]}</dd></div> : null))}
+        {(L.etiquetas || []).map((et, k) => (p[k + 1] ? <div key={et}><dt>{cmsText(et)}</dt><dd>{cmsText(p[k + 1])}</dd></div> : null))}
       </dl>
     </>
   );
@@ -77,13 +79,13 @@ function Resultado({ L, marcadas, tocado }: { L: VivaTexto; marcadas: boolean[];
   const abiertas = D.preguntas.filter((_, i) => !marcadas[i]);
   return (
     <>
-      <h3>{D.resueltas.replace("{n}", String(n)).replace("{t}", String(t))}</h3>
+      <h3>{cmsText(D.resueltas.replace("{n}", String(n)).replace("{t}", String(t)))}</h3>
       {abiertas.length ? (
         <>
-          <p className="lv-msj">{D.abiertas.replace("{k}", String(abiertas.length))}</p>
-          <ul>{abiertas.map(([q, entra, ley]) => <li key={q}>{entra}<span className="lv-ley">{ley}</span></li>)}</ul>
+          <p className="lv-msj">{cmsText(D.abiertas.replace("{k}", String(abiertas.length)))}</p>
+          <ul>{abiertas.map(([q, entra, ley]) => <li key={q}>{cmsText(entra)}<span className="lv-ley">{cmsText(ley)}</span></li>)}</ul>
         </>
-      ) : <p className="lv-msj">{D.cerrado}</p>}
+      ) : <p className="lv-msj">{cmsText(D.cerrado)}</p>}
     </>
   );
 }
@@ -157,38 +159,38 @@ export function LaminaViva({ id, n, total, lang, attrs, pestanas, oculta }: {
   return (
     <section className={pestanas ? "lv lv--grupo sobre-azul" : "lv sobre-azul"} id={`lamina-${id}`} data-lv={id} aria-labelledby={h}
       role={pestanas ? "tabpanel" : undefined} hidden={oculta} {...atributos}>
-      {pestanas}
+      {cmsText(pestanas)}
       <div className="lv-in">
         <div className="lv-cabeza">
-          <p className="lv-cap">{rotulo}</p>
-          <h2 className="lv-h" id={h}>{L.titulo}</h2>
-          <p className="lv-entrada">{L.entrada}</p>
+          <p className="lv-cap">{cmsText(rotulo)}</p>
+          <h2 className="lv-h" id={h}>{cmsText(L.titulo)}</h2>
+          <p className="lv-entrada">{cmsText(L.entrada)}</p>
         </div>
         <div className="lv-figura">
           <div className="lv-marco">
-            {!cargada ? <p className="lv-espera">{C.espera}</p> : null}
-            <iframe ref={marco} src={src} title={`${L.titulo}: ${C.figura}`} loading="lazy" onLoad={() => setCargada(true)} />
+            {!cargada ? <p className="lv-espera">{cmsText(C.espera)}</p> : null}
+            <iframe ref={marco} src={src} title={`${cmsPlainText(L.titulo)}: ${cmsPlainText(C.figura)}`} loading="lazy" onLoad={() => setCargada(true)} />
           </div>
-          <div className="lv-pie" aria-hidden="true"><span>{L.pie[0]}</span><span>{L.pie[1]}</span></div>
-          <p className="lv-aria">{L.aria}</p>
+          <div className="lv-pie" aria-hidden="true"><span>{cmsText(L.pie[0])}</span><span>{cmsText(L.pie[1])}</span></div>
+          <p className="lv-aria">{cmsText(L.aria)}</p>
         </div>
         <div className="lv-texto">
           {L.despido ? (
             <div className="lv-caso">
               <label>
-                <span>{L.despido.sueldo}</span>
+                <span>{cmsText(L.despido.sueldo)}</span>
                 <input inputMode="numeric" value={L.despido.moneda(caso.sueldo)} onChange={(e) => cambiarCaso("sueldo", e.target.value)} aria-describedby={`${h}-nota`} />
               </label>
               <label>
-                <span>{L.despido.antiguedad}</span>
+                <span>{cmsText(L.despido.antiguedad)}</span>
                 <span className="lv-caso__anios">
                   <input inputMode="numeric" value={String(caso.anios)} onChange={(e) => cambiarCaso("anios", e.target.value)} />
-                  <span aria-hidden="true">{L.despido.anios}</span>
+                  <span aria-hidden="true">{cmsText(L.despido.anios)}</span>
                 </span>
               </label>
             </div>
           ) : null}
-          <p className="lv-instr">{L.instruccion}</p>
+          <p className="lv-instr">{cmsText(L.instruccion)}</p>
           <ol className={claseLista}>
             {nombres.map((nom, i) => {
               const on = i === activa;
@@ -199,9 +201,9 @@ export function LaminaViva({ id, n, total, lang, attrs, pestanas, oculta }: {
                     <button type="button" className="lv-pieza lv-marca" aria-pressed={hecho}
                       onMouseEnter={() => { if (window.matchMedia("(hover: hover)").matches) elegir(i); }}
                       onFocus={() => elegir(i)} onClick={() => marcar(i)}>
-                      <span className="lv-n">{numero(i)}</span>
-                      <span className="lv-nom">{nom}</span>
-                      <span className="lv-estado">{hecho ? D.si : D.no}</span>
+                      <span className="lv-n">{cmsText(numero(i), false)}</span>
+                      <span className="lv-nom">{cmsText(nom, false)}</span>
+                      <span className="lv-estado">{cmsText(hecho ? D.si : D.no, false)}</span>
                     </button>
                   </li>
                 );
@@ -211,8 +213,8 @@ export function LaminaViva({ id, n, total, lang, attrs, pestanas, oculta }: {
                   <button type="button" className="lv-pieza" aria-pressed={on}
                     onMouseEnter={(e) => { if (window.matchMedia("(hover: hover)").matches) elegir(i); else e.preventDefault(); }}
                     onFocus={() => elegir(i)} onClick={() => elegir(i)}>
-                    <span className="lv-n">{numero(i)}</span>
-                    <span className="lv-nom">{nom}</span>
+                    <span className="lv-n">{cmsText(numero(i), false)}</span>
+                    <span className="lv-nom">{cmsText(nom, false)}</span>
                   </button>
                   {/* teléfono: el detalle se abre bajo su renglón */}
                   {on && !L.meses ? <div className="lv-detalle lv-detalle--fila"><Detalle L={L} C={C} i={i} caso={caso} /></div> : null}
@@ -229,16 +231,16 @@ export function LaminaViva({ id, n, total, lang, attrs, pestanas, oculta }: {
               <Detalle L={L} C={C} i={activa} caso={caso} />
             </div>
           )}
-          <p className="lv-cierre">{L.cierre}</p>
-          {L.despido ? <p className="lv-fuente" id={`${h}-nota`}>{L.despido.nota}</p> : null}
-          {L.fuente ? <p className="lv-fuente">{L.fuente}</p> : null}
-          {comercial ? <p className="lv-cta"><Link href="/contact">{C.cta}</Link></p> : null}
+          <p className="lv-cierre">{cmsText(L.cierre)}</p>
+          {L.despido ? <p className="lv-fuente" id={`${h}-nota`}>{cmsText(L.despido.nota)}</p> : null}
+          {L.fuente ? <p className="lv-fuente">{cmsText(L.fuente)}</p> : null}
+          {comercial ? <p className="lv-cta"><Link href="/contact">{cmsText(C.cta, false)}</Link></p> : null}
         </div>
       </div>
       <div className="lv-cajetin" aria-hidden="true">
         <img src={logoBlancoLima} alt="" width={86} height={14} />
-        <span>{rotulo}</span>
-        <span>{C.lugar}</span>
+        <span>{cmsText(rotulo)}</span>
+        <span>{cmsText(C.lugar)}</span>
       </div>
     </section>
   );
@@ -273,12 +275,12 @@ export function LaminasPestanas({ ids, total, lang, attrs, numeros }: {
     else if (e.key === "End") { ir(ids.length - 1); e.preventDefault(); }
   };
   const barra = (panel: number) => (
-    <div className="lv-pestanas" role="tablist" aria-label={idioma === "es" ? "Herramientas de esta práctica" : "Tools for this practice"}>
+    <div className="lv-pestanas" role="tablist" aria-label={cmsTextLabel(idioma === "es" ? "Herramientas de esta práctica" : "Tools for this practice")}>
       {ids.map((id, i) => (
         <button key={id} type="button" role="tab" id={tab(panel, i)} aria-selected={i === actual} aria-controls={`lamina-${id}`}
           tabIndex={i === actual ? 0 : -1} onClick={() => ir(i)} onKeyDown={(e) => teclas(e, i)}>
-          <span className="lv-pestana__n">{String(i + 1).padStart(2, "0")}</span>
-          <span>{textos[id].cap}</span>
+          <span className="lv-pestana__n">{cmsText(String(i + 1).padStart(2, "0"), false)}</span>
+          <span>{cmsText(textos[id].cap, false)}</span>
         </button>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
@@ -45,7 +46,7 @@ export function Lienzo({ people, lang }: { people: Partner[]; lang: Lang26 }) {
                 aria-current={on ? "true" : undefined}
               >
                 <span aria-hidden="true" className="ss-label ss-num pt-[0.55em] text-ss-medio">
-                  {String(i + 1).padStart(2, "0")}
+                  {cmsText(String(i + 1).padStart(2, "0"), false)}
                 </span>
                 <span className="flex min-w-0 flex-col gap-3">
                   <span
@@ -57,7 +58,7 @@ export function Lienzo({ people, lang }: { people: Partner[]; lang: Lang26 }) {
                   </span>
                   <span className="flex items-center gap-3">
                     <span aria-hidden="true" className={`ss-lienzo-mark ${on ? "is-on" : ""}`} />
-                    <span className="ss-label text-ss-medio">{role(person.role)}</span>
+                    <span className="ss-label text-ss-medio">{cmsText(role(person.role), false)}</span>
                   </span>
                 </span>
               </Link>
@@ -112,11 +113,11 @@ export function Lienzo({ people, lang }: { people: Partner[]; lang: Lang26 }) {
         {/* Cédula del socio abierto, como la de una obra: cargo, práctica y enlace a su ficha */}
         <div key={current.slug} className="ss-lienzo-caption mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <p className="ss-label text-ss-medio">
-            <span className="text-ss-marino">{role(current.role)}</span>
-            {current.practice ? <> · {current.practice}</> : null}
+            <span className="text-ss-marino">{cmsText(role(current.role))}</span>
+            {current.practice ? <> · {cmsText(current.practice)}</> : null}
           </p>
           <Link href={`/team/${current.slug}`} className="inline-link ss-label text-ss-marino" tabIndex={-1} aria-hidden="true">
-            {more} <span className="ss-arrow">→</span>
+            {cmsText(more, false)} <span className="ss-arrow">→</span>
           </Link>
         </div>
       </div>

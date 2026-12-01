@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
@@ -32,9 +33,9 @@ export function NumberedCard({
   const padded = String(index + 1).padStart(2, "0");
   const content = (
     <div className="flex flex-col min-w-0">
-      <h3 className="ss-h3">{title}</h3>
+      <h3 className="ss-h3">{cmsText(title)}</h3>
       {body && (
-        <p className="mt-2 text-base leading-[1.55] text-ss-tinta">{body}</p>
+        <p className="mt-2 text-base leading-[1.55] text-ss-tinta">{cmsText(body)}</p>
       )}
       {children}
     </div>
@@ -48,9 +49,9 @@ export function NumberedCard({
       {showIndex ? (
         <div className="grid grid-cols-[auto,1fr] gap-x-4 sm:gap-x-5">
           <span aria-hidden="true" className="ss-numeral pt-0.5">
-            {padded}
+            {cmsText(padded)}
           </span>
-          {content}
+          {cmsText(content)}
         </div>
       ) : (
         content

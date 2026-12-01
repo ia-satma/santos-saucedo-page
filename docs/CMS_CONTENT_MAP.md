@@ -74,3 +74,9 @@ La página separa sus bloques editables para que cada control tenga un efecto in
 - `hero` controla el encabezado de la página.
 
 En `Socios y equipo → Colaboradores` cada fotografía se edita en línea. El formulario permite elegir o cargar el medio, cambiar el orden, ocultar una sola fotografía, editar el texto alternativo por idioma, ajustar el punto focal y quitar o añadir elementos. Las listas antiguas de rutas siguen siendo válidas durante la migración y se normalizan a objetos estructurados al guardar.
+
+## Formato tipográfico editorial
+
+Los campos de contenido de cada página y los títulos, nombres, cargos, descripciones y cuerpos de las fichas utilizan `features/admin/TextEditor.tsx`. Cada campo muestra su vista previa y abre su propia barra de formato. El formato se guarda junto al texto en la fuente CMS existente. `components/editorial/CmsText.tsx` interpreta ese mismo valor en los componentes públicos, incluidas las páginas V3 y las animaciones por palabras.
+
+Fuentes disponibles: Newsreader y Hanken Grotesk, mediante los tokens del sitio. URLs, SEO, alt, contactos, identificadores y palabras rotatorias del Hero mantienen texto plano. Véase [Formato de textos del CMS](CMS_TEXT_FORMATTING.md) para uso, límites y validación.

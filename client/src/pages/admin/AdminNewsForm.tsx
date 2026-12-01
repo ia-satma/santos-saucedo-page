@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { useEffect, useState, useRef } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -8,7 +9,6 @@ import { MediaField } from "@/features/site-config/MediaField";
 import { TextEditor } from "@/features/admin/TextEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { newsCategories } from "@shared/constants";
 import { sourceLabel } from "@/lib/shareNews";
@@ -41,7 +41,7 @@ const initial = {
 type Draft = typeof initial;
 // Dirección de la nota a partir del título, sin acentos
 const slugFromTitle = (title: string) =>
-  title
+  cmsPlainText(title)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -285,23 +285,13 @@ export default function AdminNewsForm() {
             <label htmlFor="news-title" className="block text-sm mb-2">
               Título {lang === "es" ? "en español" : "en inglés"}
             </label>
-            <Input
-              id="news-title"
-              maxLength={300}
-              value={draft[titleKey]}
-              onChange={(e) => field(titleKey, e.target.value)}
-            />
+            <TextEditor id="news-title" label={`Título ${lang === "es" ? "en español" : "en inglés"}`} value={draft[titleKey]} onChange={(value) => field(titleKey, value)} inline />
           </div>
           <div>
             <label htmlFor="news-excerpt" className="block text-sm mb-2">
               Extracto {lang === "es" ? "en español" : "en inglés"}
             </label>
-            <Textarea
-              id="news-excerpt"
-              rows={3}
-              value={draft[excerptKey]}
-              onChange={(e) => field(excerptKey, e.target.value)}
-            />
+            <TextEditor id="news-excerpt" label={`Extracto ${lang === "es" ? "en español" : "en inglés"}`} value={draft[excerptKey]} onChange={(value) => field(excerptKey, value)} rows={3} />
             <p className="text-xs text-muted-foreground mt-2">
               Resumen que aparece en el listado y en los resultados de búsqueda.
             </p>

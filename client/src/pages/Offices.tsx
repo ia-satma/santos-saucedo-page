@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* «Nuestras Oficinas» (/offices) con el diseño de la demo v3 (aprobada el 5-11-2026): la cabecera con la
    primera foto del recorrido, la introducción como entrada, el recorrido de fotos en filas a todo el ancho
    con las dos historias entre ellas, la dirección con sus datos sobre la línea de cota y «Cómo llegar»
@@ -407,11 +409,11 @@ export default function Offices() {
               width={1536}
               height={1024}
               position="50% 55%"
-              title={<span data-testid="text-offices-title">{title}</span>}
+              title={<span data-testid="text-offices-title"><CmsText text={title} /></span>}
               lead={
                 t.intro ? (
                   <span data-testid="section-offices-intro">
-                    <span className={language === "ko" ? "ps-keep" : undefined} data-testid="text-offices-intro">{keepFirmName(t.intro)}</span>
+                    <span className={language === "ko" ? "ps-keep" : undefined} data-testid="text-offices-intro"><CmsText text={keepFirmName(t.intro)} /></span>
                   </span>
                 ) : undefined
               }
@@ -422,7 +424,7 @@ export default function Offices() {
             <Recorrido
               fotos={photographicTour}
               historias={historias}
-              label={title}
+              label={cmsPlainText(title)}
               ampliar={es ? "Ampliar fotografía" : "Enlarge photograph"}
               onAbrir={setSelectedPhoto}
               testId="section-gallery"
@@ -433,7 +435,7 @@ export default function Offices() {
           {blockVisible(layout, "offices", "datos") && <section className="ps-dir" aria-labelledby="offices-address" data-testid="section-main-office">
             <div className="sh-wrap">
               <div className="ps-dir__in" data-testid="card-office-info">
-                <h2 id="offices-address" className="sh-h2">{t.address}</h2>
+                <h2 id="offices-address" className="sh-h2"><CmsText text={t.address} /></h2>
                 {/* La dirección y, debajo, «Cómo llegar» (Google Maps y Waze, como en Contacto). bdi: en
                     árabe (RTL) el punto final de "N.L." no salta al principio de la línea */}
                 <div className="ps-dir__lugar">
@@ -441,7 +443,7 @@ export default function Offices() {
                     {firm.address.map((line, i) => <span key={i}><bdi>{line}</bdi></span>)}
                   </address>
                   <p className="sh-llegar">
-                    <span className="sh-cap">{t.getDirections}</span>
+                    <span className="sh-cap"><CmsText text={t.getDirections} /></span>
                     <a href={siteDetails.directionsUrl} target="_blank" rel="noopener noreferrer" data-testid="button-directions">
                       Google Maps<span className="sr-only">{` ${t.newTab}`}</span>
                     </a>
@@ -452,11 +454,11 @@ export default function Offices() {
                 </div>
                 <dl className="sh-cifras ps-cifras">
                   {blockVisible(layout, "offices", "horario") && <div>
-                    <dt>{t.phone}</dt>
+                    <dt><CmsText text={t.phone} /></dt>
                     <dd><a href={firm.phoneHref} dir="ltr" data-testid="link-phone">{firm.phone}</a></dd>
                   </div>}
                   <div>
-                    <dt>{t.email}</dt>
+                    <dt><CmsText text={t.email} /></dt>
                     <dd>
                       {/* <wbr>: si el correo no cabe en su columna, parte después de la @ y no a media palabra */}
                       <a href={`mailto:${firm.email}`} dir="ltr" data-testid="link-email">
@@ -465,9 +467,9 @@ export default function Offices() {
                     </dd>
                   </div>
                   <div>
-                    <dt>{t.hours}</dt>
+                    <dt><CmsText text={t.hours} /></dt>
                     {/* «19:00 h» no se separa */}
-                    <dd data-testid="text-office-hours">{t.hoursDetails.replace(/ h$/, "\u00a0h")}</dd>
+                    <dd data-testid="text-office-hours"><CmsText text={t.hoursDetails.replace(/ h$/, "\u00a0h")} /></dd>
                   </div>
                 </dl>
               </div>
@@ -485,7 +487,7 @@ export default function Offices() {
         indice={selectedPhoto}
         onCerrar={() => setSelectedPhoto(null)}
         onPaso={nextPhoto}
-        titulo={title}
+        titulo={cmsPlainText(title)}
         anterior={es ? "Fotografía anterior" : "Previous photograph"}
         siguiente={es ? "Siguiente fotografía" : "Next photograph"}
       />

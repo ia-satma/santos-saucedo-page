@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 interface PullQuoteProps {
   quote: string;
   attribution?: string;
@@ -14,11 +15,11 @@ export function PullQuote({ quote, attribution, className = "", testId }: PullQu
       data-testid={testId}
     >
       <p className="font-heading font-normal text-[clamp(24px,2.2vw,32px)] leading-[1.3] tracking-[-0.01em] text-ss-marino">
-        {quote}
+        {cmsText(quote)}
       </p>
       {attribution && (
         <p className="ss-label text-ss-medio mt-4">
-          {attribution}
+          {cmsText(attribution)}
         </p>
       )}
     </blockquote>

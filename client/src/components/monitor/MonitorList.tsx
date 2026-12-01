@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "wouter";
@@ -341,11 +343,11 @@ function MonitorRow({
           </span>
         )}
         <p className="ss-label ss-num">
-          {category && <span className="text-ss-marino">{category}</span>}
+          {category && <span className="text-ss-marino">{cmsText(category)}</span>}
           {category && date && <span aria-hidden="true" className="text-ss-medio"> · </span>}
           {date && (
             <time className="text-ss-medio" dateTime={item.date ? new Date(item.date).toISOString() : undefined}>
-              {date}
+              {cmsText(date)}
             </time>
           )}
         </p>
@@ -361,7 +363,7 @@ function MonitorRow({
             href={`/news/${item.slug}`}
             className="inline-link bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] duration-700 ss-ease-editorial hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] motion-reduce:transition-none"
           >
-            {titleIsSource ? <bdi lang="en" dir="ltr">{title}</bdi> : title}
+            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
           </Link>
         </Heading>
         {excerpt && (
@@ -369,13 +371,13 @@ function MonitorRow({
             className="max-w-[46ch] text-[17px] leading-[1.55] text-ss-tinta [text-wrap:pretty]"
             lang={excerptIsSource ? "en" : undefined}
           >
-            {excerptIsSource ? <bdi lang="en" dir="ltr">{excerpt}</bdi> : excerpt}
+            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
           </p>
         )}
         {/* La fuente solo si la nota la tiene capturada en el panel; nunca una inventada */}
         {lead && item.sourceName && (
           <p className="mt-auto border-t border-ss-rule pt-4 text-[14px] text-ss-medio">
-            <span className="font-semibold text-ss-marino">{language === "es" ? "Fuente:" : "Source:"}</span> {item.sourceName}
+            <span className="font-semibold text-ss-marino">{cmsText(language === "es" ? "Fuente:" : "Source:")}</span> {cmsText(item.sourceName)}
           </p>
         )}
       </li>
@@ -398,11 +400,11 @@ function MonitorRow({
         <span aria-hidden="true" data-trazo="" className="absolute inset-x-0 top-0 h-px bg-ss-rule" />
         <div className="flex aspect-[16/9] min-h-[150px] flex-col justify-between gap-3 bg-ss-paper p-5 md:min-h-[180px] md:p-6">
           <p className="ss-label text-ss-marino">
-            {archiveCategory && <span data-testid={testIds.category?.(item)}>{archiveCategory}</span>}
+            {archiveCategory && <span data-testid={testIds.category?.(item)}>{cmsText(archiveCategory)}</span>}
           </p>
           {folio !== undefined && (
             <span aria-hidden="true" className="ss-display ss-num block text-[clamp(56px,7.5vw,120px)] leading-[0.85] text-ss-marino">
-              <span className="text-[color:var(--ss-mark)] [font-size:inherit]">§</span> {String(folio).padStart(2, "0")}
+              <span className="text-[color:var(--ss-mark)] [font-size:inherit]">§</span> {cmsText(String(folio).padStart(2, "0"))}
             </span>
           )}
           {date && (
@@ -411,7 +413,7 @@ function MonitorRow({
                 dateTime={item.date ? new Date(item.date).toISOString() : undefined}
                 data-testid={testIds.date?.(item)}
               >
-                {date}
+                {cmsText(date)}
               </time>
             </p>
           )}
@@ -427,7 +429,7 @@ function MonitorRow({
               href={`/news/${item.slug}`}
               className="inline-link bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] [transition-duration:var(--ss-dur-quick)] [transition-timing-function:var(--ss-ease-ui)] after:absolute after:inset-0 after:content-[''] group-hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] motion-reduce:transition-none"
             >
-              {titleIsSource ? <bdi lang="en" dir="ltr">{title}</bdi> : title}
+              {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
             </Link>
           </Heading>
           {excerpt && (
@@ -436,7 +438,7 @@ function MonitorRow({
               data-testid={testIds.excerpt?.(item)}
               lang={excerptIsSource ? "en" : undefined}
             >
-              {excerptIsSource ? <bdi lang="en" dir="ltr">{excerpt}</bdi> : excerpt}
+              {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
             </p>
           )}
         </div>
@@ -452,7 +454,7 @@ function MonitorRow({
       <p className={`ss-label ss-num ${index ? "lg:col-span-4 lg:pt-2" : ""}`}>
         {category && (
           <span className="text-ss-marino" data-testid={testIds.category?.(item)}>
-            {category}
+            {cmsText(category)}
           </span>
         )}
         {category && date && <span aria-hidden="true" className="text-ss-medio"> · </span>}
@@ -463,7 +465,7 @@ function MonitorRow({
             dateTime={item.date ? new Date(item.date).toISOString() : undefined}
             data-testid={testIds.date?.(item)}
           >
-            {date}
+            {cmsText(date)}
           </time>
         )}
       </p>
@@ -478,7 +480,7 @@ function MonitorRow({
             href={`/news/${item.slug}`}
             className="inline-link hover:underline decoration-1 underline-offset-4"
           >
-            {titleIsSource ? <bdi lang="en" dir="ltr">{title}</bdi> : title}
+            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
           </Link>
         </Heading>
         {/* Índice: la entradilla con la medida de los cuerpos de las prácticas de la portada en
@@ -490,7 +492,7 @@ function MonitorRow({
             data-testid={testIds.excerpt?.(item)}
             lang={excerptIsSource ? "en" : undefined}
           >
-            {excerptIsSource ? <bdi lang="en" dir="ltr">{excerpt}</bdi> : excerpt}
+            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
           </p>
         )}
       </div>
@@ -566,7 +568,7 @@ export function MonitorList({
       {(showFilters || showSearch) && !error && items.length > 0 && (
         <div className="mb-10 space-y-6">
           {showFilters && (
-            <div role="group" aria-label={s.filters} className="flex flex-wrap gap-x-6" data-testid={testIds.filters}>
+            <div role="group" aria-label={cmsTextLabel(s.filters)} className="flex flex-wrap gap-x-6" data-testid={testIds.filters}>
               {["all", ...presentCategories].map((value) => {
                 const active = activeCategory === value;
                 return (
@@ -580,7 +582,7 @@ export function MonitorList({
                     className={`ss-label min-h-[44px] underline-offset-[6px] decoration-1 ${active ? "text-ss-marino underline" : "text-ss-medio hover:text-ss-marino"}`}
                     data-testid={testIds.filter?.(value)}
                   >
-                    {value === "all" ? s.all : s.categories[value] || value}
+                    {cmsText(value === "all" ? s.all : s.categories[value] || value, false)}
                   </button>
                 );
               })}
@@ -590,7 +592,7 @@ export function MonitorList({
             // Etiqueta visible y sin marcador que la repita
             <div className="max-w-md">
               <label htmlFor="monitor-search" className="ss-label block mb-2 text-ss-medio">
-                {s.search}
+                {cmsText(s.search)}
               </label>
               <div className="relative">
                 <Search aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ss-medio" />
@@ -615,20 +617,20 @@ export function MonitorList({
         {error ? (
           <div className={`border-t ${rule} py-12`} data-testid={testIds.error}>
             <p className="text-base text-ss-medio" data-testid={testIds.errorText}>
-              {s.error}
+              {cmsText(s.error)}
             </p>
           </div>
         ) : isLoading ? (
-          <span className="sr-only">{s.loading}</span>
+          <span className="sr-only">{cmsText(s.loading)}</span>
         ) : visible.length === 0 ? (
           narrowed ? (
             <div className={`border-t ${rule} py-12`} data-testid={testIds.noResults}>
-              <p className="text-base text-ss-medio">{s.noResults}</p>
+              <p className="text-base text-ss-medio">{cmsText(s.noResults)}</p>
             </div>
           ) : (
             empty ?? (
               <div className={`border-t ${rule} py-12`} data-testid={testIds.empty}>
-                <p className="text-base text-ss-medio">{s.empty}</p>
+                <p className="text-base text-ss-medio">{cmsText(s.empty)}</p>
               </div>
             )
           )
@@ -636,7 +638,7 @@ export function MonitorList({
       </div>
 
       {!error && isLoading && (
-        <ul className={`border-t ${rule}`} aria-busy="true" aria-label={s.loading}>
+        <ul className={`border-t ${rule}`} aria-busy="true" aria-label={cmsTextLabel(s.loading)}>
           {Array.from({ length: editorial ? 4 : Math.min(limit ?? 3, 3) }).map((_, i) => (
             <li key={i} className={`border-b ${rule} py-8`} data-testid={testIds.skeleton?.(i)}>
               <Skeleton className="h-3 w-40 mb-4 bg-ss-rule" />
@@ -669,37 +671,37 @@ export function MonitorList({
         </ul>
       )}
       {editorial && !error && !isLoading && filteredItems.length > pageSize && (
-        <nav aria-label={s.pagination} className="flex flex-wrap items-center justify-between gap-4 border-b border-ss-rule py-6">
+        <nav aria-label={cmsTextLabel(s.pagination)} className="flex flex-wrap items-center justify-between gap-4 border-b border-ss-rule py-6">
           <button
             type="button"
             onClick={() => setPage(Math.max(1, currentPage - 1))}
             disabled={currentPage === 1}
             className="ss-label min-h-[44px] px-2 text-ss-marino underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ss-marino disabled:cursor-not-allowed disabled:text-ss-medio disabled:no-underline"
           >
-            {s.previous}
+            {cmsText(s.previous, false)}
           </button>
-          <div className="flex flex-wrap items-center justify-center gap-1" aria-label={paginationText}>
+          <div className="flex flex-wrap items-center justify-center gap-1" aria-label={cmsTextLabel(paginationText)}>
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (
               <button
                 key={number}
                 type="button"
                 onClick={() => setPage(number)}
-                aria-label={`${s.page} ${number}`}
+                aria-label={`${cmsPlainText(s.page)} ${number}`}
                 aria-current={currentPage === number ? "page" : undefined}
                 className={`ss-label min-h-[44px] min-w-[44px] px-3 underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ss-marino ${currentPage === number ? "text-ss-marino underline" : "text-ss-medio hover:text-ss-marino hover:underline"}`}
               >
-                {number}
+                {cmsText(number, false)}
               </button>
             ))}
           </div>
-          <span className="sr-only" aria-live="polite">{paginationText}</span>
+          <span className="sr-only" aria-live="polite">{cmsText(paginationText)}</span>
           <button
             type="button"
             onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
             disabled={currentPage === pageCount}
             className="ss-label min-h-[44px] px-2 text-ss-marino underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ss-marino disabled:cursor-not-allowed disabled:text-ss-medio disabled:no-underline"
           >
-            {s.next}
+            {cmsText(s.next, false)}
           </button>
         </nav>
       )}
@@ -747,9 +749,9 @@ export function MonitorSubscribe({
       className={`flex flex-wrap items-baseline gap-x-6 gap-y-4 ${rule ? "border-t border-ss-rule pt-8" : ""} ${className}`}
       data-testid={testId}
     >
-      <p className="text-[18px] leading-[1.55] text-ss-tinta">{t.line}</p>
+      <p className="text-[18px] leading-[1.55] text-ss-tinta">{cmsText(t.line)}</p>
       <TextLink href="/newsletter" data-testid={linkTestId}>
-        {t.cta}
+        {cmsText(t.cta)}
       </TextLink>
     </div>
   );

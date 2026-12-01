@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* Suscripción al Monitor Laboral (/newsletter) con el diseño de la demo v3 (aprobada el 5-11-2026): como
    Contacto en la demo, el título y la frase a la izquierda y el formulario en el panel azul (sh-form) a la
    derecha; al final, la página siguiente (el Monitor Laboral). El formulario es el de siempre: el correo,
@@ -315,15 +317,15 @@ export default function Newsletter() {
       return response.json();
     },
     onSuccess: () => {
-      toast({ title: t.successTitle });
+      toast({ title: cmsPlainText(t.successTitle) });
       form.reset();
     },
     onError: (error: Error) => {
       // apiRequest lanza "429: …" cuando el servidor limita los envíos (J4)
       const rateLimited = error.message.startsWith("429");
       toast({
-        title: t.errorTitle,
-        description: rateLimited ? t.rateLimitedDescription : t.errorDescription,
+        title: cmsPlainText(t.errorTitle),
+        description: cmsPlainText(rateLimited ? t.rateLimitedDescription : t.errorDescription),
         variant: "destructive",
       });
     },
@@ -338,8 +340,8 @@ export default function Newsletter() {
       const body = encodeURIComponent([`Email: ${data.email}`, `Idioma: ${language}`].join("\n"));
       window.location.href = `mailto:${firmEmail}?subject=${subject}&body=${body}`;
       toast({
-        title: t.staticTitle,
-        description: t.staticDescription,
+        title: cmsPlainText(t.staticTitle),
+        description: cmsPlainText(t.staticDescription),
       });
       return;
     }
@@ -355,7 +357,7 @@ export default function Newsletter() {
   return (
     <div className="ss26 min-h-screen" data-testid="page-newsletter">
       {/* Título de la pestaña = h1 (E5) */}
-      <SEOHead page="newsletter" language={language} customTitle={detailTitle(t.title)} />
+      <SEOHead page="newsletter" language={language} customTitle={detailTitle(cmsPlainText(t.title))} />
       <Header />
 
       <V3Main vista="boletin">
@@ -364,17 +366,17 @@ export default function Newsletter() {
             <div className="sh-wrap sh-contacto__grid">
               {/* El título (h1) y la frase que presenta el Monitor, como los datos de Contacto en la demo */}
               <div className="sh-contacto__datos" data-testid="section-newsletter-hero">
-                <h1 id="newsletter-title" className="sh-h2" tabIndex={-1} data-testid="text-newsletter-title">{t.title}</h1>
-                {intro ? <p className="sh-lead">{intro}</p> : null}
+                <h1 id="newsletter-title" className="sh-h2" tabIndex={-1} data-testid="text-newsletter-title"><CmsText text={t.title} /></h1>
+                {intro ? <p className="sh-lead"><CmsText text={intro} /></p> : null}
               </div>
 
               {/* El formulario en el panel azul. Sin entrada al aparecer (G3). */}
               <div data-testid="section-newsletter-form">
                 {!formSettings.enabled ? (
                   <div className="sh-form">
-                    <h2 className="sh-form__h" data-testid="text-newsletter-subtitle">{t.subtitle}</h2>
+                    <h2 className="sh-form__h" data-testid="text-newsletter-subtitle"><CmsText text={t.subtitle} /></h2>
                     <p role="status" className="ps-bol__p">
-                      {formSettings.disabledMessage[language as "es" | "en"] || formSettings.disabledMessage.en}
+                      <CmsText text={formSettings.disabledMessage[language as "es" | "en"] || formSettings.disabledMessage.en} />
                     </p>
                   </div>
                 ) : (
@@ -386,9 +388,9 @@ export default function Newsletter() {
                     data-testid="form-newsletter"
                   >
                     {/* La frase del panel (con su punto), como «Escríbanos» en el formulario de la demo */}
-                    <h2 id="newsletter-form-h" className="sh-form__h" data-testid="text-newsletter-subtitle">{t.subtitle}</h2>
+                    <h2 id="newsletter-form-h" className="sh-form__h" data-testid="text-newsletter-subtitle"><CmsText text={t.subtitle} /></h2>
                     <div className="sh-campo">
-                      <label htmlFor="bol-correo" data-testid="label-email">{t.emailLabel}</label>
+                      <label htmlFor="bol-correo" data-testid="label-email"><CmsText text={t.emailLabel} allowLinks={false} /></label>
                       <input
                         id="bol-correo"
                         type="email"
@@ -399,7 +401,7 @@ export default function Newsletter() {
                         data-testid="input-email"
                       />
                       {emailError ? (
-                        <p id="bol-correo-error" className="sh-error" data-testid="error-email">{emailError}</p>
+                        <p id="bol-correo-error" className="sh-error" data-testid="error-email"><CmsText text={String(emailError)} /></p>
                       ) : null}
                     </div>
 
@@ -415,13 +417,13 @@ export default function Newsletter() {
                           data-testid="checkbox-consent"
                         />
                         <span>
-                          {t.consentBefore}
-                          <Link href="/privacy-policy" data-testid="link-consent-privacy">{t.consentLink}</Link>
-                          {t.consentAfter}
+                          <CmsText text={t.consentBefore} allowLinks={false} />
+                          <Link href="/privacy-policy" data-testid="link-consent-privacy"><CmsText text={t.consentLink} allowLinks={false} /></Link>
+                          <CmsText text={t.consentAfter} allowLinks={false} />
                         </span>
                       </label>
                       {consentError ? (
-                        <p id="bol-aviso-error" className="sh-error" data-testid="error-consent">{consentError}</p>
+                        <p id="bol-aviso-error" className="sh-error" data-testid="error-consent"><CmsText text={String(consentError)} /></p>
                       ) : null}
                     </div>
 
@@ -433,7 +435,7 @@ export default function Newsletter() {
                     </div>
 
                     <button type="submit" className="sh-btn" disabled={newsletterMutation.isPending} data-testid="button-subscribe">
-                      {newsletterMutation.isPending ? t.submitting : t.submit}
+                      <CmsText text={newsletterMutation.isPending ? t.submitting : t.submit} allowLinks={false} />
                     </button>
                   </form>
                 )}
@@ -445,7 +447,7 @@ export default function Newsletter() {
             <section className="ps-rel ps-rel--bol" aria-labelledby="bol-rel-h" data-testid="section-newsletter-news">
               <div className="sh-wrap">
                 <div className="ps-rel__cab">
-                  <h2 id="bol-rel-h" className="sh-h2">{relatedTitle}</h2>
+                  <h2 id="bol-rel-h" className="sh-h2"><CmsText text={relatedTitle} /></h2>
                 </div>
                 <MonitorNotas
                   limit={3}

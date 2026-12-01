@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* El Monitor Laboral con el diseño de la demo v3: la lista de notas (/news y «Más del Monitor Laboral»
    en cada nota) y la banda de la suscripción. La lógica es la de components/monitor/MonitorList.tsx
    (solo lo publicado, del más reciente al más antiguo; filtros si hay al menos dos categorías con notas;
@@ -58,8 +60,8 @@ function NotaFoto({ src, folio, unavailable }: { src: string; folio?: number; un
   if (!src || fallo) {
     return (
       <span className={`ps-nota__m ps-nota__m--lamina${fallo ? " ps-nota__m--fallo" : ""}`} aria-hidden="true">
-        {fallo ? <span className="ps-nota__aviso">{unavailable}</span>
-          : folio !== undefined ? <span className="ps-nota__folio">{String(folio).padStart(2, "0")}</span> : null}
+        {fallo ? <span className="ps-nota__aviso">{cmsText(unavailable)}</span>
+          : folio !== undefined ? <span className="ps-nota__folio">{cmsText(String(folio).padStart(2, "0"))}</span> : null}
       </span>
     );
   }
@@ -114,23 +116,23 @@ function Nota({
       <div className="ps-nota__txt">
         {category || date ? (
           <p className="ps-nota__meta">
-            {category ? <span data-testid={testIds.category?.(item)}>{category}</span> : null}
+            {category ? <span data-testid={testIds.category?.(item)}>{cmsText(category)}</span> : null}
             {category && date ? <span aria-hidden="true" className="ps-nota__sep">·</span> : null}
             {date ? (
               // Instante completo: no cambia con la zona del visitante
-              <time dateTime={item.date ? new Date(item.date).toISOString() : undefined} data-testid={testIds.date?.(item)}>{date}</time>
+              <time dateTime={item.date ? new Date(item.date).toISOString() : undefined} data-testid={testIds.date?.(item)}>{cmsText(date)}</time>
             ) : null}
           </p>
         ) : null}
         <Heading className="ps-nota__t" data-testid={testIds.title?.(item)} lang={titleIsSource ? "en" : undefined}>
           {/* El enlace cubre toda la tarjeta (::after); el titular se subraya al pasar */}
           <Link href={`/news/${item.slug}`} className="ps-nota__a inline-link">
-            {titleIsSource ? <bdi lang="en" dir="ltr">{title}</bdi> : title}
+            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
           </Link>
         </Heading>
         {excerpt ? (
           <p className="ps-nota__p" data-testid={testIds.excerpt?.(item)} lang={excerptIsSource ? "en" : undefined}>
-            {excerptIsSource ? <bdi lang="en" dir="ltr">{excerpt}</bdi> : excerpt}
+            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
           </p>
         ) : null}
       </div>
@@ -211,7 +213,7 @@ export function MonitorNotas({
       {(showFilters || showSearch) && !error && items.length > 0 ? (
         <div className="ps-mon__barra">
           {showFilters ? (
-            <div role="group" aria-label={s.filters} className="ps-filtros" data-testid={testIds.filters}>
+            <div role="group" aria-label={cmsTextLabel(s.filters)} className="ps-filtros" data-testid={testIds.filters}>
               {["all", ...presentCategories].map((value) => {
                 const active = activeCategory === value;
                 return (
@@ -223,7 +225,7 @@ export function MonitorNotas({
                     aria-pressed={active}
                     data-testid={testIds.filter?.(value)}
                   >
-                    {value === "all" ? s.all : s.categories[value] || value}
+                    {cmsText(value === "all" ? s.all : s.categories[value] || value, false)}
                   </button>
                 );
               })}
@@ -231,7 +233,7 @@ export function MonitorNotas({
           ) : null}
           {showSearch ? (
             <div className="ps-buscar">
-              <label htmlFor="monitor-search" className="ps-buscar__l">{s.search}</label>
+              <label htmlFor="monitor-search" className="ps-buscar__l">{cmsText(s.search)}</label>
               <div className="ps-buscar__campo">
                 <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                 <input
@@ -251,21 +253,21 @@ export function MonitorNotas({
       <div role="status" aria-live="polite">
         {error ? (
           <div className="ps-mon__estado" data-testid={testIds.error}>
-            <p data-testid={testIds.errorText}>{s.error}</p>
+            <p data-testid={testIds.errorText}>{cmsText(s.error)}</p>
           </div>
         ) : isLoading ? (
-          <span className="sr-only">{s.loading}</span>
+          <span className="sr-only">{cmsText(s.loading)}</span>
         ) : visible.length === 0 ? (
           narrowed ? (
-            <div className="ps-mon__estado" data-testid={testIds.noResults}><p>{s.noResults}</p></div>
+            <div className="ps-mon__estado" data-testid={testIds.noResults}><p>{cmsText(s.noResults)}</p></div>
           ) : (
-            empty ?? <div className="ps-mon__estado" data-testid={testIds.empty}><p>{s.empty}</p></div>
+            empty ?? <div className="ps-mon__estado" data-testid={testIds.empty}><p>{cmsText(s.empty)}</p></div>
           )
         ) : null}
       </div>
 
       {!error && isLoading ? (
-        <ul className="ps-notas" aria-busy="true" aria-label={s.loading}>
+        <ul className="ps-notas" aria-busy="true" aria-label={cmsTextLabel(s.loading)}>
           {Array.from({ length: archive ? 3 : Math.min(limit ?? 3, 3) }).map((_, i) => (
             <li key={i} className="ps-nota ps-nota--carga" data-testid={testIds.skeleton?.(i)}>
               <span className="ps-nota__m ps-esq" />
@@ -299,27 +301,27 @@ export function MonitorNotas({
 
       {/* Páginas: sobre la línea de cota de la demo (el filete con sus dos remates) */}
       {archive && !error && !isLoading && filteredItems.length > PAGE_SIZE ? (
-        <nav aria-label={s.pagination} className="ps-paginas">
+        <nav aria-label={cmsTextLabel(s.pagination)} className="ps-paginas">
           <button type="button" className="ps-paginas__paso" onClick={() => cambiarPagina(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>
-            {s.previous}
+            {cmsText(s.previous, false)}
           </button>
-          <div className="ps-paginas__nums" aria-label={paginationText}>
+          <div className="ps-paginas__nums" aria-label={cmsTextLabel(paginationText)}>
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (
               <button
                 key={number}
                 type="button"
                 className="ps-paginas__n"
                 onClick={() => cambiarPagina(number)}
-                aria-label={`${s.page} ${number}`}
+                aria-label={`${cmsPlainText(s.page)} ${number}`}
                 aria-current={currentPage === number ? "page" : undefined}
               >
-                {number}
+                {cmsText(number, false)}
               </button>
             ))}
           </div>
-          <span className="sr-only" aria-live="polite">{paginationText}</span>
+          <span className="sr-only" aria-live="polite">{cmsText(paginationText)}</span>
           <button type="button" className="ps-paginas__paso" onClick={() => cambiarPagina(Math.min(pageCount, currentPage + 1))} disabled={currentPage === pageCount}>
-            {s.next}
+            {cmsText(s.next, false)}
           </button>
         </nav>
       ) : null}
@@ -347,8 +349,8 @@ export function MonitorSuscripcion({
         <img src={foto.src} srcSet={foto.srcSet} sizes="(min-width: 1001px) 60vw, 100vw" alt="" width={1536} height={920} loading="lazy" decoding="async" />
       </figure>
       <div className="sh-wrap ps-sus__in">
-        <p className="ps-sus__frase">{t.line}</p>
-        <Link href="/newsletter" className="sh-boton ps-sus__boton" data-testid={linkTestId}>{t.cta}</Link>
+        <p className="ps-sus__frase">{cmsText(t.line)}</p>
+        <Link href="/newsletter" className="sh-boton ps-sus__boton" data-testid={linkTestId}>{cmsText(t.cta, false)}</Link>
       </div>
     </section>
   );

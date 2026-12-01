@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 // Aviso de privacidad (/privacy-policy) con el lenguaje de la demo v3 aprobada (5-11-2026), que no tenía esta
 // página: cabecera con foto, índice fijo y el texto a una medida de lectura cómoda, la banda azul con el correo
 // y el teléfono, y la página siguiente (el otro aviso). El texto legal de cada idioma no cambia (panel: "privacy");
@@ -2329,10 +2331,10 @@ Sito web: www.santossaucedo.com`
             width={1536}
             height={1024}
             position="50% 50%"
-            title={<span data-testid="text-privacy-title">{title}</span>}
-            lead={<span data-testid="text-privacy-subtitle">{t.subtitle}</span>}
+            title={<span data-testid="text-privacy-title"><CmsText text={title} /></span>}
+            lead={<span data-testid="text-privacy-subtitle"><CmsText text={t.subtitle} /></span>}
           >
-            <p className="px-fecha" data-testid="text-privacy-updated">{t.lastUpdated}</p>
+            <p className="px-fecha" data-testid="text-privacy-updated"><CmsText text={t.lastUpdated} /></p>
           </V3PageHeader>
         </div>
 
@@ -2348,7 +2350,7 @@ Sito web: www.santossaucedo.com`
           phoneTestId="link-privacy-phone"
         />
 
-        <V3NextPage href="/terms" title={nextTitle} label={nextLabel(language as SupportedLanguage)} ariaLabel={title} />
+        <V3NextPage href="/terms" title={nextTitle} label={nextLabel(language as SupportedLanguage)} ariaLabel={cmsPlainText(title)} />
       </V3Main>
 
       <Footer />

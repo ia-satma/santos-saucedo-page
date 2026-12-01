@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText } from "@/components/editorial/CmsText";
 // Ficha de un socio, Of Counsel o integrante (/team/<slug>) con el lenguaje de la demo v3 (la demo
 // no tiene ficha; ver v3/socios/perfil.css): cabecera en el azul de «Nuestros socios» con el retrato
 // y el cintillo, cuerpo en piedra con la biografía y la ficha, y «Siguiente» al final.
@@ -65,7 +67,7 @@ const keepInMemoriam = (text: string | null | undefined) =>
   text?.replace(/\((in)\s+(memoriam)\)/gi, "($1 $2)");
 function LocalizedRun({ value }: { value: LocalizedText }) {
   const text = keepInMemoriam(value.text);
-  return value.lang ? <bdi lang={value.lang} dir="ltr">{text}</bdi> : <>{text}</>;
+  return value.lang ? <bdi lang={value.lang} dir="ltr">{cmsText(text)}</bdi> : <>{cmsText(text)}</>;
 }
 
 // Iconos de trazo fino de la demo (pe-ico): flecha de vuelta, flecha de enlace y descarga
@@ -101,7 +103,7 @@ function BackLink({ href, children, testId }: { href: string; children: ReactNod
 function RelatedTeamSkeleton({ title }: { title: string }) {
   return (
     <div className="pf-bloque" aria-busy="true">
-      <h2 className="pf-k">{title}</h2>
+      <h2 className="pf-k">{cmsText(title)}</h2>
       <ul className="pf-lista pf-lista--eq" role="list">
         {Array.from({ length: 3 }).map((_, i) => (
           <li key={i} className="pf-sk-fila" aria-hidden="true"><span className="pf-sk pf-sk--claro" /><span className="pf-sk pf-sk--claro" /></li>
@@ -142,7 +144,7 @@ function RelatedTeamMemberCard({
           de las prácticas */}
       <Link href={`/team/${relatedMember.slug}`} className="pf-eq__a" data-testid={`card-related-member-${relatedMember.slug}`}>
         <span className="pf-eq__foto" aria-hidden="true">
-          <span className="pf-eq__ini">{getInitials(relatedMember.name)}</span>
+          <span className="pf-eq__ini">{cmsText(getInitials(relatedMember.name), false)}</span>
           {avatarSrc && (
             <img
               src={avatarSrc}
@@ -163,7 +165,7 @@ function RelatedTeamMemberCard({
         </span>
         <span className="pf-eq__txt">
           {/* Nombre y cargo completos: si no caben, pasan a una segunda línea */}
-          <span className="pf-eq__n">{relatedMember.name}</span>
+          <span className="pf-eq__n">{cmsText(relatedMember.name, false)}</span>
           {/* Sin traducción, el cargo en inglés va en <bdi>: aislado del árabe sin cambiar la alineación */}
           <span className="pf-eq__c"><LocalizedRun value={displayTitle} /></span>
         </span>
@@ -201,10 +203,10 @@ function EducationItemTranslated({
 
   return (
     <li className="pf-fila" data-testid={`item-education-${index}`}>
-      <span className="pf-fila__t">{displayDegree}</span>
+      <span className="pf-fila__t">{cmsText(displayDegree)}</span>
       <span className="pf-fila__s">
-        {displaySchool}
-        {edu.year && <span className="ss-num">{displaySchool ? " · " : ""}{edu.year}</span>}
+        {cmsText(displaySchool)}
+        {edu.year && <span className="ss-num">{cmsText(displaySchool ? " · " : "")}{cmsText(edu.year)}</span>}
       </span>
     </li>
   );
@@ -298,20 +300,20 @@ function RankingItemTranslated({
     return (
       // Fila: publicación, banda y año en versalita, área debajo
       <li className="pf-fila" data-testid={`card-ranking-tiered-${index}`}>
-        <span className="pf-fila__t pf-fila__t--s">{ranking.publication}</span>
+        <span className="pf-fila__t pf-fila__t--s">{cmsText(ranking.publication)}</span>
         <span className="pf-fila__k">
-          <span data-testid={`badge-ranking-band-${index}`}>{displayRanking}</span>
-          {ranking.year && <span className="ss-num"> · {ranking.year}</span>}
+          <span data-testid={`badge-ranking-band-${index}`}>{cmsText(displayRanking)}</span>
+          {ranking.year && <span className="ss-num"> · {cmsText(ranking.year)}</span>}
         </span>
-        {displayArea && <span className="pf-fila__s">{displayArea}</span>}
+        {displayArea && <span className="pf-fila__s">{cmsText(displayArea)}</span>}
       </li>
     );
   }
 
   return (
     <li className="pf-fila" data-testid={`item-ranking-simple-${index}`}>
-      <span className="pf-fila__t">{ranking.publication}</span>
-      {ranking.year && <span className="pf-fila__s ss-num">{ranking.year}</span>}
+      <span className="pf-fila__t">{cmsText(ranking.publication)}</span>
+      {ranking.year && <span className="pf-fila__s ss-num">{cmsText(ranking.year)}</span>}
     </li>
   );
 }
@@ -343,17 +345,17 @@ function PublicationItemTranslated({
     ? pub.titleEs
     : (translatedFields.title || pub.titleEs || pub.title);
 
-  const meta = [pub.journal, pub.year].filter(Boolean).join(" · ");
+  const meta = [pub.journal, pub.year].filter(Boolean);
   return (
     <li className="pf-fila" data-testid={`item-publication-${index}`}>
-      <span className="pf-fila__t pf-fila__t--s">{displayTitle}</span>
-      {(meta || pub.url) && (
+      <span className="pf-fila__t pf-fila__t--s">{cmsText(displayTitle)}</span>
+      {(meta.length > 0 || pub.url) && (
         <span className="pf-fila__s">
-          {meta}
-          {meta && pub.url ? " · " : ""}
+          {meta.map((value, index) => <span key={index}>{index ? " · " : ""}{cmsText(value)}</span>)}
+          {meta.length > 0 && pub.url ? " · " : ""}
           {pub.url && (
             <a href={pub.url} target="_blank" rel="noopener noreferrer">
-              {viewPublicationText}
+              {cmsText(viewPublicationText, false)}
             </a>
           )}
         </span>
@@ -397,8 +399,8 @@ function AffiliationItemTranslated({
 
   return (
     <li className="pf-fila" data-testid={`item-affiliation-${index}`}>
-      <span className="pf-fila__t">{displayOrganization}</span>
-      {displayRole && <span className="pf-fila__s">{displayRole}</span>}
+      <span className="pf-fila__t">{cmsText(displayOrganization)}</span>
+      {displayRole && <span className="pf-fila__s">{cmsText(displayRole)}</span>}
     </li>
   );
 }
@@ -431,8 +433,8 @@ function BarAdmissionItemTranslated({
   return (
     <li className="pf-fila" data-testid={`badge-bar-admission-${index}`}>
       <span className="pf-fila__t">
-        {displayJurisdiction}
-        {admission.year && <span className="pf-fila__s ss-num"> · {admission.year}</span>}
+        {cmsText(displayJurisdiction)}
+        {admission.year && <span className="pf-fila__s ss-num"> · {cmsText(admission.year)}</span>}
       </span>
     </li>
   );
@@ -462,7 +464,7 @@ function LanguageItemTranslated({
     ? lang
     : (translatedFields.language || lang);
 
-  return <li data-testid={`badge-language-${index}`}>{displayLanguage}</li>;
+  return <li data-testid={`badge-language-${index}`}>{cmsText(displayLanguage)}</li>;
 }
 
 function RepresentativeMatterTranslated({
@@ -490,11 +492,11 @@ function RepresentativeMatterTranslated({
     ? matter.descriptionEs
     : (translatedFields.description || matter.descriptionEs || matter.description);
 
-  const meta = [matter.client, matter.year].filter(Boolean).join(" · ");
+  const meta = [matter.client, matter.year].filter(Boolean);
   return (
     <li className="pf-fila" data-testid={`item-representative-matter-${index}`}>
-      <span className="pf-fila__t">{displayDescription}</span>
-      {meta && <span className="pf-fila__s">{meta}</span>}
+      <span className="pf-fila__t">{cmsText(displayDescription)}</span>
+      {meta.length > 0 && <span className="pf-fila__s">{meta.map((value, index) => <span key={index}>{index ? " · " : ""}{cmsText(value)}</span>)}</span>}
     </li>
   );
 }
@@ -503,7 +505,7 @@ function RepresentativeMatterTranslated({
 function Bloque({ title, testId, titleTestId, children }: { title: ReactNode; testId: string; titleTestId: string; children: ReactNode }) {
   return (
     <section className="pf-bloque" data-testid={testId}>
-      <h2 className="pf-k" data-testid={titleTestId}>{title}</h2>
+      <h2 className="pf-k" data-testid={titleTestId}>{cmsText(title)}</h2>
       {children}
     </section>
   );
@@ -1069,7 +1071,7 @@ export default function TeamMemberDetail() {
   const formatDate = (date: string | Date | null) => formatNewsDate(date, language);
 
   const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+    return cmsPlainText(name).split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   };
 
   const getSeniorityLabel = () => {
@@ -1202,7 +1204,7 @@ export default function TeamMemberDetail() {
           <header className="pf-cab sobre-azul" aria-busy="true">
             <div className="sh-wrap pf-cab__in">
               <div className="pf-vuelta-fila">
-                <BackLink href="/team" testId="link-back-to-team">{partnersLabel}</BackLink>
+                <BackLink href="/team" testId="link-back-to-team">{cmsText(partnersLabel)}</BackLink>
               </div>
               <div className="pf-id" aria-hidden="true">
                 <span className="pf-sk pf-sk--h1" style={{ width: "84%" }} />
@@ -1349,13 +1351,13 @@ export default function TeamMemberDetail() {
           <div className="sh-wrap pf-cab__in">
             <div className="pf-vuelta-fila">
               {/* Vuelta a /team con el nombre del menú en cada idioma */}
-              <BackLink href="/team" testId="link-back-to-team">{partnersLabel}</BackLink>
+              <BackLink href="/team" testId="link-back-to-team">{cmsText(partnersLabel)}</BackLink>
             </div>
 
             <div className="pf-id">
-              {showCategory && <p className="pf-cat" data-testid="badge-seniority">{seniorityLabel}</p>}
+              {showCategory && <p className="pf-cat" data-testid="badge-seniority">{cmsText(seniorityLabel)}</p>}
               <h1 id="pf-h" className="pf-h1" tabIndex={-1} data-testid="text-team-member-name">
-                {member?.name}
+                {cmsText(member?.name)}
               </h1>
               {/* Cintillo: filete con la marca lima (in memoriam, sin el acento vivo), cargo y área.
                   Sin traducción, el cargo y el área en inglés van en <bdi lang="en">. */}
@@ -1380,19 +1382,19 @@ export default function TeamMemberDetail() {
                 <div className="pf-acc">
                   {ownContact.email && (
                     <a className="pf-boton" href={`mailto:${ownContact.email}`} data-testid="button-email">
-                      <span>{t.emailUs}</span>
+                      <span>{cmsText(t.emailUs, false)}</span>
                     </a>
                   )}
                   {ownContact.phone && (
                     // Sin espacios (RFC 3966): el mismo href que el del bloque de contacto
                     <a className="pf-boton" href={`tel:${ownContact.phone.replace(/\s+/g, "")}`} data-testid="button-phone">
-                      <span>{t.callUs}</span>
+                      <span>{cmsText(t.callUs, false)}</span>
                     </a>
                   )}
                   {showVCard && (
                     <button type="button" className="pf-boton" onClick={handleDownloadVCard} data-testid="button-download-vcard">
                       <Download />
-                      <span>{t.downloadVCard}</span>
+                      <span>{cmsText(t.downloadVCard, false)}</span>
                     </button>
                   )}
                 </div>
@@ -1430,7 +1432,7 @@ export default function TeamMemberDetail() {
                 />
               ) : (
                 <span className="pf-ini" aria-hidden="true" data-testid="avatar-fallback">
-                  {member?.name ? getInitials(member.name) : ""}
+                  {cmsText(member?.name ? getInitials(member.name) : "")}
                 </span>
               )}
             </figure>
@@ -1447,7 +1449,7 @@ export default function TeamMemberDetail() {
                   {hasBio && (
                     <section className="pf-bloque pf-bio" data-testid="section-biography">
                       <h2 className="pf-k" data-testid="text-biography-title">
-                        <span>{t.biography}</span>
+                        <span>{cmsText(t.biography)}</span>
                         {isTranslating && <Spinner />}
                       </h2>
                       {/* Biografía sin traducción: bloque en el idioma de origen, marcado lang y
@@ -1474,7 +1476,7 @@ export default function TeamMemberDetail() {
                           <p className="pf-espera">
                             <Spinner />
                             <span data-testid="text-translation-pending">
-                              {language === 'de' ? 'Übersetzung lädt…' :
+                              {cmsText(language === 'de' ? 'Übersetzung lädt…' :
                                language === 'zh' ? '翻译加载中…' :
                                language === 'ko' ? '번역 로딩 중…' :
                                language === 'ja' ? '翻訳を読み込み中…' :
@@ -1482,7 +1484,7 @@ export default function TeamMemberDetail() {
                                language === 'ru' ? 'Загрузка перевода…' :
                                language === 'fr' ? 'Traduction en cours…' :
                                language === 'it' ? 'Caricamento traduzione…' :
-                               'Loading translation…'}
+                               'Loading translation…')}
                             </span>
                           </p>
                         )}
@@ -1495,12 +1497,12 @@ export default function TeamMemberDetail() {
                       <ul className="pf-lista" role="list">
                         {experience.map((exp, index) => (
                           <li key={index} className="pf-fila" data-testid={`item-experience-${index}`}>
-                            <span className="pf-fila__t">{language === "es" && exp.positionEs ? exp.positionEs : exp.position}</span>
+                            <span className="pf-fila__t">{cmsText(language === "es" && exp.positionEs ? exp.positionEs : exp.position)}</span>
                             <span className="pf-fila__s">
-                              {exp.company}
+                              {cmsText(exp.company)}
                               {(exp.startYear || exp.endYear) && (
                                 <span className="ss-num">
-                                  {exp.company ? " · " : ""}{exp.startYear}{exp.endYear ? `–${exp.endYear}` : ` – ${t.present}`}
+                                  {cmsText(exp.company ? " · " : "")}{cmsText(exp.startYear)}{exp.endYear ? `–${exp.endYear}` : <> – {cmsText(t.present)}</>}
                                 </span>
                               )}
                             </span>
@@ -1574,27 +1576,27 @@ export default function TeamMemberDetail() {
                     <Bloque title={t.contactCta} testId="section-contact-cta" titleTestId="text-contact-cta-title">
                       <dl className="pf-datos" data-testid="text-contact-cta-subtitle">
                         <div>
-                          <dt>{t.officeLabel}</dt>
+                          <dt>{cmsText(t.officeLabel)}</dt>
                           {/* <bdi>: en árabe el punto de "N.L." saltaba al principio de la línea */}
-                          <dd><bdi>{officeLocation}</bdi></dd>
+                          <dd><bdi>{cmsText(officeLocation)}</bdi></dd>
                         </div>
                         {ownContact.phone && (
                           <div>
-                            <dt>{t.phoneLabel}</dt>
+                            <dt>{cmsText(t.phoneLabel)}</dt>
                             <dd>
                               {/* dir="ltr": en árabe el número se leía al revés */}
                               <a href={`tel:${ownContact.phone.replace(/\s+/g, "")}`} dir="ltr" data-testid="button-call-contact">
-                                {ownContact.phone}
+                                {cmsText(ownContact.phone, false)}
                               </a>
                             </dd>
                           </div>
                         )}
                         {ownContact.email && (
                           <div>
-                            <dt>{t.emailLabel}</dt>
+                            <dt>{cmsText(t.emailLabel)}</dt>
                             <dd>
                               <a href={`mailto:${ownContact.email}`} dir="ltr" data-testid="button-email-contact">
-                                {ownContact.email}
+                                {cmsText(ownContact.email, false)}
                               </a>
                             </dd>
                           </div>
@@ -1645,13 +1647,13 @@ export default function TeamMemberDetail() {
 
                   {processedRankings && (
                     <Bloque
-                      title={<><span>{t.rankings}</span><span className="pf-num" data-testid="badge-rankings-count">{processedRankings.totalCount}</span></>}
+                      title={<><span>{cmsText(t.rankings)}</span><span className="pf-num" data-testid="badge-rankings-count">{cmsText(processedRankings.totalCount)}</span></>}
                       testId="section-rankings"
                       titleTestId="text-rankings-title"
                     >
                       {processedRankings.tieredRankings.length > 0 && (
                         <div data-testid="container-tiered-rankings">
-                          <h3 className="pf-k3">{t.tieredRankings}</h3>
+                          <h3 className="pf-k3">{cmsText(t.tieredRankings)}</h3>
                           <ul className="pf-lista" role="list">
                             {processedRankings.tieredRankings.map((ranking, index) => (
                               <RankingItemTranslated key={index} ranking={ranking} index={index} language={language} memberId={memberId} isTiered />
@@ -1661,7 +1663,7 @@ export default function TeamMemberDetail() {
                       )}
                       {processedRankings.simpleRankings.length > 0 && (
                         <div data-testid="container-simple-rankings">
-                          {processedRankings.tieredRankings.length > 0 && <h3 className="pf-k3">{t.otherRecognitions}</h3>}
+                          {processedRankings.tieredRankings.length > 0 && <h3 className="pf-k3">{cmsText(t.otherRecognitions)}</h3>}
                           <ul className="pf-lista pf-lista--2" role="list">
                             {processedRankings.simpleRankings.map((ranking, index) => (
                               <RankingItemTranslated
@@ -1683,16 +1685,16 @@ export default function TeamMemberDetail() {
                   {processedRankings && (
                     <Bloque title={t.featuredRecognition} testId="section-featured-recognition" titleTestId="text-featured-recognition-title">
                       <div className="pf-cifra">
-                        <span className="pf-cifra__n" data-testid="text-total-recognitions-count">{processedRankings.totalCount}</span>
-                        <span className="pf-cifra__l">{t.totalRecognitions}</span>
+                        <span className="pf-cifra__n" data-testid="text-total-recognitions-count">{cmsText(processedRankings.totalCount)}</span>
+                        <span className="pf-cifra__l">{cmsText(t.totalRecognitions)}</span>
                       </div>
                       {processedRankings.topPublications.length > 0 && (
                         <div data-testid="container-top-publications">
-                          <h3 className="pf-k3">{t.topPublications}</h3>
+                          <h3 className="pf-k3">{cmsText(t.topPublications)}</h3>
                           <ul className="pf-lista" role="list">
                             {processedRankings.topPublications.map((pub, index) => (
                               <li key={index} className="pf-fila" data-testid={`item-top-publication-${index}`}>
-                                <span className="pf-fila__t">{pub}</span>
+                                <span className="pf-fila__t">{cmsText(pub)}</span>
                               </li>
                             ))}
                           </ul>
@@ -1728,7 +1730,7 @@ export default function TeamMemberDetail() {
         {relatedNews && relatedNews.length > 0 && (
           <section className="pf-notas" data-testid="section-related-news">
             <div className="sh-wrap">
-              <h2 className="pf-k" data-testid="text-related-news-title">{t.relatedNews}</h2>
+              <h2 className="pf-k" data-testid="text-related-news-title">{cmsText(t.relatedNews)}</h2>
               <ul className="pf-notas__lista" role="list">
                 {relatedNews.map((article) => {
                   const headline = language === "es" ? article.titleEs : article.title;
@@ -1741,17 +1743,17 @@ export default function TeamMemberDetail() {
                     <li key={article.id} className="pf-nota" data-testid={`card-related-news-${article.slug}`}>
                       <p className="pf-nota__k ss-num">
                         {category && (
-                          <span className="pf-nota__cat" data-testid={`badge-news-category-${article.slug}`}>{category}</span>
+                          <span className="pf-nota__cat" data-testid={`badge-news-category-${article.slug}`}>{cmsText(category)}</span>
                         )}
                         {category && date && <span aria-hidden="true"> · </span>}
-                        <span data-testid={`text-news-date-${article.slug}`}>{date}</span>
+                        <span data-testid={`text-news-date-${article.slug}`}>{cmsText(date)}</span>
                       </p>
                       <div>
                         <h3 className="pf-nota__t" data-testid={`text-news-title-${article.slug}`}>
-                          <Link href={`/news/${article.slug}`}>{headline}</Link>
+                          <Link href={`/news/${article.slug}`}>{cmsText(headline, false)}</Link>
                         </h3>
                         {excerpt && (
-                          <p className="pf-nota__p" data-testid={`text-news-excerpt-${article.slug}`}>{excerpt}</p>
+                          <p className="pf-nota__p" data-testid={`text-news-excerpt-${article.slug}`}>{cmsText(excerpt)}</p>
                         )}
                       </div>
                     </li>

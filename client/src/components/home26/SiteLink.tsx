@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 import { forwardRef, type AnchorHTMLAttributes } from "react";
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -16,11 +17,11 @@ export const SiteLink = forwardRef<
       target={props.target || "_blank"}
       rel="noopener noreferrer"
     >
-      {children}
+      {cmsText(children, false)}
     </a>
   ) : (
     <Link {...props} ref={ref} href={localized}>
-      {children}
+      {cmsText(children, false)}
     </Link>
   );
 });

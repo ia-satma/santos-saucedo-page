@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 // Página de cada práctica con el diseño de la demo v3 (aprobada el 5-11-2026): foto horizontal a todo lo
 // ancho, el nombre y su resumen, y a su lado el equipo; el texto de la práctica con «Qué hacemos»; la
 // primera lámina isométrica; los servicios del texto; las demás láminas (ninguna lámina azul pegada a
@@ -132,7 +133,7 @@ function MemberThumb({ member }: { member: TeamMember }) {
           onError={() => setSrc(src !== member.imageUrl ? member.imageUrl || undefined : undefined)}
         />
       ) : (
-        <span aria-hidden="true" className="pd-equipo__ini">{initials}</span>
+        <span aria-hidden="true" className="pd-equipo__ini">{cmsText(initials)}</span>
       )}
     </span>
   );
@@ -167,15 +168,15 @@ function TranslatedMatterCard({ matter, language, t }: TranslatedMatterCardProps
   return (
     <article className="pd-caso" data-testid={`card-matter-${matter.id}`}>
       <p className="pd-caso__k">
-        {matter.isHighlight ? <span className="pd-caso__dest">{t.featured}</span> : null}
-        <span data-testid={`badge-matter-year-${matter.id}`}>{matter.year}</span>
+        {matter.isHighlight ? <span className="pd-caso__dest">{cmsText(t.featured)}</span> : null}
+        <span data-testid={`badge-matter-year-${matter.id}`}>{cmsText(matter.year)}</span>
       </p>
-      <h3 className="sh-h3 pd-caso__t" data-testid={`text-matter-title-${matter.id}`}>{displayTitle}</h3>
-      <p className="pd-caso__d" data-testid={`text-matter-description-${matter.id}`}>{displayDescription}</p>
+      <h3 className="sh-h3 pd-caso__t" data-testid={`text-matter-title-${matter.id}`}>{cmsText(displayTitle)}</h3>
+      <p className="pd-caso__d" data-testid={`text-matter-description-${matter.id}`}>{cmsText(displayDescription)}</p>
       {displayClient ? (
         <p className="pd-caso__c" data-testid={`text-matter-client-${matter.id}`}>
-          <span>{t.client} </span>
-          {displayClient}
+          <span>{cmsText(t.client)} </span>
+          {cmsText(displayClient)}
         </p>
       ) : null}
     </article>
@@ -432,11 +433,11 @@ export default function PracticeGroupDetail() {
           <div className="ss-container">
             <Eyebrow num="" tone="navy" label="Error 404" className="mb-6" />
             <h1 className="mb-10" data-testid="text-error-title">
-              {t.errorMessage}
+              {cmsText(t.errorMessage)}
             </h1>
             {/* Enlace del router (respeta la base de GitHub Pages), no botón */}
             <TextLink href="/practice-groups" tone="dark" data-testid="button-back-to-practice-groups">
-              {backToAll}
+              {cmsText(backToAll)}
             </TextLink>
           </div>
         </main>
@@ -460,7 +461,7 @@ export default function PracticeGroupDetail() {
                 {/* la página tiene siempre su h1: el nombre de la práctica en el idioma de la página
                     (practiceNames.ts) o, si la dirección no es de una de las cuatro, «Cargando…» */}
                 <h1 id={H1} className="sh-h1" tabIndex={-1} data-testid="text-practice-group-title-loading">
-                  {(slug && practiceName(slug, language)) || LOADING[language] || LOADING.en}
+                  {cmsText((slug && practiceName(slug, language)) || LOADING[language] || LOADING.en)}
                 </h1>
                 <Skeleton className="mt-8 h-5 w-full max-w-lg bg-[rgba(15,63,107,.08)]" />
                 <Skeleton className="mt-3 h-5 w-5/6 max-w-md bg-[rgba(15,63,107,.08)]" />
@@ -567,19 +568,19 @@ export default function PracticeGroupDetail() {
           position={cfg.photo.pos}
           title={
             <span data-testid="text-practice-group-title" lang={nameIsSource ? "en" : undefined}>
-              {nameIsSource ? <bdi lang="en" dir="ltr">{shownName}</bdi> : shownName}
+              {nameIsSource ? <bdi lang="en" dir="ltr">{cmsText(shownName)}</bdi> : shownName}
             </span>
           }
           lead={summary ? (
             <span className="pd-lead" data-testid="text-practice-group-summary" {...(summaryIsSource ? EN_SOURCE : {})}>
-              {firm(summary)}
+              {cmsText(firm(summary))}
             </span>
           ) : undefined}
         >
           {practiceMembers.length > 0 ? (
             <aside className="pd-equipo" aria-labelledby="practice-people-title" data-testid="section-team-members">
               <h2 id="practice-people-title" className="pd-k" data-testid="text-our-team-title">
-                {allPartners ? t.partners : t.ourTeam}
+                {cmsText(allPartners ? t.partners : t.ourTeam)}
               </h2>
               <ul data-testid="section-partners">
                 {practiceMembers.map((member) => {
@@ -589,10 +590,10 @@ export default function PracticeGroupDetail() {
                       <Link href={`/team/${member.slug}`} className="pd-equipo__a">
                         <MemberThumb member={member} />
                         <span className="pd-equipo__txt">
-                          <span className="pd-equipo__n" data-testid={`text-team-member-name-${member.slug}`}>{member.name}</span>
+                          <span className="pd-equipo__n" data-testid={`text-team-member-name-${member.slug}`}>{cmsText(member.name, false)}</span>
                           <span className="pd-equipo__c" data-testid={`text-team-member-role-${member.slug}`} lang={role.source ? "en" : undefined}>
                             {/* Fuera de ES/EN el cargo es el inglés de origen, aislado */}
-                            {role.source ? <bdi lang="en" dir="ltr">{role.text}</bdi> : role.text}
+                            {role.source ? <bdi lang="en" dir="ltr">{cmsText(role.text, false)}</bdi> : role.text}
                           </span>
                         </span>
                       </Link>
@@ -615,9 +616,9 @@ export default function PracticeGroupDetail() {
                   data-testid="list-practice-what-we-do"
                   {...(isOtherLanguage ? EN_SOURCE : {})}
                 >
-                  <h2 id="practice-what-title" className="pd-k">{servicesCopy.title}</h2>
+                  <h2 id="practice-what-title" className="pd-k">{cmsText(servicesCopy.title)}</h2>
                   <ul>
-                    {serviceItems.map((item, i) => <li key={i}>{firm(item)}</li>)}
+                    {serviceItems.map((item, i) => <li key={i}>{cmsText(firm(item))}</li>)}
                   </ul>
                 </section>
               ) : null}
@@ -625,11 +626,11 @@ export default function PracticeGroupDetail() {
               {practiceText && (practiceText.tagline || practiceText.intro.length > 0) ? (
                 <div className="pd-texto" data-testid="container-practice-group-description" {...sourceAttrs}>
                   {practiceText.tagline ? (
-                    <h2 className="pd-lema" data-testid="text-practice-group-tagline">{firm(practiceText.tagline)}</h2>
+                    <h2 className="pd-lema" data-testid="text-practice-group-tagline">{cmsText(firm(practiceText.tagline))}</h2>
                   ) : null}
                   {practiceText.intro.length > 0 ? (
                     <div className="pd-entrada" data-testid="lead-practice-group">
-                      {practiceText.intro.map((p, i) => <p key={i}>{firm(p)}</p>)}
+                      {practiceText.intro.map((p, i) => <p key={i}>{cmsText(firm(p))}</p>)}
                     </div>
                   ) : null}
                 </div>
@@ -639,7 +640,7 @@ export default function PracticeGroupDetail() {
                 <div className="pd-texto pd-espera">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   <span data-testid="text-translation-pending">
-                    {language === "de" ? "Übersetzung lädt…" :
+                    {cmsText(language === "de" ? "Übersetzung lädt…" :
                      language === "zh" ? "翻译加载中…" :
                      language === "ko" ? "번역 로딩 중…" :
                      language === "ja" ? "翻訳を読み込み中…" :
@@ -647,7 +648,7 @@ export default function PracticeGroupDetail() {
                      language === "ru" ? "Загрузка перевода…" :
                      language === "fr" ? "Traduction en cours…" :
                      language === "it" ? "Caricamento traduzione…" :
-                     "Loading translation…"}
+                     "Loading translation…")}
                   </span>
                 </div>
               ) : null}
@@ -665,8 +666,8 @@ export default function PracticeGroupDetail() {
             <div className="pd-dest__txt" {...sourceAttrs}>
               {services.map((service, index) => (
                 <section key={index} className="pd-dest__area" data-testid={`item-practice-service-${index}`}>
-                  <h2 className="sh-filo__frase pd-dest__t">{firm(service.title)}</h2>
-                  {service.paragraphs.map((paragraph, i) => <p key={i} className="sh-filo__p">{firm(paragraph)}</p>)}
+                  <h2 className="sh-filo__frase pd-dest__t">{cmsText(firm(service.title))}</h2>
+                  {service.paragraphs.map((paragraph, i) => <p key={i} className="sh-filo__p">{cmsText(firm(paragraph))}</p>)}
                 </section>
               ))}
             </div>
@@ -677,9 +678,9 @@ export default function PracticeGroupDetail() {
               {services.map((service, index) => (
                 <section key={index} className="pd-area" data-testid={`item-practice-service-${index}`}>
                   {/* h3: cada servicio es una parte del texto de la práctica */}
-                  <h3 className="sh-h3">{firm(service.title)}</h3>
+                  <h3 className="sh-h3">{cmsText(firm(service.title))}</h3>
                   <div className="pd-area__txt">
-                    {service.paragraphs.map((paragraph, i) => <p key={i}>{firm(paragraph)}</p>)}
+                    {service.paragraphs.map((paragraph, i) => <p key={i}>{cmsText(firm(paragraph))}</p>)}
                   </div>
                 </section>
               ))}
@@ -692,8 +693,8 @@ export default function PracticeGroupDetail() {
           <section className="pd-casos" aria-labelledby="practice-cases-title" data-testid="section-representative-matters">
             <div className="sh-wrap">
               <div className="pd-casos__cab">
-                <h2 id="practice-cases-title" className="sh-h2" data-testid="text-success-cases-title">{t.successCasesTitle}</h2>
-                <p data-testid="text-success-cases-subtitle">{t.successCasesSubtitle}</p>
+                <h2 id="practice-cases-title" className="sh-h2" data-testid="text-success-cases-title">{cmsText(t.successCasesTitle)}</h2>
+                <p data-testid="text-success-cases-subtitle">{cmsText(t.successCasesSubtitle)}</p>
               </div>
               <div className="pd-casos__lista">
                 {sortedMatters.map((matter) => (

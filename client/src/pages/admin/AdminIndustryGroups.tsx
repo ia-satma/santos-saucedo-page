@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { MediaField } from "@/features/site-config/MediaField";
 import { TextEditor } from "@/features/admin/TextEditor";
 import { useEffect, useState } from "react";
@@ -512,7 +513,7 @@ const industryGroupSchema = z.object({
 type IndustryGroupFormData = z.infer<typeof industryGroupSchema>;
 
 function generateSlug(name: string): string {
-  return name
+  return cmsPlainText(name)
     .toLowerCase()
     .trim()
     .replace(/[^\w\s-]/g, "")
@@ -705,15 +706,8 @@ export default function AdminIndustryGroups() {
                         name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.nameEn}</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                onChange={(e) => handleNameChange(e.target.value)}
-                                placeholder={t.nameEnPlaceholder}
-                                data-testid="input-name-en"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="industry-name">{t.nameEn}</FormLabel>
+                            <TextEditor id="industry-name" label={t.nameEn} value={field.value || ""} onChange={handleNameChange} placeholder={t.nameEnPlaceholder} inline />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -724,14 +718,8 @@ export default function AdminIndustryGroups() {
                         name="nameEs"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.nameEs}</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                placeholder={t.nameEsPlaceholder}
-                                data-testid="input-name-es"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="industry-nameEs">{t.nameEs}</FormLabel>
+                            <TextEditor id="industry-nameEs" label={t.nameEs} value={field.value || ""} onChange={field.onChange} placeholder={t.nameEsPlaceholder} inline />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -763,15 +751,8 @@ export default function AdminIndustryGroups() {
                         name="description"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.descriptionEn}</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                {...field}
-                                placeholder={t.descriptionEnPlaceholder}
-                                rows={3}
-                                data-testid="input-description-en"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="industry-description">{t.descriptionEn}</FormLabel>
+                            <TextEditor id="industry-description" label={t.descriptionEn} value={field.value || ""} onChange={field.onChange} placeholder={t.descriptionEnPlaceholder} rows={3} />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -782,15 +763,8 @@ export default function AdminIndustryGroups() {
                         name="descriptionEs"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.descriptionEs}</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                {...field}
-                                placeholder={t.descriptionEsPlaceholder}
-                                rows={3}
-                                data-testid="input-description-es"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="industry-descriptionEs">{t.descriptionEs}</FormLabel>
+                            <TextEditor id="industry-descriptionEs" label={t.descriptionEs} value={field.value || ""} onChange={field.onChange} placeholder={t.descriptionEsPlaceholder} rows={3} />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -944,10 +918,10 @@ export default function AdminIndustryGroups() {
                       <TableCell>
                         <div>
                           <div className="font-medium" data-testid={`text-name-${group.id}`}>
-                            {language === "es" ? group.nameEs : group.name}
+                            {cmsPlainText(language === "es" ? group.nameEs : group.name)}
                           </div>
                           <div className="text-sm text-muted-foreground truncate max-w-xs">
-                            {language === "es" ? group.descriptionEs : group.description}
+                            {cmsPlainText(language === "es" ? group.descriptionEs : group.description)}
                           </div>
                         </div>
                       </TableCell>

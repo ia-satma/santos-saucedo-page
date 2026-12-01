@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 import { useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -34,7 +36,7 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
       form.reset();
     } catch (e) {
       setError(
-        `${t.error} ${(e as Error).message === t.error ? "" : (e as Error).message}`,
+        `${cmsPlainText(t.error)} ${(e as Error).message === t.error ? "" : cmsPlainText((e as Error).message)}`,
       );
     } finally {
       setBusy(false);
@@ -43,8 +45,7 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
   if (!settings.enabled)
     return (
       <p role="status" className="mt-8">
-        {settings.disabledMessage[language as "es" | "en"] ||
-          settings.disabledMessage.en}
+        <CmsText text={settings.disabledMessage[language as "es" | "en"] || settings.disabledMessage.en} />
       </p>
     );
   return (
@@ -52,10 +53,10 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
       className={`ss-contact-card ss-career-card public-form-card ${className}`}
       data-testid="career-application-form"
     >
-      <h3 className="ss-h2-sm mb-6">{t.title}</h3>
+      <h3 className="ss-h2-sm mb-6"><CmsText text={t.title} /></h3>
       {success ? (
         <p role="status" className="py-5">
-          {t.success}
+          <CmsText text={t.success} />
         </p>
       ) : (
         <form onSubmit={send} className="space-y-5">
@@ -63,7 +64,7 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
             {(["fullName", "email", "phone", "interest"] as const).map(
               (key) => (
                 <label key={key} className="block space-y-2">
-                  <span>{key === "fullName" ? t.name : t[key]}</span>
+                  <span><CmsText text={key === "fullName" ? t.name : t[key]} allowLinks={false} /></span>
                   <Input
                     name={key}
                     className="h-[44px]"
@@ -100,11 +101,11 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
             )}
           </div>
           <label className="block space-y-2">
-            <span>{t.message}</span>
+            <span><CmsText text={t.message} allowLinks={false} /></span>
             <Textarea name="message" className="min-h-[112px] resize-y" maxLength={12000} />
           </label>
           <label className="block space-y-2">
-            <span>{t.cv}</span>
+            <span><CmsText text={t.cv} allowLinks={false} /></span>
             <Input
               name="cv"
               className="ss-career-file"
@@ -128,12 +129,12 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
               className="mt-1 h-5 w-5"
             />
             <Link href="/privacy-policy" target="_blank" className="underline">
-              {t.consent}
+              <CmsText text={t.consent} allowLinks={false} />
             </Link>
           </label>
           {error && (
             <p role="alert" className="text-red-700">
-              {error}
+              <CmsText text={error} />
             </p>
           )}
           <Button
@@ -142,7 +143,7 @@ export function CareerForm({ source = "careers", className = "mt-10" }: { source
             className="min-h-[48px] w-full rounded-lg px-6 text-[17px] font-semibold"
             data-testid={`submit-application-${source}`}
           >
-            {busy ? t.sending : t.submit}
+            <CmsText text={busy ? t.sending : t.submit} allowLinks={false} />
           </Button>
         </form>
       )}

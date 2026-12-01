@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Módulo «industrias» (in-) de la demo v3: lo que la firma atiende en cada industria, contado al bajar.
    Escritorio (≥1000 px): a la izquierda, una foto fija a toda la altura (bajo el encabezado del sitio)
    que cambia con un fundido cuando el texto de cada industria pasa por el centro de la pantalla; sobre
@@ -32,12 +33,12 @@ export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: stri
                 </figure>
               ))}
             </div>
-            <nav className="in-indice" aria-label={t.indice}>
+            <nav className="in-indice" aria-label={cmsTextLabel(t.indice)}>
               <ul role="list">
                 {t.industrias.map((ind, i) => (
                   <li key={ind.id}>
                     <a href={`#in-${ind.id}`} data-i={i} className={i === 0 ? "is-on" : undefined} aria-current={i === 0 ? "true" : undefined}>
-                      {ind.nombre}
+                      {cmsText(ind.nombre, false)}
                     </a>
                   </li>
                 ))}
@@ -52,10 +53,10 @@ export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: stri
               <figure className="in-art__foto" aria-hidden="true">
                 <img src={ind.img} srcSet={v3SrcSet(ind.img, ind.w)} sizes="100vw" alt="" width={ind.w} height={ind.h} decoding="async" loading="lazy" style={{ objectPosition: ind.pos }} />
               </figure>
-              <h2 className="in-nombre" id={`in-${ind.id}-h`}>{ind.nombre}</h2>
-              <p className="in-linea">{ind.linea}</p>
+              <h2 className="in-nombre" id={`in-${ind.id}-h`}>{cmsText(ind.nombre)}</h2>
+              <p className="in-linea">{cmsText(ind.linea)}</p>
               <ul className="in-lista" role="list">
-                {ind.lista.map((item) => <li key={item}>{item}</li>)}
+                {ind.lista.map((item) => <li key={item}>{cmsText(item)}</li>)}
               </ul>
             </article>
           ))}
@@ -63,7 +64,7 @@ export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: stri
       </div>
 
       <div className="in-wrap in-cierre">
-        <p>{t.cierre.texto} <Link href="/team#presencia">{t.cierre.enlace}</Link></p>
+        <p>{cmsText(t.cierre.texto)} <Link href="/team#presencia">{cmsText(t.cierre.enlace, false)}</Link></p>
       </div>
     </section>
   );

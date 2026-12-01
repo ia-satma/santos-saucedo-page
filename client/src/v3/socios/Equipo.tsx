@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* «El equipo» de la demo v3 (sh-eq, r11/paginas.py `_equipo()`): los retratos de todos, sin cuadros
    ni etiquetas, unidos como una sola foto de generación, en tres filas que se deslizan despacio en
    sentidos alternos y se detienen al pasar el cursor. En Modo Mario quedan quietos en una retícula.
@@ -40,7 +41,7 @@ function Tile({ item, copia, language }: { item: TeamMosaicItem; copia?: boolean
   const alt = (language ? item.altByLanguage[language as keyof typeof item.altByLanguage] : undefined) || item.altByLanguage.es || "";
   return (
     <span className={copia ? "sh-eq__t is-copia" : "sh-eq__t"}>
-      <img className="sc-enc" src={item.mediaPath} alt={copia ? "" : alt} width={295} height={295} loading="lazy" decoding="async" style={squareFraming(item.mediaPath, item.focalPoint)} />
+      <img className="sc-enc" src={item.mediaPath} alt={cmsTextLabel(copia ? "" : alt)} width={295} height={295} loading="lazy" decoding="async" style={squareFraming(item.mediaPath, item.focalPoint)} />
     </span>
   );
 }
@@ -91,12 +92,12 @@ export function EquipoMuro({
   return (
     <section ref={ref} className="sh-eq" id="equipo" aria-labelledby="eq-h" data-testid="section-associates">
       <div className="sh-wrap sh-eq__cab">
-        <h2 id="eq-h" className="sh-h2">{title}</h2>
+        <h2 id="eq-h" className="sh-h2">{cmsText(title)}</h2>
         <div className="sc-eq-txt">
-          <p className="sh-eq__p" {...leadAttrs}>{lead}</p>
+          <p className="sh-eq__p" {...leadAttrs}>{cmsText(lead)}</p>
           {/* Carreras: el programa de pasantías (el nombre no se traduce) */}
           <p className="sc-eq-car" data-testid="cell-equipo-closing">
-            <span className="sh-cap">{careersLabel}</span>
+            <span className="sh-cap">{cmsText(careersLabel)}</span>
             <SiteLink className="sh-mas" href={careersHref} lang={careersNameLang}>Pasantías S&amp;S</SiteLink>
           </p>
         </div>
@@ -104,7 +105,7 @@ export function EquipoMuro({
       {rows.length > 0 && (
         <div className="sh-eq__muro">
           {/* Los retratos, una sola imagen para el lector (en Modo Mario, display: contents) */}
-          <div className="sc-eq-fotos" role="img" aria-label={wallLabel}>
+          <div className="sc-eq-fotos" role="img" aria-label={cmsTextLabel(wallLabel)}>
             {rows.map((row, r) => (
               <div className="sh-eq__fila" key={r}>
                 <div className="sh-eq__pista">
@@ -116,7 +117,7 @@ export function EquipoMuro({
           </div>
           {/* Modo Mario: Carreras cierra la última fila de la retícula (solo si queda coja) */}
           <SiteLink className="sc-eq-fin sobre-azul" href={careersHref}>
-            <span className="sh-cap">{careersLabel}</span>
+            <span className="sh-cap">{cmsText(careersLabel, false)}</span>
             <span className="sc-eq-fin__n">
               <span lang={careersNameLang}>Pasantías S&amp;S</span>
               <svg className="pe-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.5L12.5 8 9 11.5" /></svg>

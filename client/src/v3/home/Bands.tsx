@@ -1,3 +1,5 @@
+import { isCmsRichText } from "@shared/cmsText";
+import { cmsText } from "@/components/editorial/CmsText";
 /* Bandas del Inicio v3 (demo aprobada el 5-11-2026, vista #inicio): la firma en una frase con sus
    cifras sobre una línea de cota (sh-intro), las industrias (sh-indi) y la filosofía (sh-filo). Mismas
    clases y estructura que la demo para que demo.css las pinte sin cambios. */
@@ -49,7 +51,7 @@ export function Band({ start, end = start, name, children }: { start: Tone; end?
 
 /** Las dos últimas palabras de un texto del panel quedan juntas (espacio duro): sin viuda al final,
     como la demo escribía «a&nbsp;su&nbsp;personal» y «a&nbsp;juicio». */
-const sinViuda = (s: string) => s.replace(/\s+(\S+)\s*$/, "\u00a0$1");
+const sinViuda = (s: string) => isCmsRichText(s) ? s : s.replace(/\s+(\S+)\s*$/, "\u00a0$1");
 
 /** La firma: su titular y su párrafo, «Conozca la firma» a su lado y las cifras sobre la línea de cota.
     Titular y párrafo del panel (home.firma: title y body[0]); años y ciudades, de las cifras de «La
@@ -71,15 +73,15 @@ export function IntroBand({ lang, areas, showStats = true }: { lang: V3Lang; are
     <section className="sh-intro" id="firma-intro" aria-labelledby="intro-h">
       <div className="sh-wrap sh-intro__in">
         <div className="sh-intro__texto">
-          <h2 id="intro-h" className="sh-intro__frase">{sinViuda(title ?? "")}</h2>
-          {body?.[0] ? <p className="sh-intro__cuerpo">{keepFirmName(sinViuda(body[0]))}</p> : null}
+          <h2 id="intro-h" className="sh-intro__frase">{cmsText(sinViuda(title ?? ""))}</h2>
+          {body?.[0] ? <p className="sh-intro__cuerpo">{cmsText(keepFirmName(sinViuda(body[0])))}</p> : null}
         </div>
-        <Link className="sh-boton sh-intro__boton" href="/about">{t.boton}</Link>
+        <Link className="sh-boton sh-intro__boton" href="/about">{cmsText(t.boton, false)}</Link>
         {showStats && <dl className="sh-cifras sh-cifras--etiqueta-arriba">
-          <div><dt>{t.cifras.anos}</dt><dd>{anos}</dd></div>
-          <div><dt>{t.cifras.ciudades}</dt><dd>{ciudades}</dd></div>
-          <div><dt>{t.cifras.entidades}</dt><dd>32</dd></div>
-          <div><dt>{t.cifras.areas}</dt><dd>{areas}</dd></div>
+          <div><dt>{cmsText(t.cifras.anos)}</dt><dd>{cmsText(anos)}</dd></div>
+          <div><dt>{cmsText(t.cifras.ciudades)}</dt><dd>{cmsText(ciudades)}</dd></div>
+          <div><dt>{cmsText(t.cifras.entidades)}</dt><dd>32</dd></div>
+          <div><dt>{cmsText(t.cifras.areas)}</dt><dd>{cmsText(areas)}</dd></div>
         </dl>}
       </div>
     </section>
@@ -111,8 +113,8 @@ export function IndustriasBand({ lang, showTexts = true }: { lang: V3Lang; showT
     <section className="sh-indi" aria-labelledby="ini-ind-h">
       <div className="sh-wrap">
         <div className="sh-indi__cab">
-          <h2 id="ini-ind-h" className="sh-h2">{t.titulo}</h2>
-          <Link className="sh-boton" href="/industries">{t.boton}</Link>
+          <h2 id="ini-ind-h" className="sh-h2">{cmsText(t.titulo)}</h2>
+          <Link className="sh-boton" href="/industries">{cmsText(t.boton, false)}</Link>
         </div>
         <ul className="hm-acord" role="list">
           {items.map((it: any, i: number) => {
@@ -133,20 +135,20 @@ export function IndustriasBand({ lang, showTexts = true }: { lang: V3Lang; showT
                 </span>
                 <button type="button" className="hm-acord__cab" aria-expanded={on} aria-controls={panel}
                   onClick={() => abrir(i)} onFocus={() => abrir(i)}>
-                  <span className="hm-acord__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="hm-acord__nom">{it.nombre}</span>
+                  <span className="hm-acord__num" aria-hidden="true">{cmsText(String(i + 1).padStart(2, "0"), false)}</span>
+                  <span className="hm-acord__nom">{cmsText(it.nombre, false)}</span>
                   <span className="hm-acord__signo" aria-hidden="true" />
                 </button>
                 <div className="hm-acord__panel" id={panel} hidden={!on}>
                   {showTexts ? (
                     <>
-                      <p className="hm-acord__linea">{it.linea}</p>
+                      <p className="hm-acord__linea">{cmsText(it.linea)}</p>
                       <ul className="hm-acord__asuntos" role="list">
-                        {it.lista.slice(0, 3).map((x: string) => <li key={x}>{x}</li>)}
+                        {it.lista.slice(0, 3).map((x: string) => <li key={x}>{cmsText(x)}</li>)}
                       </ul>
                     </>
                   ) : null}
-                  <Link className="hm-acord__ir" href={`/industries#in-${it.id}`} tabIndex={on ? 0 : -1}>{t.ver}</Link>
+                  <Link className="hm-acord__ir" href={`/industries#in-${it.id}`} tabIndex={on ? 0 : -1}>{cmsText(t.ver, false)}</Link>
                 </div>
               </li>
             );
@@ -177,9 +179,9 @@ export function FilosofiaBand({ lang }: { lang: V3Lang }) {
         <img data-no-parallax="" src={fotos ? media.filosofia ?? v3Asset("/v3/c-reaccion.webp") : undefined} alt="" width={2400} height={1600} loading="lazy" decoding="async" />
       </figure>
       <div className="sh-wrap sh-filo__in">
-        <h2 id="ini-filo-h" className="sh-filo__frase">{sinViuda(quote)}</h2>
-        {body?.[0] ? <p className="sh-filo__p">{body[0]}</p> : null}
-        <Link className="sh-boton" href="/about">{label}</Link>
+        <h2 id="ini-filo-h" className="sh-filo__frase">{cmsText(sinViuda(quote))}</h2>
+        {body?.[0] ? <p className="sh-filo__p">{cmsText(body[0])}</p> : null}
+        <Link className="sh-boton" href="/about">{cmsText(label, false)}</Link>
       </div>
     </section>
   );

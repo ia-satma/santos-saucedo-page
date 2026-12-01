@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import { TextEditor } from '@/features/admin/TextEditor';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -42,20 +44,23 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   </div>;
 }
 
-function TextField({ label, value, onChange, multiline = false, hint }: { label: string; value: unknown; onChange: (value: string) => void; multiline?: boolean; hint?: string }) {
+function TextField({ label, value, onChange, multiline = false, hint, formatted = true }: { label: string; value: unknown; onChange: (value: string) => void; multiline?: boolean; hint?: string; formatted?: boolean }) {
+  const id = useId();
   const text = typeof value === 'string' ? value : String(value ?? '');
+  const canFormat = formatted && !/alternativo|imagen|fotograf|ruta|URL|^Valor$|^Sufijo$/i.test(label);
   return <Field label={label} hint={hint}>
-    {multiline || text.length > 120 ? <Textarea value={text} onChange={(event) => onChange(event.target.value)} rows={Math.min(12, Math.max(3, Math.ceil(text.length / 100)))} /> : <Input value={text} onChange={(event) => onChange(event.target.value)} />}
+    {canFormat ? <TextEditor id={id} label={label} value={text} onChange={onChange} inline={!multiline} rows={multiline ? 3 : 1} />
+      : multiline || text.length > 120 ? <Textarea id={id} aria-label={label} value={text} onChange={(event) => onChange(event.target.value)} rows={Math.min(12, Math.max(3, Math.ceil(text.length / 100)))} /> : <Input id={id} aria-label={label} value={text} onChange={(event) => onChange(event.target.value)} />}
   </Field>;
 }
 
-function StringList({ label, values, onChange, addLabel, itemLabel }: { label: string; values: unknown; onChange: (values: string[]) => void; addLabel: string; itemLabel: string }) {
+function StringList({ label, values, onChange, addLabel, itemLabel, formatted = true }: { label: string; values: unknown; onChange: (values: string[]) => void; addLabel: string; itemLabel: string; formatted?: boolean }) {
   const list = Array.isArray(values) ? values.map((value) => String(value ?? '')) : [];
   const setItem = (index: number, next: string) => onChange(list.map((value, itemIndex) => itemIndex === index ? next : value));
   return <Field label={label} hint="El orden se refleja directamente en la página pública.">
     <div className="cms-explicit-list">
       {list.map((value, index) => <div className="cms-explicit-list-row" key={`${itemLabel}-${index}`}>
-        <Input aria-label={`${itemLabel} ${index + 1}`} value={value} onChange={(event) => setItem(index, event.target.value)} />
+        {formatted ? <TextEditor label={`${itemLabel} ${index + 1}`} value={value} onChange={(next) => setItem(index, next)} rows={3} /> : <Input aria-label={`${itemLabel} ${index + 1}`} value={value} onChange={(event) => setItem(index, event.target.value)} />}
         <div className="cms-explicit-list-actions">
           <Button type="button" size="sm" variant="ghost" disabled={index === 0} onClick={() => { const next = [...list]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; onChange(next); }}>Subir</Button>
           <Button type="button" size="sm" variant="ghost" disabled={index === list.length - 1} onClick={() => { const next = [...list]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; onChange(next); }}>Bajar</Button>
@@ -86,10 +91,10 @@ function HomeFields({ value, onChange }: ExplicitPageFieldsProps) {
   const items = Array.isArray(practicas.items) ? practicas.items : [];
   return <div className="cms-explicit-page-fields">
     <Block title="Hero" pageId="home" blockKey="hero" description="Todo lo que aparece en la primera pantalla de Inicio. El texto cambia por idioma y los medios se seleccionan desde la Biblioteca.">
-      <TextField label="Frase principal" value={hero.tagline} onChange={(next) => setNested('hero', hero, 'tagline', next)} hint="La palabra final debe coincidir con la primera palabra animada para mostrar la rotación." />
-      <StringList label="Prácticas que cambian (primer renglón)" values={hero.practiceWords} onChange={(next) => setNested('hero', hero, 'practiceWords', next)} addLabel="Añadir práctica" itemLabel="Práctica" />
-      <StringList label="Palabras que cambian (después de «para»)" values={hero.words} onChange={(next) => setNested('hero', hero, 'words', next)} addLabel="Añadir palabra" itemLabel="Palabra" />
-      <TextField label="Conector de la frase" value={hero.and} onChange={(next) => setNested('hero', hero, 'and', next)} />
+      <TextField formatted={false} label="Frase principal" value={hero.tagline} onChange={(next) => setNested('hero', hero, 'tagline', next)} hint="La palabra final debe coincidir con la primera palabra animada para mostrar la rotación." />
+      <StringList formatted={false} label="Prácticas que cambian (primer renglón)" values={hero.practiceWords} onChange={(next) => setNested('hero', hero, 'practiceWords', next)} addLabel="Añadir práctica" itemLabel="Práctica" />
+      <StringList formatted={false} label="Palabras que cambian (después de «para»)" values={hero.words} onChange={(next) => setNested('hero', hero, 'words', next)} addLabel="Añadir palabra" itemLabel="Palabra" />
+      <TextField formatted={false} label="Conector de la frase" value={hero.and} onChange={(next) => setNested('hero', hero, 'and', next)} />
       <TextField label="Frase de apoyo" value={hero.firma} onChange={(next) => setNested('hero', hero, 'firma', next)} multiline />
       <div className="cms-explicit-grid">
         <TextField label="Línea bajo la frase" value={place[0]} onChange={(next) => setNested('hero', hero, 'place', [next, place[1]])} />

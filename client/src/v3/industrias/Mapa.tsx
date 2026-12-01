@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Módulo «mapa» (mp-) de la demo v3: «El mismo criterio en cada planta». México con la sede en Monterrey
    (la § oficial como máscara) y la red que llega a las capitales de las otras 31 entidades; botón «Pausar».
    Marcado y clases: modules/mapa/section.html; la geometría del SVG, tal cual, en ./mapaSvg.ts.
@@ -50,31 +51,31 @@ export function Mapa({ t, address }: { t: IndustriasTexts["mapa"]; address: stri
         <div className="mp-pista">
           <div className="mp-escena" style={{ "--mp-ar": MAPA_AR } as CSSProperties}>
             <header className="mp-cabeza">
-              <h2 className="mp-titulo" id="mp-titulo">{t.titulo}</h2>
-              <p className="mp-entrada">{t.entrada}</p>
+              <h2 className="mp-titulo" id="mp-titulo">{cmsText(t.titulo)}</h2>
+              <p className="mp-entrada">{cmsText(t.entrada)}</p>
             </header>
 
             <figure className="mp-figura" aria-labelledby="mp-desc">
-              <p className="mp-sr" id="mp-desc">{t.desc}</p>
-              <p className="mp-sr" id="mp-ayuda">{t.ayuda}</p>
+              <p className="mp-sr" id="mp-desc">{cmsText(t.desc)}</p>
+              <p className="mp-sr" id="mp-ayuda">{cmsText(t.ayuda)}</p>
               <div className="mp-lienzo">
                 {/* la lista de entidades: sus opciones (sólo para lectores de pantalla) las agrega el módulo
                     al final de este nodo; el foco visible (lima del sitio) está en industrias.css */}
-                <div className="mp-plano" role="listbox" tabIndex={0} aria-label={t.lista} aria-describedby="mp-ayuda">
+                <div className="mp-plano" role="listbox" tabIndex={0} aria-label={cmsTextLabel(t.lista)} aria-describedby="mp-ayuda">
                   <svg className="mp-svg" viewBox={MAPA_VIEWBOX} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={svg} />
                   <div className="mp-capa" aria-hidden="true">
                     <span className="mp-sede" style={{ ...pos(MAPA_SEDE), WebkitMaskImage: SECCION, maskImage: SECCION }} />
                     <div className="mp-letrero mp-letrero--golfo" style={pos(MAPA_LETRERO_GOLFO)}>
-                      <span className="mp-letrero-titulo">{t.sedeTitulo}</span>
-                      {calle ? <span className="mp-letrero-dato">{calle}</span> : null}
-                      {ciudad ? <span className="mp-letrero-dato">{ciudad}</span> : null}
+                      <span className="mp-letrero-titulo">{cmsText(t.sedeTitulo)}</span>
+                      {calle ? <span className="mp-letrero-dato">{cmsText(calle)}</span> : null}
+                      {ciudad ? <span className="mp-letrero-dato">{cmsText(ciudad)}</span> : null}
                     </div>
                     <div className="mp-letrero mp-letrero--norte" style={pos(MAPA_LETRERO_NORTE)}>
                       {/* en el teléfono, dos renglones sin el separador (industrias.css) */}
                       <span className="mp-letrero-titulo">
-                        <span className="mp-letrero-l">{t.sedeTituloNorte.a}</span>
-                        <span className="mp-letrero-sep">{t.sedeTituloNorte.sep}</span>
-                        <span className="mp-letrero-l">{t.sedeTituloNorte.b}</span>
+                        <span className="mp-letrero-l">{cmsText(t.sedeTituloNorte.a)}</span>
+                        <span className="mp-letrero-sep">{cmsText(t.sedeTituloNorte.sep)}</span>
+                        <span className="mp-letrero-l">{cmsText(t.sedeTituloNorte.b)}</span>
                       </span>
                     </div>
                   </div>

@@ -5,6 +5,7 @@ import { cmsDefaults, isCmsSection, mergeCms, type CmsSection, type CmsValue } f
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@shared/constants";
 import { siteConfig, translationCache } from "@shared/schema";
 import { translateMultipleTexts } from "../openai";
+import { isCmsRichText, parseCmsText } from "@shared/cmsText";
 
 const SOURCE_LANGUAGE: LanguageCode = "es";
 const TARGET_LANGUAGES = SUPPORTED_LANGUAGES.map(({ code }) => code).filter((code) => code !== SOURCE_LANGUAGE) as LanguageCode[];
@@ -49,12 +50,16 @@ function hashSource(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 
-function protectSensitiveTokens(text: string) {
+export function protectSensitiveTokens(text: string) {
   const values: string[] = [];
   const token = (value: string) => `[[KEEP_${values.push(value) - 1}]]`;
   return {
-    safe: text.replace(/\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi, token).replace(/(?:\+?\d[\d\s().-]{7,}\d)/g, token),
-    restore: (value: string) => value.replace(/\[\[KEEP_(\d+)\]\]/g, (_match, index) => values[Number(index)] || _match),
+    safe: text.replace(/<\/?[a-z][^<>]*>|\[\[(?:KEEP|PLACEHOLDER)[^\]]*\]\]|\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b|(?:\+?\d[\d\s().-]{7,}\d)/gi, token),
+    restore: (value: string) => {
+      const indexes = Array.from(value.matchAll(/\[\[KEEP_(\d+)\]\]/g), match => Number(match[1]));
+      if (indexes.length !== values.length || indexes.some((index, order) => index !== order)) throw new Error("La traducción no conservó el formato y los datos protegidos.");
+      return value.replace(/\[\[KEEP_(\d+)\]\]/g, (_match, index) => values[Number(index)]);
+    },
   };
 }
 
@@ -84,6 +89,7 @@ async function translateObject(source: CmsValue, targetLanguage: LanguageCode): 
       const protectedField = protectedFields.find((item) => item.key === field.key)!;
       const translated = protectedField.protected.restore(translations[field.key] || "");
       if (typeof translated !== "string" || !translated.trim()) throw new Error(`La IA no devolvió ${field.key} (${targetLanguage}).`);
+      if ((isCmsRichText(field.text) || isCmsRichText(translated)) && !parseCmsText(translated)) throw new Error(`La traducción no conservó el formato de ${field.key}.`);
       setPath(output, field.path, translated);
     }
   }

@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { useSiteNavigation } from "./useSiteNavigation";
 import { useCmsMedia } from "@/lib/cmsMedia";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
@@ -209,7 +211,7 @@ export default function Header26({ localized = false, overlay = false }: Header2
           <Link href="/" aria-label="Santos & Saucedo" className="shrink-0" data-testid="link-logo">
             <img
               src={media.brand.logoLight}
-              alt={media.brand.name}
+              alt={cmsTextLabel(media.brand.name)}
               className="h-[22px] w-auto min-[360px]:h-[26px] xl:h-[30px]"
               width={183}
               height={30}
@@ -220,7 +222,7 @@ export default function Header26({ localized = false, overlay = false }: Header2
           <nav
             id="main-navigation"
             tabIndex={-1}
-            aria-label={t.header.nav}
+            aria-label={cmsTextLabel(t.header.nav)}
             className="flex items-center gap-5 lg:ms-auto xl:gap-5"
           >
             <ul ref={navListRef} className="hidden items-center gap-4 xl:flex xl:gap-[clamp(14px,1.2vw,24px)] xl:group-data-[compact]/hdr:hidden">
@@ -234,9 +236,9 @@ export default function Header26({ localized = false, overlay = false }: Header2
                     aria-current={currentFor(item.href)}
                     className="ss-label ss-link ss-link--lime whitespace-nowrap pt-[2px] tracking-[0.08em] text-white/80 transition-colors hover:text-white aria-[current=page]:bg-[length:100%_2px] aria-[current=page]:text-white aria-[current=true]:bg-[length:100%_2px] aria-[current=true]:text-white"
                   >
-                    {item.label}
+                    {cmsText(item.label, false)}
                   </Link>
-                  {item.children.length>0&&<details className="relative"><summary className="cursor-pointer p-2 text-white" aria-label={`${t.header.menu}: ${item.label}`}>⌄</summary><ul className="absolute end-0 top-full min-w-56 max-w-80 border border-white/20 bg-ss-navy p-3 shadow-lg">{item.children.map(child=><li key={child.id}><Link href={child.href} className="block px-3 py-3 text-base text-white/90 hover:bg-white/10">{child.label}</Link></li>)}</ul></details>}
+                  {item.children.length>0&&<details className="relative"><summary className="cursor-pointer p-2 text-white" aria-label={`${cmsPlainText(t.header.menu)}: ${cmsPlainText(item.label)}`}>⌄</summary><ul className="absolute end-0 top-full min-w-56 max-w-80 border border-white/20 bg-ss-navy p-3 shadow-lg">{item.children.map(child=><li key={child.id}><Link href={child.href} className="block px-3 py-3 text-base text-white/90 hover:bg-white/10">{cmsText(child.label, false)}</Link></li>)}</ul></details>}
                 </li>
               ))}
             </ul>
@@ -254,7 +256,7 @@ export default function Header26({ localized = false, overlay = false }: Header2
               className="ss-label -mx-3 flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 tracking-[0.10em] text-white/80 transition-colors hover:text-white"
             >
               <SearchIcon />
-              <span className="sr-only">{t.search.open}</span>
+              <span className="sr-only">{cmsText(t.search.open, false)}</span>
             </button>}
 
             {/* El selector de paletas vive en el pie (Footer26), solo con ?paletas=1 */}
@@ -269,7 +271,7 @@ export default function Header26({ localized = false, overlay = false }: Header2
               data-testid="button-mobile-menu"
               onClick={() => setPanel("menu")}
             >
-              {t.header.menu}
+              {cmsText(t.header.menu, false)}
               <span aria-hidden="true" className="flex w-6 flex-col gap-[6px]">
                 <span className="h-px w-full bg-white" />
                 <span className="h-px w-2/3 self-end bg-white" />
@@ -290,23 +292,23 @@ export default function Header26({ localized = false, overlay = false }: Header2
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
-            aria-label={t.header.menu}
+            aria-label={cmsTextLabel(t.header.menu)}
             {...t.attrs}
             data-testid="modal-mobile-menu"
             className={`ss26 fixed inset-0 z-[70] flex flex-col overflow-y-auto overscroll-contain bg-ss-navy text-white ${compact ? "" : "xl:hidden"}`}
           >
             <div className="ss-container relative flex h-[68px] shrink-0 items-center justify-between">
-              <img src={media.brand.logoLight} alt={media.brand.name} className="h-[26px] w-auto" width={159} height={26} />
+              <img src={media.brand.logoLight} alt={cmsTextLabel(media.brand.name)} className="h-[26px] w-auto" width={159} height={26} />
               <button
                 type="button"
                 className="ss-label flex min-h-[44px] items-center text-white"
                 data-testid="button-close-menu"
                 onClick={() => closePanel("menu")}
               >
-                {t.header.close}
+                {cmsText(t.header.close, false)}
               </button>
             </div>
-            <nav className="ss-container relative mt-8 flex-1" aria-label={t.header.nav}>
+            <nav className="ss-container relative mt-8 flex-1" aria-label={cmsTextLabel(t.header.nav)}>
               <ol className="border-t border-white/15">
                 {items.map((item, i) => (
                   <li key={item.href} className="border-b border-white/15" style={{ "--i": i } as CSSProperties}>
@@ -320,12 +322,12 @@ export default function Header26({ localized = false, overlay = false }: Header2
                       {/* Número = posición en el menú (01 Nuestra firma … 06 Contacto), el mismo § de
                           cada encabezado interno y de la portada */}
                       <span aria-hidden="true" className="ss-label ss-num w-8 shrink-0 text-white/[.66]">
-                        {String(i + 1).padStart(2, "0")}
+                        {cmsText(String(i + 1).padStart(2, "0"), false)}
                       </span>
                       {/* Romana 350 a 34 px (ss26.css, #mobile-menu) */}
-                      <span className="ss-display">{item.label}</span>
+                      <span className="ss-display">{cmsText(item.label, false)}</span>
                     </Link>
-                    {item.children.length>0&&<details className="pb-4 ps-12"><summary className="cursor-pointer min-h-11 py-3">{t.header.menu}: {item.label}</summary><ul className="space-y-1">{item.children.map(child=><li key={child.id}><Link href={child.href} onClick={()=>closePanel("menu")} className="block py-3 text-lg text-white/90">{child.label}</Link></li>)}</ul></details>}
+                    {item.children.length>0&&<details className="pb-4 ps-12"><summary className="cursor-pointer min-h-11 py-3">{cmsText(t.header.menu)}: {cmsText(item.label)}</summary><ul className="space-y-1">{item.children.map(child=><li key={child.id}><Link href={child.href} onClick={()=>closePanel("menu")} className="block py-3 text-lg text-white/90">{cmsText(child.label, false)}</Link></li>)}</ul></details>}
                   </li>
                 ))}
               </ol>
@@ -334,7 +336,7 @@ export default function Header26({ localized = false, overlay = false }: Header2
               {navigation.header.languageEnabled&&<LangList26 lang={code} />}
               {/* dir="ltr": en árabe los grupos de cifras del teléfono se invertían */}
               {navigation.header.phoneEnabled&&<a href={phoneHref} dir="ltr" className="ss-label ss-num inline-flex min-h-[44px] items-center text-white/75">
-                {phone}
+                {cmsText(phone, false)}
               </a>}
             </div>
           </div>,

@@ -1,3 +1,6 @@
+import { cmsTextLabel } from "@/components/editorial/CmsText";
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 import { useQuery } from "@tanstack/react-query";
 import { testimonials as testimonialsDefaults } from "@shared/cms-defaults.json";
 import Header from "@/components/Header";
@@ -66,12 +69,12 @@ export default function Testimonials() {
     const role = [item.authorTitle, item.company].filter(Boolean).join(", ");
     return (
       <figure className={`px-test__uno${destacado ? " px-test__uno--destacado" : ""}`} data-testid={`testimonial-${item.id}`}>
-        {blockVisible(layout, "testimonials", "estrellas") && <div className="text-sm tracking-[0.18em] text-amber-500" aria-label={`${item.rating || 5} de 5 estrellas`} data-testid={`testimonial-rating-${item.id}`}>
+        {blockVisible(layout, "testimonials", "estrellas") && <div className="text-sm tracking-[0.18em] text-amber-500" aria-label={cmsTextLabel(`${item.rating || 5} de 5 estrellas`)} data-testid={`testimonial-rating-${item.id}`}>
           {"★".repeat(Math.min(5, Math.max(1, item.rating || 5)))}
           <span className="sr-only">{item.rating || 5} de 5 estrellas</span>
         </div>}
         <blockquote className="px-test__q">
-          <p>{`${open}${item.quote}${close}`}</p>
+          <p>{open}<CmsText text={item.quote} />{close}</p>
         </blockquote>
         <figcaption className="px-test__who">
           <strong>{item.authorName}</strong>
@@ -95,14 +98,14 @@ export default function Testimonials() {
             width={1536}
             height={1024}
             position="50% 62%"
-            title={<span data-testid="text-testimonials-title">{t.title}</span>}
-            lead={<span data-testid="text-testimonials-intro">{t.intro}</span>}
+            title={<span data-testid="text-testimonials-title"><CmsText text={t.title} /></span>}
+            lead={<span data-testid="text-testimonials-intro"><CmsText text={t.intro} /></span>}
           >
             {/* Enlace discreto al Perfil de Negocio de Google, solo si el despacho lo configuró */}
             {googleReviewsUrl ? (
               <p className="px-cab-enlaces">
                 <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="sh-mas" data-testid="link-google-reviews">
-                  {t.googleLink}
+                  <CmsText text={t.googleLink} allowLinks={false} />
                   <span className="sr-only">{` ${t.newTab}`}</span>
                   <Flecha c="↗" />
                 </a>
@@ -112,24 +115,24 @@ export default function Testimonials() {
         </div>}
 
         {blockVisible(layout, "testimonials", "lista") && (isError ? (
-          <section className="px-test-vacio" aria-label={t.title}>
+          <section className="px-test-vacio" aria-label={cmsTextLabel(cmsPlainText(t.title))}>
             <div className="sh-wrap">
               <div className="px-filete">
-                <p role="status">{t.error}</p>
+                <p role="status"><CmsText text={t.error} /></p>
               </div>
             </div>
           </section>
         ) : !isLoading && items.length === 0 ? (
-          <section className="px-test-vacio" aria-label={t.title}>
+          <section className="px-test-vacio" aria-label={cmsTextLabel(cmsPlainText(t.title))}>
             <div className="sh-wrap">
               <div className="px-filete">
-                <p role="status" data-testid="text-testimonials-empty">{t.empty}</p>
+                <p role="status" data-testid="text-testimonials-empty"><CmsText text={t.empty} /></p>
               </div>
             </div>
           </section>
         ) : isLoading ? (
           // Mientras llegan, sin banda vacía: el filete de la sección y nada más
-          <section className="px-test-vacio" aria-label={t.title} aria-busy="true">
+          <section className="px-test-vacio" aria-label={cmsTextLabel(cmsPlainText(t.title))} aria-busy="true">
             <div className="sh-wrap">
               <div className="px-filete" data-testid="list-testimonials" />
             </div>
@@ -143,7 +146,7 @@ export default function Testimonials() {
           </section>
         ))}
 
-        <V3NextPage href="/news" title={monitor} label={nextLabel(language as LanguageCode)} ariaLabel={t.title} />
+        <V3NextPage href="/news" title={monitor} label={nextLabel(language as LanguageCode)} ariaLabel={cmsPlainText(t.title)} />
       </V3Main>
       <Footer />
     </div>

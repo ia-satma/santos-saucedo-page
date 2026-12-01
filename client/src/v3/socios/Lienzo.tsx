@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* «Nuestros socios» de la demo v3 (módulo personas, pe-socios): un retrato a la vez que se funde
    con el azul, los nombres grandes como índice con la línea del turno de 3 s y el cintillo bajo
    el retrato; en teléfono, segmentos en lugar de nombres. Marcado y clases de
@@ -83,22 +85,22 @@ export function SociosLienzo({
     <section ref={ref} className="pe pe-socios sobre-azul" id="pe-socios" aria-labelledby="pe-socios-h" data-testid="section-partners">
       <div className="pe-wrap">
         <header className="pe-head pe-head--lz">
-          <h1 className="pe-h2" id="pe-socios-h" tabIndex={-1} data-testid="text-team-title">{title}</h1>
+          <h1 className="pe-h2" id="pe-socios-h" tabIndex={-1} data-testid="text-team-title">{cmsText(title)}</h1>
           {/* Control del turno automático. En modo Mario no hay turno y no se muestra. */}
           {partners.length > 1 && (
-            <button type="button" className="pe-turno" data-pe-lz-pause aria-label={t.pauseAria} {...attrs}>
+            <button type="button" className="pe-turno" data-pe-lz-pause aria-label={cmsTextLabel(t.pauseAria)} {...attrs}>
               <svg className="pe-ico pe-ico-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" /></svg>
               <svg className="pe-ico pe-ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z" /></svg>
-              <span className="pe-turno-t">{t.pause}</span>
+              <span className="pe-turno-t">{cmsText(t.pause, false)}</span>
             </button>
           )}
-          {lead ? <p className="sc-lead" data-testid="text-team-subtitle">{lead}</p> : null}
+          {lead ? <p className="sc-lead" data-testid="text-team-subtitle">{cmsText(lead)}</p> : null}
         </header>
 
         <div className="pe-lz" data-pe-lienzo>
           {/* Índice (escritorio y tableta): cada nombre es el enlace a la ficha; el cursor o el foco
               le dan el turno a ese socio */}
-          <ul className="pe-lz-names sc-idx" role="list" aria-label={list}>
+          <ul className="pe-lz-names sc-idx" role="list" aria-label={cmsTextLabel(list)}>
             {partners.map((p, i) => (
               <li key={p.slug}>
                 <Link
@@ -111,8 +113,8 @@ export function SociosLienzo({
                   aria-current={i === 0 ? "true" : undefined}
                   data-testid={`card-team-member-${p.slug}`}
                 >
-                  <span className="pe-lz-n">{p.name}</span>
-                  <span className="pe-sr">, {p.roleLang ? <span lang={p.roleLang}>{srRole(p)}</span> : srRole(p)}</span>
+                  <span className="pe-lz-n">{cmsText(p.name, false)}</span>
+                  <span className="pe-sr">, {p.roleLang ? <span lang={p.roleLang}>{cmsText(srRole(p), false)}</span> : srRole(p)}</span>
                   <Reloj />
                 </Link>
               </li>
@@ -160,10 +162,10 @@ export function SociosLienzo({
             {first && (
               <div className="pe-lz-chy" data-pe-chy>
                 <span className="pe-lz-chy-f" aria-hidden="true"><span className="pe-lz-chy-m"></span></span>
-                <p className="pe-lz-chy-n" aria-hidden="true">{first.name}</p>
-                <p className="pe-lz-chy-a" aria-hidden="true" lang={first.roleLang}>{first.role}</p>
-                <a className="sc-perfil" href={`/team/${first.slug}`} aria-label={profileLabel(first)} {...attrs}>
-                  <span>{t.profile}</span><Arrow />
+                <p className="pe-lz-chy-n" aria-hidden="true">{cmsText(first.name)}</p>
+                <p className="pe-lz-chy-a" aria-hidden="true" lang={first.roleLang}>{cmsText(first.role)}</p>
+                <a className="sc-perfil" href={`/team/${first.slug}`} aria-label={cmsTextLabel(profileLabel(first))} {...attrs}>
+                  <span>{cmsText(t.profile, false)}</span><Arrow />
                 </a>
               </div>
             )}
@@ -171,7 +173,7 @@ export function SociosLienzo({
 
           {/* Teléfono: cuatro segmentos que avanzan con el turno, como en las historias; no repiten el
               nombre que ya dice el cintillo. Botones de 44 px con el nombre para lectores. */}
-          <ul className="pe-lz-names sc-segs" role="list" aria-label={list} style={{ "--sc-n": partners.length } as CSSProperties}>
+          <ul className="pe-lz-names sc-segs" role="list" aria-label={cmsTextLabel(list)} style={{ "--sc-n": partners.length } as CSSProperties}>
             {partners.map((p, i) => (
               <li key={p.slug}>
                 <button
@@ -183,8 +185,8 @@ export function SociosLienzo({
                   aria-current={i === 0 ? "true" : undefined}
                   aria-controls="pe-lz-stage"
                 >
-                  <span className="pe-lz-n">{p.name}</span>
-                  <span className="pe-sr">, {p.roleLang ? <span lang={p.roleLang}>{srRole(p)}</span> : srRole(p)}</span>
+                  <span className="pe-lz-n">{cmsText(p.name, false)}</span>
+                  <span className="pe-sr">, {p.roleLang ? <span lang={p.roleLang}>{cmsText(srRole(p), false)}</span> : srRole(p)}</span>
                   <Reloj />
                 </button>
               </li>
@@ -197,14 +199,14 @@ export function SociosLienzo({
   );
 }
 
-const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const initials = (name: string) => cmsPlainText(name).split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 /** Of Counsel (si el panel los tiene): bajo el Lienzo, en el mismo azul; cada uno lleva a su ficha. */
 export function OfCounsel({ title, people }: { title: string; people: LienzoPartner[] }) {
   if (people.length === 0) return null;
   return (
     <div className="sc-oc" data-testid="section-ofcounsel">
-      <h2 className="sc-oc-h">{title}</h2>
+      <h2 className="sc-oc-h">{cmsText(title)}</h2>
       <ul className="sc-oc-list" role="list">
         {people.map((p) => {
           const srcSet = getTeamPhotoSrcSet(p.imageUrl);
@@ -225,11 +227,11 @@ export function OfCounsel({ title, people }: { title: string; people: LienzoPart
                       decoding="async"
                       onError={(e) => { if (!fallbackToOriginalSrc(e)) e.currentTarget.style.visibility = "hidden"; }}
                     />
-                  ) : <span className="sc-oc-ini">{initials(p.name)}</span>}
+                  ) : <span className="sc-oc-ini">{cmsText(initials(p.name), false)}</span>}
                 </span>
                 <span className="sc-oc-t">
-                  <span className="sc-oc-n">{p.name}</span>
-                  <span className="sc-oc-c" lang={p.roleLang}>{p.role}</span>
+                  <span className="sc-oc-n">{cmsText(p.name, false)}</span>
+                  <span className="sc-oc-c" lang={p.roleLang}>{cmsText(p.role, false)}</span>
                 </span>
               </Link>
             </li>

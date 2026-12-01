@@ -1,3 +1,4 @@
+import { cmsText } from "@/components/editorial/CmsText";
 type EyebrowTone = "navy" | "paper" | "light";
 
 interface EyebrowProps {
@@ -44,14 +45,14 @@ export function Eyebrow({ label, num, tone = "light", className = "", testId, la
         <>
           <span aria-hidden="true" className={`shrink-0 whitespace-nowrap ${c.num}`}>
             <span className={c.glyph}>§</span>
-            {num ? ` ${num}` : ""}
+            {cmsText(num ? ` ${num}` : "")}
           </span>
           <span aria-hidden="true" className={`block h-px w-6 shrink-0 ${c.rule}`} />
         </>
       )}
       {label && (
         <span className={labelColor} data-testid={labelTestId}>
-          {label}
+          {cmsText(label)}
         </span>
       )}
     </p>

@@ -1,4 +1,6 @@
 import { Input } from "@/components/ui/input";
+import { TextEditor } from "@/features/admin/TextEditor";
+import { cmsPlainText } from "@shared/cmsText";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SUPPORTED_LANGUAGES } from "@shared/constants";
@@ -48,7 +50,7 @@ function Entries({
       {items.map((item, i) => (
         <fieldset key={item.id} className="border p-4 space-y-4">
           <legend className="px-2 font-medium">
-            {item.labels.es || item.labels.en || "Enlace"}
+            {cmsPlainText(item.labels.es || item.labels.en || "Enlace")}
           </legend>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-3">
@@ -98,19 +100,21 @@ function Entries({
             </summary>
             <div className="grid gap-4 sm:grid-cols-2 pt-3">
               {SUPPORTED_LANGUAGES.map((l) => (
-                <label key={l.code} className="space-y-2">
+                <div key={l.code} className="space-y-2">
                   <span>{l.nameNative}</span>
-                  <Input
+                  <TextEditor
+                    label={`Etiqueta del enlace en ${l.nameNative}`}
+                    inline
                     value={item.labels[l.code] || ""}
                     placeholder="Usa español o inglés si queda vacío"
-                    onChange={(e) =>
+                    onChange={(value) =>
                       change(i, {
                         ...item,
-                        labels: { ...item.labels, [l.code]: e.target.value },
+                        labels: { ...item.labels, [l.code]: value },
                       })
                     }
                   />
-                </label>
+                </div>
               ))}
             </div>
           </details>

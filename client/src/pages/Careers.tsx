@@ -1,3 +1,6 @@
+import { cmsTextLabel } from "@/components/editorial/CmsText";
+import { cmsPlainText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 // Carreras (/careers) con el lenguaje de la demo v3 aprobada (5-11-2026), que no tenía esta página: cabecera con
 // la foto del área de trabajo, el perfil junto a la mesa de trabajo, lo que se aprende y la firma sobre una línea
 // de cota, la banda azul de Pasantías S&S, las vacantes, «Cómo postularse» con el formulario azul de la demo y
@@ -293,10 +296,10 @@ export default function Careers() {
             width={1536}
             height={1024}
             position="50% 60%"
-            title={<span data-testid="text-careers-title">{t.heroTitle}</span>}
-            lead={<span data-testid="text-careers-subtitle">{t.heroSubtitle}</span>}
+            title={<span data-testid="text-careers-title"><CmsText text={t.heroTitle} /></span>}
+            lead={<span data-testid="text-careers-subtitle"><CmsText text={t.heroSubtitle} /></span>}
           >
-            <p data-testid="text-careers-intro">{t.introText}</p>
+            <p data-testid="text-careers-intro"><CmsText text={t.introText} /></p>
           </V3PageHeader>
         </div>}
 
@@ -304,14 +307,14 @@ export default function Careers() {
         {blockVisible(layout, "careers", "informacion") && <section className="px-sec px-perfil" aria-labelledby="px-aprende-1" data-testid="section-why-join">
           <div className="sh-wrap">
             <div className="px-perfil__grid px-filete">
-              <p className="px-perfil__p">{t.whyJoinSubtitle}</p>
+              <p className="px-perfil__p"><CmsText text={t.whyJoinSubtitle} /></p>
               <figure className="px-perfil__foto" data-testid="figure-careers-workspace">
                 <div className="sh-firma__marco">
                   <img
                     src={mesaTrabajo.src}
                     srcSet={mesaTrabajo.srcSet}
                     sizes="(min-width: 1416px) 720px, (min-width: 901px) 54vw, 92vw"
-                    alt={mesaTrabajo.alt}
+                    alt={cmsTextLabel(mesaTrabajo.alt)}
                     {...(mesaTrabajo.altIsEnglish ? { lang: "en" } : {})}
                     loading="lazy"
                     decoding="async"
@@ -324,12 +327,12 @@ export default function Careers() {
             </div>
             <div className="px-cota px-aprende">
               <article data-testid="card-culture">
-                <h2 id="px-aprende-1" className="px-cota__h">{t.cultureTitle}</h2>
-                <p>{t.cultureText}</p>
+                <h2 id="px-aprende-1" className="px-cota__h"><CmsText text={t.cultureTitle} /></h2>
+                <p><CmsText text={t.cultureText} /></p>
               </article>
               <article data-testid="card-environment">
-                <h2 className="px-cota__h">{t.environmentTitle}</h2>
-                <p>{keepFirmName(t.environmentText)}</p>
+                <h2 className="px-cota__h"><CmsText text={t.environmentTitle} /></h2>
+                <p><CmsText text={keepFirmName(t.environmentText)} /></p>
               </article>
             </div>
           </div>
@@ -339,20 +342,20 @@ export default function Careers() {
         {blockVisible(layout, "careers", "informacion") && <BandaFoto img={mezanine} labelledBy="px-pasantias-h" testId="section-internship">
           <h2 id="px-pasantias-h" className="sh-h2 px-banda__h" data-testid="text-internship-title">
             <Link className="px-banda__a" href="/careers/interns" data-testid="card-internship-cta">
-              <span className="px-banda__t">{keepProgramName(t.internshipTitle)}</span> <Flecha />
+              <span className="px-banda__t"><CmsText text={keepProgramName(t.internshipTitle)} allowLinks={false} /></span> <Flecha />
             </Link>
           </h2>
-          <p className="sh-filo__p" data-testid="card-internship-overview">{keepProgramName(t.internshipSubtitle)}</p>
+          <p className="sh-filo__p" data-testid="card-internship-overview"><CmsText text={keepProgramName(t.internshipSubtitle)} /></p>
         </BandaFoto>}
 
         {/* Vacantes */}
         {blockVisible(layout, "careers", "vacantes") && <section className="px-sec px-vac" aria-labelledby="px-vacantes-h" data-testid="section-positions">
           <div className="sh-wrap">
             <div className="px-dos px-filete">
-              <h2 id="px-vacantes-h" className="sh-h2" data-testid="text-positions-title">{t.positionsTitle}</h2>
+              <h2 id="px-vacantes-h" className="sh-h2" data-testid="text-positions-title"><CmsText text={t.positionsTitle} /></h2>
               <div>
                 {!jobsError && t.positions.length === 0 && (
-                  <p className="px-vac__vacio" data-testid="text-positions-empty">{keepProgramName(t.positionsEmpty)}</p>
+                  <p className="px-vac__vacio" data-testid="text-positions-empty"><CmsText text={keepProgramName(t.positionsEmpty)} /></p>
                 )}
                 {jobsError && (
                   <p role="status" className="px-vac__error">
@@ -366,11 +369,11 @@ export default function Careers() {
                         <p className="sh-cap px-vac__meta">
                           {[position.type, position.department, position.location].filter(Boolean).join(" · ")}
                         </p>
-                        <h3 className="px-vac__t">{position.title}</h3>
-                        <p className="px-vac__p">{position.description}</p>
+                        <h3 className="px-vac__t"><CmsText text={position.title} /></h3>
+                        <p className="px-vac__p"><CmsText text={position.description} /></p>
                         {(position.applicationEmail || position.applicationUrl) && (
                           <a className="sh-mas" href={position.applicationUrl || `mailto:${position.applicationEmail}`}>
-                            {t.sendApplication} <Flecha />
+                            <CmsText text={t.sendApplication} allowLinks={false} /> <Flecha />
                           </a>
                         )}
                       </li>
@@ -387,17 +390,17 @@ export default function Careers() {
           <div className="sh-wrap">
             <div className="sh-contacto__grid px-filete">
               <div className="px-post__datos" data-testid="card-apply-instructions">
-                <h2 id="px-postular-h" className="sh-h2" data-testid="text-apply-title">{t.applyTitle}</h2>
+                <h2 id="px-postular-h" className="sh-h2" data-testid="text-apply-title"><CmsText text={t.applyTitle} /></h2>
                 <div className="px-post__correo">
-                  <p className="px-post__p">{t.applyInstructions}</p>
+                  <p className="px-post__p"><CmsText text={t.applyInstructions} /></p>
                   {/* A 320 px el correo no cabía: corte tras la arroba (<wbr>) y overflow-wrap:anywhere */}
                   <a href={`mailto:${t.applyEmail}`} className="px-correo" data-testid="link-apply-email">
                     {emailUser}@<wbr />{emailDomain}
                   </a>
                 </div>
-                <p className="px-post__nota">{t.applyNote}</p>
+                <p className="px-post__nota"><CmsText text={t.applyNote} /></p>
                 <a href={`mailto:${t.applyEmail}`} className="sh-mas" data-testid="button-send-application">
-                  {t.sendApplication} <Flecha />
+                  <CmsText text={t.sendApplication} allowLinks={false} /> <Flecha />
                 </a>
               </div>
               <Candidatura source="careers" idPrefix="px-cand" />
@@ -405,7 +408,7 @@ export default function Careers() {
           </div>
         </section>}
 
-        <V3NextPage href="/contact" title={contacto} label={nextLabel(language as LanguageCode)} ariaLabel={t.heroTitle} />
+        <V3NextPage href="/contact" title={contacto} label={nextLabel(language as LanguageCode)} ariaLabel={cmsPlainText(t.heroTitle)} />
       </V3Main>
 
       <Footer />

@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { TextEditor } from "@/features/admin/TextEditor";
 import { MediaField } from "@/features/site-config/MediaField";
 import type { TeamMember } from "@shared/schema";
@@ -585,7 +586,7 @@ const createPracticeGroupSchema = (t: typeof translations.en) => z.object({
 type PracticeGroupFormData = z.infer<ReturnType<typeof createPracticeGroupSchema>>;
 
 function generateSlug(name: string): string {
-  return name
+  return cmsPlainText(name)
     .toLowerCase()
     .trim()
     .replace(/[^\w\s-]/g, "")
@@ -786,15 +787,8 @@ export default function AdminPracticeGroups() {
                         name="name"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.nameEn}</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                onChange={(e) => handleNameChange(e.target.value)}
-                                placeholder={t.nameEnPlaceholder}
-                                data-testid="input-name-en"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="practice-name">{t.nameEn}</FormLabel>
+                            <TextEditor id="practice-name" label={t.nameEn} value={field.value || ""} onChange={handleNameChange} placeholder={t.nameEnPlaceholder} inline />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -805,14 +799,8 @@ export default function AdminPracticeGroups() {
                         name="nameEs"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.nameEs}</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                placeholder={t.nameEsPlaceholder}
-                                data-testid="input-name-es"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="practice-nameEs">{t.nameEs}</FormLabel>
+                            <TextEditor id="practice-nameEs" label={t.nameEs} value={field.value || ""} onChange={field.onChange} placeholder={t.nameEsPlaceholder} inline />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -844,15 +832,8 @@ export default function AdminPracticeGroups() {
                         name="description"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.descriptionEn}</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                {...field}
-                                placeholder={t.descriptionEnPlaceholder}
-                                rows={3}
-                                data-testid="input-description-en"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="practice-description">{t.descriptionEn}</FormLabel>
+                            <TextEditor id="practice-description" label={t.descriptionEn} value={field.value || ""} onChange={field.onChange} placeholder={t.descriptionEnPlaceholder} rows={3} />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -863,15 +844,8 @@ export default function AdminPracticeGroups() {
                         name="descriptionEs"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t.descriptionEs}</FormLabel>
-                            <FormControl>
-                              <Textarea
-                                {...field}
-                                placeholder={t.descriptionEsPlaceholder}
-                                rows={3}
-                                data-testid="input-description-es"
-                              />
-                            </FormControl>
+                            <FormLabel htmlFor="practice-descriptionEs">{t.descriptionEs}</FormLabel>
+                            <TextEditor id="practice-descriptionEs" label={t.descriptionEs} value={field.value || ""} onChange={field.onChange} placeholder={t.descriptionEsPlaceholder} rows={3} />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -950,7 +924,7 @@ export default function AdminPracticeGroups() {
                     </div>
 
                     <label className="flex items-center gap-3 my-5"><input type="checkbox" checked={form.watch("published")} onChange={e=>form.setValue("published",e.target.checked,{shouldDirty:true})}/> Publicar práctica en el sitio</label>
-                    <fieldset className="border p-4 space-y-3"><legend>Equipo relacionado con esta práctica</legend><p className="text-sm text-muted-foreground">Seleccione los perfiles que la atienden. Solo se mostrarán los perfiles publicados. Sin selección explícita se conserva la relación anterior.</p><div className="grid gap-2 sm:grid-cols-2">{teamQuery.data?.map(member=><label key={member.id} className="flex gap-2 text-sm"><input type="checkbox" checked={(form.watch("teamMemberIds")??[]).includes(member.id)} onChange={e=>{const ids=form.getValues("teamMemberIds")??[];form.setValue("teamMemberIds",e.target.checked?[...ids,member.id]:ids.filter(id=>id!==member.id),{shouldDirty:true});}}/>{member.name}</label>)}</div><Button type="button" variant="outline" size="sm" onClick={()=>form.setValue("teamMemberIds",[],{shouldDirty:true})}>No mostrar equipo relacionado</Button><Button type="button" variant="ghost" size="sm" onClick={()=>form.setValue("teamMemberIds",null,{shouldDirty:true})}>Usar relación anterior</Button></fieldset>
+                    <fieldset className="border p-4 space-y-3"><legend>Equipo relacionado con esta práctica</legend><p className="text-sm text-muted-foreground">Seleccione los perfiles que la atienden. Solo se mostrarán los perfiles publicados. Sin selección explícita se conserva la relación anterior.</p><div className="grid gap-2 sm:grid-cols-2">{teamQuery.data?.map(member=><label key={member.id} className="flex gap-2 text-sm"><input type="checkbox" checked={(form.watch("teamMemberIds")??[]).includes(member.id)} onChange={e=>{const ids=form.getValues("teamMemberIds")??[];form.setValue("teamMemberIds",e.target.checked?[...ids,member.id]:ids.filter(id=>id!==member.id),{shouldDirty:true});}}/>{cmsPlainText(member.name)}</label>)}</div><Button type="button" variant="outline" size="sm" onClick={()=>form.setValue("teamMemberIds",[],{shouldDirty:true})}>No mostrar equipo relacionado</Button><Button type="button" variant="ghost" size="sm" onClick={()=>form.setValue("teamMemberIds",null,{shouldDirty:true})}>Usar relación anterior</Button></fieldset>
                     <div className="flex justify-end gap-2 pt-4">
                       <Button
                         type="button"
@@ -1026,10 +1000,10 @@ export default function AdminPracticeGroups() {
                       <TableCell>
                         <div>
                           <div className="font-medium" data-testid={`text-name-${group.id}`}>
-                            {language === "es" ? group.nameEs : group.name}
+                            {cmsPlainText(language === "es" ? group.nameEs : group.name)}
                           </div>
                           <div className="text-sm text-muted-foreground truncate max-w-xs">
-                            {language === "es" ? group.descriptionEs : group.description}
+                            {cmsPlainText(language === "es" ? group.descriptionEs : group.description)}
                           </div>
                         </div>
                       </TableCell>

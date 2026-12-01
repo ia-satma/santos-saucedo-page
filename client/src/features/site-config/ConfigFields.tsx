@@ -1,3 +1,5 @@
+import { TextEditor } from "@/features/admin/TextEditor";
+import { isCmsFormattingField } from "@shared/cmsText";
 import { mediaDefaults } from "@/lib/cmsMedia";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -31,7 +33,7 @@ function emptyArrayItem(key: string, value: CmsValue[]): CmsValue {
   if (key === 'people') return { name: '', photo: '', role: '' };
   return '';
 }
-export function ConfigFields({ value, onChange, path = [], media = false, excludeKeys = [] }: { value: CmsValue; onChange: (v: CmsValue) => void; path?: string[]; media?: boolean; excludeKeys?: string[] }) {
+export function ConfigFields({ value, onChange, path = [], media = false, excludeKeys = [], section = "" }: { value: CmsValue; onChange: (v: CmsValue) => void; path?: string[]; media?: boolean; excludeKeys?: string[]; section?: string }) {
   const key = path.at(-1) || '';
   const label = fieldLabel(key);
   const id = `cms-${path.join('-')}`;
@@ -46,7 +48,7 @@ export function ConfigFields({ value, onChange, path = [], media = false, exclud
           <Button type="button" variant="ghost" size="sm" disabled={i===value.length-1} aria-label={`Bajar ${label} ${i+1}`} onClick={()=>{const list=[...value];[list[i+1],list[i]]=[list[i],list[i+1]];onChange(list);}}>↓</Button>
           {!fixedSize&&<Button type="button" variant="ghost" size="sm" onClick={()=>onChange(value.filter((_,j)=>j!==i))}>Quitar</Button>}
         </div>}</div>
-        {fixedSize?<p>{fieldLabel(String(v))}</p>:<ConfigFields value={v} onChange={x=>onChange(value.map((old,j)=>j===i?x:old))} path={[...path,String(i)]} media={media} />}
+        {fixedSize?<p>{fieldLabel(String(v))}</p>:<ConfigFields value={v} onChange={x=>onChange(value.map((old,j)=>j===i?x:old))} path={[...path,String(i)]} media={media} section={section} />}
       </div>)}
       {!fixed && !fixedSize && <Button type="button" variant="outline" size="sm" onClick={()=>onChange([...value,emptyArrayItem(key,value)])}>Añadir {label.toLowerCase()}</Button>}
     </fieldset>;
@@ -54,7 +56,7 @@ export function ConfigFields({ value, onChange, path = [], media = false, exclud
   if (value !== null && typeof value==='object') return <div className="space-y-5">{Object.entries(value).filter(([k])=>!locked.has(k) && !excludeKeys.includes(k)).map(([k,v])=>{
     const nested = v!==null && typeof v==='object';
     const update = (next: CmsValue) => onChange({ ...value, [k]:next, ...(media && k==='url' && 'smallUrl' in value ? { smallUrl:next } : {}) });
-    return nested ? <fieldset key={k} className="space-y-5 rounded-xl border border-[var(--admin-line,#e3e8e7)] p-5"><legend className="px-2 text-base font-semibold text-[var(--admin-ink,#172b39)]">{fieldLabel(k)}</legend><ConfigFields value={v} onChange={update} path={[...path,k]} media={media}/></fieldset> : <ConfigFields key={k} value={v} onChange={update} path={[...path,k]} media={media}/>;
+    return nested ? <fieldset key={k} className="space-y-5 rounded-xl border border-[var(--admin-line,#e3e8e7)] p-5"><legend className="px-2 text-base font-semibold text-[var(--admin-ink,#172b39)]">{fieldLabel(k)}</legend><ConfigFields value={v} onChange={update} path={[...path,k]} media={media} section={section}/></fieldset> : <ConfigFields key={k} value={v} onChange={update} path={[...path,k]} media={media} section={section}/>;
   })}</div>;
   if (typeof value==='boolean') return <div className="flex items-center justify-between gap-6"><label htmlFor={id} className="text-sm font-medium">{label}</label><Switch id={id} checked={value} onCheckedChange={onChange}/></div>;
   if (typeof value==='number') return <div className="space-y-2"><label htmlFor={id} className="text-sm font-medium">{label}</label><Input id={id} type="number" min={0} value={value} onChange={e=>onChange(Number(e.target.value))}/></div>;
@@ -69,6 +71,6 @@ export function ConfigFields({ value, onChange, path = [], media = false, exclud
   </div>;
   const isMedia = media && (/(url|logoLight|logoDark|favicon|poster|videoDesktop|videoMobile)$/i.test(key) || path.includes('teamMosaic') || path.includes('media'));
   return <div className="space-y-2"><label htmlFor={id} className="text-sm font-medium">{label}</label>
-    {isMedia ? <MediaField id={id} value={str} onChange={onChange} video={/videoDesktop|videoMobile/.test(key)}/> : str.length>100 || /body|text|content|intro|description|instructions|note/i.test(key) ? <Textarea id={id} rows={Math.min(16,Math.max(3,Math.ceil(str.length/100)))} value={str} onChange={e=>onChange(e.target.value)} /> : <Input id={id} value={str} onChange={e=>onChange(e.target.value)} />}
+    {isMedia ? <MediaField id={id} value={str} onChange={onChange} video={/videoDesktop|videoMobile/.test(key)}/> : isCmsFormattingField(section, path) ? <TextEditor id={id} label={label} value={str} onChange={onChange} inline={!/body|text|content|intro|description|instructions|note|quote|paragraph/i.test(key)} rows={3} /> : str.length>100 || /body|text|content|intro|description|instructions|note/i.test(key) ? <Textarea id={id} rows={Math.min(16,Math.max(3,Math.ceil(str.length/100)))} value={str} onChange={e=>onChange(e.target.value)} /> : <Input id={id} value={str} onChange={e=>onChange(e.target.value)} />}
   </div>;
 }

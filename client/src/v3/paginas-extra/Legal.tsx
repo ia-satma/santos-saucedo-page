@@ -1,3 +1,6 @@
+import { cmsTextLabel } from "@/components/editorial/CmsText";
+import { cmsPlainText, isCmsRichText } from "@shared/cmsText";
+import { CmsText } from "@/components/editorial/CmsText";
 /* Cuerpo de los avisos legales (Aviso de privacidad y Términos de uso) con el lenguaje de la demo v3:
    índice fijo a la izquierda (en el teléfono, plegable), el texto a una medida de lectura cómoda con sus
    títulos en la romana y, al final, la banda azul con el correo y el teléfono. Solo maquetación: el texto
@@ -25,6 +28,7 @@ const isLead = (line: string) => /[:：]\s*$/.test(line) && line.trim().length <
 // "• " pasan a una lista real con sangría francesa (al partirse, el texto queda alineado y no
 // bajo la viñeta). El resto conserva sus saltos de línea (direcciones, horarios).
 export function renderLegalText(text: string): ReactNode[] {
+  if (isCmsRichText(text)) return [<CmsText key="rich" text={text} />];
   return text.split(/\n{2,}/).map((block, blockIndex) => {
     const parts: ReactNode[] = [];
     const all = block.split("\n");
@@ -67,6 +71,7 @@ export function renderLegalText(text: string): ReactNode[] {
 
 /** «1. Introducción» → número y título por separado (el número va en versalitas, el título en la romana) */
 const splitTitle = (title: string) => {
+  if (isCmsRichText(title)) return { n: "", t: title };
   const m = /^(\d+)[.．]\s*(.+)$/.exec(title);
   return m ? { n: m[1], t: m[2] } : { n: "", t: title };
 };
@@ -147,9 +152,9 @@ export function LegalBody({
       <section className="px-legal">
         <div className="sh-wrap">
           <div className="px-legal__grid">
-            <nav className="px-legal__nav" aria-label={T.indiceLabel}>
+            <nav className="px-legal__nav" aria-label={cmsTextLabel(cmsPlainText(T.indiceLabel))}>
               <details ref={indiceRef} className="px-indice">
-                <summary><span className="sh-cap px-indice__k" {...attrs}>{T.indice}</span></summary>
+                <summary><span className="sh-cap px-indice__k" {...attrs}><CmsText text={T.indice} allowLinks={false} /></span></summary>
                 <ol className="px-indice__lista">
                   {sections.map((s) => {
                     const { n, t } = splitTitle(s.title);
@@ -158,7 +163,7 @@ export function LegalBody({
                       <li key={s.id}>
                         <a href={`#${id}`} className={actual === id ? "is-on" : undefined} aria-current={actual === id ? "true" : undefined} onClick={elegir}>
                           <span className="px-indice__n" aria-hidden={n ? undefined : true}>{n}</span>
-                          <span>{t}</span>
+                          <span><CmsText text={t} allowLinks={false} /></span>
                         </a>
                       </li>
                     );
@@ -180,7 +185,7 @@ export function LegalBody({
                   >
                     <h2 id={`${anchorPrefix}-${section.id}-h`} className="px-legal__h" data-testid={`text-section-title-${section.id}`}>
                       {n ? <span className="px-legal__n">{n}.</span> : null}
-                      <span>{t}</span>
+                      <span><CmsText text={t} allowLinks={false} /></span>
                     </h2>
                     <div className="px-legal__txt" data-testid={`text-section-content-${section.id}`}>
                       {renderLegalText(section.content)}
@@ -196,7 +201,7 @@ export function LegalBody({
       {/* Contacto: el correo y el teléfono en la romana, sobre la banda azul */}
       <section className="px-legal-contacto sobre-azul">
         <div className="sh-wrap px-legal-contacto__in">
-          <p className="px-legal-contacto__p">{contactText}</p>
+          <p className="px-legal-contacto__p"><CmsText text={contactText} /></p>
           <ul className="px-legal-contacto__datos">
             <li>
               <a href={`mailto:${email}`} data-testid={emailTestId}>{email}</a>

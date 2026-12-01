@@ -1,3 +1,4 @@
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Final de las páginas de prácticas: las cuatro prácticas y la página siguiente. Mismo marcado y clases
    que V3NextPage (client/src/v3/shared.tsx, la «sh-sigue» de la demo), con una diferencia: cada texto
    declara su idioma. En los ocho idiomas sin texto propio, «Siguiente» se muestra en inglés y lleva
@@ -34,20 +35,20 @@ export function SiguientePractica({
         {practices && practices.length ? (
           <div className="pd-sigue__fila">
             {allHref && practicesLabel ? (
-              <Link className="pd-sigue__todas" href={allHref} data-testid="link-back-to-practice-groups">{practicesLabel}</Link>
+              <Link className="pd-sigue__todas" href={allHref} data-testid="link-back-to-practice-groups">{cmsText(practicesLabel, false)}</Link>
             ) : null}
-            <ul className="sh-sigue__pr" aria-label={practicesLabel}>
+            <ul className="sh-sigue__pr" aria-label={cmsTextLabel(practicesLabel)}>
               {practices.map((p) => (
                 <li key={p.href}>
-                  <Link href={p.href} aria-current={p.href === current ? "page" : undefined}>{p.label}</Link>
+                  <Link href={p.href} aria-current={p.href === current ? "page" : undefined}>{cmsText(p.label, false)}</Link>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
         <Link className="sh-sigue__a" href={href}>
-          <span className="sh-sigue__k" id={`${id}-k`} {...labelAttrs}>{label}</span>
-          <span className="sh-sigue__t" {...titleAttrs}>{title}</span>
+          <span className="sh-sigue__k" id={`${id}-k`} {...labelAttrs}>{cmsText(label, false)}</span>
+          <span className="sh-sigue__t" {...titleAttrs}>{cmsText(title, false)}</span>
         </Link>
       </div>
     </nav>

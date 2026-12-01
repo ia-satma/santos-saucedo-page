@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { TextEditor } from "@/features/admin/TextEditor";
 import { ConfigFields } from "@/features/site-config/ConfigFields";
@@ -387,7 +388,7 @@ export default function AdminTeamForm() {
   };
 
   const generateSlug = () => {
-    const name = form.getValues("name");
+    const name = cmsPlainText(form.getValues("name"));
     if (name) {
       const slug = name
         .toLowerCase()
@@ -400,7 +401,7 @@ export default function AdminTeamForm() {
   };
 
   const getInitials = (name: string) => {
-    return name
+    return cmsPlainText(name)
       .split(" ")
       .map((n) => n[0])
       .join("")
@@ -591,26 +592,13 @@ export default function AdminTeamForm() {
                               name="name"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-[#1D1D1B] font-medium flex items-center gap-2">
+                                  <FormLabel htmlFor="team-name" className="text-[#1D1D1B] font-medium flex items-center gap-2">
                                     {t.name}
                                     <Badge variant="destructive" className="rounded-none text-[10px] px-1.5 py-0">
                                       {t.requiredField}
                                     </Badge>
                                   </FormLabel>
-                                  <FormControl>
-                                    <Input
-                                      {...field}
-                                      className="rounded-none border-[#D9D8D7] focus:border-ss-marino focus:ring-ss-marino"
-                                      placeholder="María García López"
-                                      onBlur={() => {
-                                        field.onBlur();
-                                        if (!form.getValues("slug")) {
-                                          generateSlug();
-                                        }
-                                      }}
-                                      data-testid="input-name"
-                                    />
-                                  </FormControl>
+                                  <TextEditor id="team-name" label={t.name} value={field.value || ""} onChange={field.onChange} placeholder="María García López" inline onBlur={() => { field.onBlur(); if (!form.getValues("slug")) generateSlug(); }} />
                                   <FormDescription className="text-[#878A8E] text-xs">
                                     {t.nameHint}
                                   </FormDescription>
@@ -653,21 +641,14 @@ export default function AdminTeamForm() {
                               name="title"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-[#1D1D1B] font-medium flex items-center gap-2">
+                                  <FormLabel htmlFor="team-title" className="text-[#1D1D1B] font-medium flex items-center gap-2">
                                     <Globe className="w-4 h-4 text-[#878A8E]" />
                                     {t.title}
                                     <Badge variant="destructive" className="rounded-none text-[10px] px-1.5 py-0">
                                       {t.requiredField}
                                     </Badge>
                                   </FormLabel>
-                                  <FormControl>
-                                    <Input 
-                                      {...field} 
-                                      className="rounded-none border-[#D9D8D7] focus:border-ss-marino focus:ring-ss-marino"
-                                      placeholder="Partner - Corporate & M&A"
-                                      data-testid="input-title" 
-                                    />
-                                  </FormControl>
+                                  <TextEditor id="team-title" label={t.title} value={field.value || ""} onChange={field.onChange} placeholder="Partner - Corporate & M&A" inline onBlur={field.onBlur} />
                                   <FormDescription className="text-[#878A8E] text-xs">
                                     {t.titleHint}
                                   </FormDescription>
@@ -680,21 +661,14 @@ export default function AdminTeamForm() {
                               name="titleEs"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-[#1D1D1B] font-medium flex items-center gap-2">
+                                  <FormLabel htmlFor="team-titleEs" className="text-[#1D1D1B] font-medium flex items-center gap-2">
                                     <Globe className="w-4 h-4 text-[#878A8E]" />
                                     {t.titleEs}
                                     <Badge variant="destructive" className="rounded-none text-[10px] px-1.5 py-0">
                                       {t.requiredField}
                                     </Badge>
                                   </FormLabel>
-                                  <FormControl>
-                                    <Input 
-                                      {...field} 
-                                      className="rounded-none border-[#D9D8D7] focus:border-ss-marino focus:ring-ss-marino"
-                                      placeholder="Socio - Corporativo & Fusiones"
-                                      data-testid="input-title-es" 
-                                    />
-                                  </FormControl>
+                                  <TextEditor id="team-titleEs" label={t.titleEs} value={field.value || ""} onChange={field.onChange} placeholder="Socio - Corporativo & Fusiones" inline onBlur={field.onBlur} />
                                   <FormMessage />
                                 </FormItem>
                               )}
@@ -707,14 +681,14 @@ export default function AdminTeamForm() {
                               name="role"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-[#1D1D1B] font-medium flex items-center gap-2">
+                                  <FormLabel htmlFor="team-role" className="text-[#1D1D1B] font-medium flex items-center gap-2">
                                     <Briefcase className="w-4 h-4 text-[#878A8E]" />
                                     {t.role}
                                     <Badge variant="destructive" className="rounded-none text-[10px] px-1.5 py-0">
                                       {t.requiredField}
                                     </Badge>
                                   </FormLabel>
-                                  <FormControl><Input {...field} placeholder="Labor law" data-testid="input-role"/></FormControl>
+                                  <TextEditor id="team-role" label={t.role} value={field.value || ""} onChange={field.onChange} placeholder="Labor law" inline onBlur={field.onBlur} />
                                   <FormMessage />
                                 </FormItem>
                               )}
@@ -724,14 +698,14 @@ export default function AdminTeamForm() {
                               name="roleEs"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="text-[#1D1D1B] font-medium flex items-center gap-2">
+                                  <FormLabel htmlFor="team-roleEs" className="text-[#1D1D1B] font-medium flex items-center gap-2">
                                     <Briefcase className="w-4 h-4 text-[#878A8E]" />
                                     {t.roleEs}
                                     <Badge variant="destructive" className="rounded-none text-[10px] px-1.5 py-0">
                                       {t.requiredField}
                                     </Badge>
                                   </FormLabel>
-                                  <FormControl><Input {...field} placeholder="Derecho laboral" data-testid="input-roleEs"/></FormControl>
+                                  <TextEditor id="team-roleEs" label={t.roleEs} value={field.value || ""} onChange={field.onChange} placeholder="Derecho laboral" inline onBlur={field.onBlur} />
                                   <FormMessage />
                                 </FormItem>
                               )}
@@ -910,7 +884,7 @@ export default function AdminTeamForm() {
                             )}
                           />
 
-<fieldset className="border p-4 mb-5"><legend className="font-medium px-1">Prácticas relacionadas</legend><p className="text-xs text-muted-foreground mb-4">Los vínculos se reflejan en la ficha del profesional y en el equipo de cada práctica.</p>{practices.isError&&<p role="alert">No se pudieron cargar las prácticas.</p>}<div className="space-y-3">{practices.data?.map(group=><label key={group.id} className="flex items-center gap-3 text-sm"><input type="checkbox" checked={form.watch("practiceGroupIds").includes(group.id)} onChange={e=>form.setValue("practiceGroupIds",e.target.checked?[...form.getValues("practiceGroupIds"),group.id]:form.getValues("practiceGroupIds").filter(id=>id!==group.id),{shouldDirty:true})}/>{group.nameEs}{group.published===false?" · Oculta":""}</label>)}</div></fieldset>
+<fieldset className="border p-4 mb-5"><legend className="font-medium px-1">Prácticas relacionadas</legend><p className="text-xs text-muted-foreground mb-4">Los vínculos se reflejan en la ficha del profesional y en el equipo de cada práctica.</p>{practices.isError&&<p role="alert">No se pudieron cargar las prácticas.</p>}<div className="space-y-3">{practices.data?.map(group=><label key={group.id} className="flex items-center gap-3 text-sm"><input type="checkbox" checked={form.watch("practiceGroupIds").includes(group.id)} onChange={e=>form.setValue("practiceGroupIds",e.target.checked?[...form.getValues("practiceGroupIds"),group.id]:form.getValues("practiceGroupIds").filter(id=>id!==group.id),{shouldDirty:true})}/>{cmsPlainText(group.nameEs)}{group.published===false?" · Oculta":""}</label>)}</div></fieldset>
 <details className="border p-4"><summary className="cursor-pointer font-medium">Formación</summary><div className="mt-4 space-y-4"><ConfigFields path={["education"]} value={form.watch("education") as CmsValue} onChange={value=>form.setValue("education",value as any[],{shouldDirty:true})}/>{form.watch("education").length===0&&<Button type="button" variant="outline" size="sm" onClick={()=>form.setValue("education",[{"school": "", "schoolEs": "", "degree": "", "degreeEs": "", "year": ""}],{shouldDirty:true})}>Añadir formación</Button>}</div></details>
 <details className="border p-4"><summary className="cursor-pointer font-medium">Admisiones</summary><div className="mt-4 space-y-4"><ConfigFields path={["barAdmissions"]} value={form.watch("barAdmissions") as CmsValue} onChange={value=>form.setValue("barAdmissions",value as any[],{shouldDirty:true})}/>{form.watch("barAdmissions").length===0&&<Button type="button" variant="outline" size="sm" onClick={()=>form.setValue("barAdmissions",[{"jurisdiction": "", "jurisdictionEs": "", "year": ""}],{shouldDirty:true})}>Añadir admisiones</Button>}</div></details>
 <details className="border p-4"><summary className="cursor-pointer font-medium">Idiomas</summary><div className="mt-4 space-y-4"><ConfigFields path={["languages"]} value={form.watch("languages") as CmsValue} onChange={value=>form.setValue("languages",value as any[],{shouldDirty:true})}/>{form.watch("languages").length===0&&<Button type="button" variant="outline" size="sm" onClick={()=>form.setValue("languages",[""],{shouldDirty:true})}>Añadir idiomas</Button>}</div></details>
@@ -1027,19 +1001,19 @@ export default function AdminTeamForm() {
                   {/* Profile Preview */}
                   <div className="p-6 text-center border-b border-[#D9D8D7]">
                     <Avatar className="w-28 h-28 mx-auto mb-4 rounded-none">
-                      <AvatarImage src={imageUrl || undefined} alt={name} className="object-cover" />
+                      <AvatarImage src={imageUrl || undefined} alt={cmsPlainText(name)} className="object-cover" />
                       <AvatarFallback className="rounded-none bg-ss-marino text-white text-2xl font-bold">
                         {name ? getInitials(name) : <User className="w-10 h-10" />}
                       </AvatarFallback>
                     </Avatar>
                     <h3 className="text-xl font-bold text-[#1D1D1B] mb-1">
-                      {watchedValues.name || (language === "es" ? "Nombre del Abogado" : "Lawyer Name")}
+                      {cmsPlainText(watchedValues.name || (language === "es" ? "Nombre del Abogado" : "Lawyer Name"))}
                     </h3>
                     <p className="text-ss-marino font-medium mb-1">
-                      {language === "es" ? watchedValues.titleEs : watchedValues.title}
+                      {cmsPlainText(language === "es" ? watchedValues.titleEs : watchedValues.title)}
                     </p>
                     <p className="text-[#878A8E] text-sm">
-                      {language === "es" ? watchedValues.roleEs : watchedValues.role}
+                      {cmsPlainText(language === "es" ? watchedValues.roleEs : watchedValues.role)}
                     </p>
                     
                     {watchedValues.isPartner && (

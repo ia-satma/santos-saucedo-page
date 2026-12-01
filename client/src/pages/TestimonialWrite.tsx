@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/editorial/CmsText";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -89,7 +90,7 @@ export default function TestimonialWrite() {
   const field = (key: Exclude<Field, "consent" | "quote">, label: string, autoComplete: string) => (
     <div className="sh-campo">
       <label htmlFor={`testimonial-${key}`}>
-        {label}
+        <CmsText text={label} allowLinks={false} />
         <span className="sh-req" aria-hidden="true"> *</span>
       </label>
       <input
@@ -105,7 +106,7 @@ export default function TestimonialWrite() {
       />
       {errors[key] && (
         <p id={`testimonial-${key}-error`} className="sh-error">
-          {errors[key]}
+          <CmsText text={errors[key] || ""} />
         </p>
       )}
     </div>
@@ -113,12 +114,12 @@ export default function TestimonialWrite() {
 
   const googleLine = googleReviewsUrl ? (
     <p className="px-google" data-testid="text-google-review-invite">
-      {f.googleBefore}
+      <CmsText text={f.googleBefore} />
       <a href={googleReviewsUrl} target="_blank" rel="noopener noreferrer">
-        {f.googleLink}
+        <CmsText text={f.googleLink} allowLinks={false} />
         <span className="sr-only">{` ${t.newTab}`}</span>
       </a>
-      {f.googleAfter}
+      <CmsText text={f.googleAfter} />
     </p>
   ) : null;
 
@@ -133,19 +134,19 @@ export default function TestimonialWrite() {
         <section className={`sh-contacto px-escribir${solo ? " px-escribir--solo" : ""}`} aria-labelledby="px-escribir-h" data-testid="section-testimonial-write-hero">
           <div className="sh-wrap sh-contacto__grid">
             <div className="sh-contacto__datos">
-              <p className="sh-cap px-escribir__k">{t.title}</p>
+              <p className="sh-cap px-escribir__k"><CmsText text={t.title} /></p>
               <h1 id="px-escribir-h" className="sh-h2" data-testid="text-testimonial-write-title">
-                {state === "invalid" ? f.invalidTitle : f.title}
+                <CmsText text={state === "invalid" ? f.invalidTitle : f.title} />
               </h1>
               {/* Tras enviar, el agradecimiento va en el panel; aquí no se repite */}
-              {(state === "valid" || state === "checking") && <p className="px-escribir__p">{f.intro}</p>}
+              {(state === "valid" || state === "checking") && <p className="px-escribir__p"><CmsText text={f.intro} /></p>}
 
               {state === "invalid" && (
                 <div role="status" className="px-escribir__invalido" data-testid="text-invite-invalid">
-                  <p className="px-escribir__cuerpo">{f.invalidBody}</p>
+                  <p className="px-escribir__cuerpo"><CmsText text={f.invalidBody} /></p>
                   <p className="px-escribir__volver">
                     <Link href="/testimonios" className="sh-mas">
-                      {t.title} <Flecha />
+                      <CmsText text={t.title} allowLinks={false} /> <Flecha />
                     </Link>
                   </p>
                 </div>
@@ -154,13 +155,13 @@ export default function TestimonialWrite() {
 
             {state === "checking" && (
               <div className="sh-form px-form">
-                <p role="status" className="px-estado">{f.checking}</p>
+                <p role="status" className="px-estado"><CmsText text={f.checking} /></p>
               </div>
             )}
 
             {state === "sent" && (
               <div className="sh-form px-form" role="status" data-testid="text-testimonial-sent">
-                <p className="sh-form__ok">{f.success}</p>
+                <p className="sh-form__ok"><CmsText text={f.success} /></p>
                 {googleLine}
               </div>
             )}
@@ -175,7 +176,7 @@ export default function TestimonialWrite() {
                   </div>
                   <div className="sh-campo">
                     <label htmlFor="testimonial-quote">
-                      {f.quote}
+                      <CmsText text={f.quote} allowLinks={false} />
                       <span className="sh-req" aria-hidden="true"> *</span>
                     </label>
                     <textarea
@@ -191,9 +192,9 @@ export default function TestimonialWrite() {
                     />
                     <p id="testimonial-quote-count" className="px-cuenta" aria-live="polite">
                       {errors.quote ? (
-                        <span className="sh-error">{errors.quote}</span>
+                        <span className="sh-error"><CmsText text={errors.quote} /></span>
                       ) : (
-                        fill(f.count, { n: values.quote.length, max: TESTIMONIAL_QUOTE_MAX })
+                        <CmsText text={fill(f.count, { n: values.quote.length, max: TESTIMONIAL_QUOTE_MAX })} />
                       )}
                     </p>
                   </div>
@@ -212,9 +213,9 @@ export default function TestimonialWrite() {
                           aria-describedby={errors.consent ? "testimonial-consent-error" : undefined}
                           data-testid="checkbox-testimonial-consent"
                         />
-                        <span>{f.consent}</span>
+                        <span><CmsText text={f.consent} allowLinks={false} /></span>
                       </label>
-                      {errors.consent && <p id="testimonial-consent-error" className="sh-error px-check-err">{errors.consent}</p>}
+                      {errors.consent && <p id="testimonial-consent-error" className="sh-error px-check-err"><CmsText text={errors.consent} /></p>}
                     </div>
                     <label className="sh-check">
                       <input
@@ -224,14 +225,14 @@ export default function TestimonialWrite() {
                         onChange={(e) => setShowCompany(e.target.checked)}
                         data-testid="checkbox-testimonial-show-company"
                       />
-                      <span>{f.showCompany}</span>
+                      <span><CmsText text={f.showCompany} allowLinks={false} /></span>
                     </label>
                     <p className="px-aviso">
-                      {f.privacyBefore}
+                      <CmsText text={f.privacyBefore} />
                       <Link href="/privacy-policy" data-testid="link-testimonial-privacy">
-                        {f.privacyLink}
+                        <CmsText text={f.privacyLink} allowLinks={false} />
                       </Link>
-                      {f.privacyAfter}
+                      <CmsText text={f.privacyAfter} />
                     </p>
                   </div>
 
@@ -248,12 +249,12 @@ export default function TestimonialWrite() {
 
                   {formError && (
                     <p role="alert" className="sh-error" data-testid="text-testimonial-error">
-                      {formError}
+                      <CmsText text={formError} />
                     </p>
                   )}
                   <div className="sh-form__acciones">
                     <button type="submit" className="sh-btn" disabled={busy} data-testid="button-submit-testimonial">
-                      {busy ? f.sending : f.submit}
+                      <CmsText text={busy ? f.sending : f.submit} allowLinks={false} />
                     </button>
                   </div>
                 </div>

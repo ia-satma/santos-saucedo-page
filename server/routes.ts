@@ -1,3 +1,4 @@
+import { cmsPlainText } from "@shared/cmsText";
 import { siteLink } from "@shared/siteControls";
 import { registerCareerApplications } from "./routes/careerApplications";
 import { registerTestimonials } from "./routes/testimonials";
@@ -1020,7 +1021,7 @@ export async function registerRoutes(
   app.get("/api/search", async (req, res) => {
     try {
       // Sin acentos ni mayúsculas en ambos lados: "Rodriguez" encuentra "Rodríguez"
-      const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const fold = (text: string) => cmsPlainText(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const query = fold(req.query.q as string || '').trim();
       if (!query || query.length < 2) {
         return res.json({ team: [], practiceGroups: [], industryGroups: [], news: [] });

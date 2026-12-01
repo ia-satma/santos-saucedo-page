@@ -1,3 +1,5 @@
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 // Nota del Monitor Laboral (/news/:slug) con el diseño de la demo v3 (aprobada el 5-11-2026): cabecera en
 // la piedra con la vuelta al Monitor, el titular, la fecha y los autores y, al lado, la foto de la nota a
 // color; el texto en su columna de lectura con compartir y el documento a la izquierda; los autores, «Más del
@@ -88,18 +90,18 @@ function AuthorCard({
     <Link href={`/team/${author.slug}`} className="ps-autor" data-testid={`card-author-${author.slug}`}>
       <span className="ps-autor__foto" data-testid={`avatar-author-${author.slug}`}>
         {author.imageUrl && !photoFailed ? (
-          <img src={author.imageUrl} alt={author.name} loading="lazy" decoding="async" onError={() => setPhotoFailed(true)} />
+          <img src={author.imageUrl} alt={cmsTextLabel(author.name)} loading="lazy" decoding="async" onError={() => setPhotoFailed(true)} />
         ) : (
-          <span className="ps-autor__ini" aria-hidden="true">{getInitials(author.name)}</span>
+          <span className="ps-autor__ini" aria-hidden="true">{cmsText(getInitials(author.name), false)}</span>
         )}
       </span>
       <span className="ps-autor__txt">
-        <h3 className="ps-autor__n" data-testid={`text-author-name-${author.slug}`}>{author.name}</h3>
+        <h3 className="ps-autor__n" data-testid={`text-author-name-${author.slug}`}>{cmsText(author.name, false)}</h3>
         <span className="ps-k ps-autor__c" data-testid={`text-author-title-${author.slug}`}>
-          {displayTitle}
+          {cmsText(displayTitle, false)}
           {isTranslating && <Loader2 className="ms-2 inline-block h-3 w-3 animate-spin" aria-hidden="true" />}
         </span>
-        <span className="ps-autor__bio" data-testid={`text-author-bio-${author.slug}`}>{truncateBio(displayBio)}</span>
+        <span className="ps-autor__bio" data-testid={`text-author-bio-${author.slug}`}>{cmsText(truncateBio(displayBio), false)}</span>
       </span>
     </Link>
   );
@@ -315,11 +317,12 @@ export default function NewsDetail() {
   };
 
   const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+    return cmsPlainText(name).split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   };
 
   const truncateBio = (bio: string | null | undefined, maxLength: number = 150) => {
     if (!bio) return '';
+    bio = cmsPlainText(bio);
     if (bio.length <= maxLength) return bio;
     return bio.slice(0, maxLength).trim() + '…';
   };
@@ -341,9 +344,9 @@ export default function NewsDetail() {
             <section className="sh-pp ps-error" data-testid="section-not-found-hero">
               <div className="sh-wrap ps-error__in">
                 <p className="ps-k">Error 404</p>
-                <h1 className="sh-h1" data-testid="text-error-title">{t.errorMessage}</h1>
+                <h1 className="sh-h1" data-testid="text-error-title">{cmsText(t.errorMessage)}</h1>
                 {/* Enlace del router (respeta la base de GitHub Pages), con el marco de la demo */}
-                <Link href="/news" className="sh-boton" data-testid="button-back-to-news">{newsLabel}</Link>
+                <Link href="/news" className="sh-boton" data-testid="button-back-to-news">{cmsText(newsLabel, false)}</Link>
               </div>
             </section>
           </div>
@@ -460,11 +463,11 @@ export default function NewsDetail() {
                 {/* Al listado del Monitor (/news) con el router: respeta la base de GitHub Pages */}
                 <Link href="/news" className="ps-volver" data-testid="link-back-to-news">
                   <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
-                  {newsLabel}
+                  {cmsText(newsLabel, false)}
                 </Link>
                 <h1 id="art-h" className="ps-art__h" tabIndex={-1} data-testid="text-news-title" lang={titleIsSource ? "en" : undefined}>
                   {/* Titular de origen de inmediato; la traducción lo sustituye solo si llega */}
-                  {titleIsSource ? <bdi lang="en" dir="ltr">{displayTitle}</bdi> : displayTitle}
+                  {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(displayTitle)}</bdi> : displayTitle}
                 </h1>
                 {/* Fecha bajo el titular, como en prensa; si la nota tiene autores capturados, sus
                     nombres (con enlace a su ficha) en la misma línea. Sin autor, ningún nombre. */}
@@ -476,13 +479,13 @@ export default function NewsDetail() {
                         dateTime={new Date(newsArticle.date).toISOString()}
                         data-testid="text-news-date"
                       >
-                        {formatDate(newsArticle.date)}
+                        {cmsText(formatDate(newsArticle.date))}
                       </time>
                     )}
                     {relatedAuthors?.map((author, i) => (
                       <span key={author.id} data-testid={`text-news-byline-${author.slug}`}>
                         {(i > 0 || newsArticle?.date) && <span aria-hidden="true">· </span>}
-                        <Link href={`/team/${author.slug}`} className="inline-link">{author.name}</Link>
+                        <Link href={`/team/${author.slug}`} className="inline-link">{cmsText(author.name, false)}</Link>
                       </span>
                     ))}
                   </p>
@@ -546,9 +549,9 @@ export default function NewsDetail() {
                       al pie ("Fuente: El Economista"), con enlace al medio en otra pestaña. */}
                   {newsArticle?.sourceUrl && (
                     <p className="ps-art__fuente" data-testid="text-news-source">
-                      {t.source}:{" "}
+                      {cmsText(t.source)}:{cmsText(" ")}
                       <a href={newsArticle.sourceUrl} target="_blank" rel="noopener noreferrer" data-testid="link-news-source">
-                        {sourceLabel(newsArticle.sourceName, newsArticle.sourceUrl)}
+                        {cmsText(sourceLabel(newsArticle.sourceName, newsArticle.sourceUrl), false)}
                       </a>
                     </p>
                   )}
@@ -566,22 +569,22 @@ export default function NewsDetail() {
                         data-testid="link-news-document"
                       >
                         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5.5 2.5h6l3.5 3.5v11.5h-9.5z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /><path d="M11.5 2.5V6H15M7.5 10.5h5M7.5 13.5h5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
-                        {documentLabel}
+                        {cmsText(documentLabel, false)}
                       </a>
                     </div>
                   )}
                   {/* Compartir: filas de texto (Copiar enlace · WhatsApp · Correo), sin contadores */}
                   <div className="ps-compartir" role="group" aria-labelledby="news-share-label" data-testid="section-share">
-                    <p id="news-share-label" className="ps-k">{t.share}</p>
+                    <p id="news-share-label" className="ps-k">{cmsText(t.share)}</p>
                     <ul className="ps-compartir__lista">
                       <li>
-                        <button type="button" onClick={handleCopyLink} data-testid="button-share-copy-link">{t.copyLink}<Flecha /></button>
+                        <button type="button" onClick={handleCopyLink} data-testid="button-share-copy-link">{cmsText(t.copyLink, false)}<Flecha /></button>
                       </li>
                       <li>
                         <button type="button" onClick={() => handleShare("whatsapp")} data-testid="button-share-whatsapp">WhatsApp<Flecha /></button>
                       </li>
                       <li>
-                        <button type="button" onClick={() => handleShare("email")} data-testid="button-share-email">{t.shareEmail}<Flecha /></button>
+                        <button type="button" onClick={() => handleShare("email")} data-testid="button-share-email">{cmsText(t.shareEmail, false)}<Flecha /></button>
                       </li>
                     </ul>
                   </div>
@@ -595,7 +598,7 @@ export default function NewsDetail() {
               <div className="sh-wrap">
                 <div className="ps-autores__in">
                   <h2 id="art-autores-h" className="sh-h2" data-testid="text-authors-title">
-                    {relatedAuthors.length === 1 ? t.aboutTheAuthor : t.aboutTheAuthors}
+                    {cmsText(relatedAuthors.length === 1 ? t.aboutTheAuthor : t.aboutTheAuthors)}
                   </h2>
                   <ul className="ps-autores__lista">
                     {relatedAuthors.map((author) => (
@@ -614,7 +617,7 @@ export default function NewsDetail() {
             <section className="ps-rel" aria-labelledby="art-rel-h" data-testid="section-related-news">
               <div className="sh-wrap">
                 <div className="ps-rel__cab">
-                  <h2 id="art-rel-h" className="sh-h2" data-testid="text-related-news-title">{t.relatedNews}</h2>
+                  <h2 id="art-rel-h" className="sh-h2" data-testid="text-related-news-title">{cmsText(t.relatedNews)}</h2>
                 </div>
                 <MonitorNotas
                   limit={3}
