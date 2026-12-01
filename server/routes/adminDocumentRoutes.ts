@@ -97,7 +97,10 @@ async function saveDocument(raw: unknown, actorId: string | null, current?: Gene
     const { extractText } = await import("../services/documentText");
     const parts: string[] = [];
     for (const document of documents) {
-      const extracted = await extractText(await hydratePresentationInput(document.url), document.name, { rejectOverLimit: true });
+      const file = await hydratePresentationInput(document.url).catch(() => {
+        throw new DocumentError(422, "No se pudo recuperar un documento adjunto. Vuelve a subirlo.");
+      });
+      const extracted = await extractText(file, document.name, { rejectOverLimit: true, maxChars: 200_000 });
       if (!extracted.ok) {
         throw new DocumentError(422, extracted.note || "No se pudo extraer el texto del archivo.");
       }

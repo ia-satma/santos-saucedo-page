@@ -6,9 +6,8 @@ import JSZip from 'jszip';
 
 // Extracción de texto de documentos subidos como insumo del generador de presentaciones.
 // Todo JS puro (sin LibreOffice/Chromium): pdf-parse (.pdf), mammoth (.docx), jszip (.pptx),
-// lectura directa (.tex/.txt/.md). Los binarios legados .doc/.ppt NO se parsean sin
-// LibreOffice, así que se aceptan pero se devuelve ok:false con un aviso claro para que la UI
-// pida convertirlos a .docx/.pptx — el resto de la generación continúa con los demás insumos.
+// lectura directa (.tex/.txt/.md). Los binarios legados .doc/.ppt requieren conversión
+// a .docx/.pptx. Se conserva el aviso para referencias anteriores.
 
 export interface ExtractedDoc {
   name: string;   // nombre original del archivo (para mostrar en el reporte)
@@ -29,7 +28,7 @@ const cleanText = (text: string) => (text || '').replace(/\r\n/g, '\n').replace(
 async function extractPdf(filePath: string): Promise<string> {
   const parser = new PDFParse({ data: new Uint8Array(await fs.promises.readFile(filePath)) });
   try {
-    const result = await parser.getText();
+    const result = await parser.getText({ pageJoiner: "\n\n" });
     return result?.text || '';
   } finally {
     await parser.destroy();
@@ -78,7 +77,8 @@ function stripLatex(raw: string): string {
   return raw
     .replace(/(^|[^\\])%.*$/gm, '$1')             // comentarios (% no escapado)
     .replace(/\\(begin|end)\{[^}]*\}/g, ' ')      // \begin{...}/\end{...}
-    .replace(/\\[a-zA-Z]+\*?(\[[^\]]*\])?(\{[^}]*\})?/g, ' ') // \comando[opt]{arg}
+    .replace(/\\(?:documentclass|usepackage|includegraphics|bibliography|bibliographystyle|label)\*?(?:\[[^\]]*\])?\{[^}]*\}/g, ' ')
+    .replace(/\\[a-zA-Z]+\*?(\[[^\]]*\])?/g, ' ') // Conserva el texto de los argumentos.
     .replace(/[{}]/g, ' ')
     .replace(/\$[^$]*\$/g, ' ')                    // matemáticas inline
     .replace(/[ \t]+/g, ' ')

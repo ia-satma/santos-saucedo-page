@@ -615,7 +615,7 @@ export default function AdminSocial() {
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">Información de referencia <span className="font-normal text-muted-foreground">(opcional)</span></p>
-            <DocumentUpload docs={documents} onChange={setDocuments} onUploadingChange={setUploadingDocuments} maxTotalMb={200} />
+            <DocumentUpload docs={documents} onChange={setDocuments} onUploadingChange={setUploadingDocuments} maxTotalMb={200} disabled={generate.isPending} />
           </div>
         </div>
 

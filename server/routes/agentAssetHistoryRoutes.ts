@@ -263,10 +263,21 @@ export function registerAgentAssetHistoryRoutes(app: Express): void {
         return res.status(400).json({ error: "El contenido del documento no coincide con un formato permitido." });
       }
       await scanFileForMalware(req.file.path);
+      const { extractText } = await import("../services/documentText");
+      const extracted = await extractText(req.file.path, req.file.originalname, {
+        rejectOverLimit: true,
+        maxChars: MAX_EDITORIAL_SOURCE_CHARACTERS,
+      });
+      if (!extracted.ok) {
+        await removeUploadQuietly(req.file.path);
+        return res.status(422).json({ error: extracted.note || "El documento no contiene texto legible." });
+      }
       await persistPresentationInput(req.file.path);
+      const originalName = path.basename(req.file.originalname).replace(/[\u0000-\u001f\u007f]/g, "");
+      const extension = path.extname(originalName);
       res.json({
         url: `private:presentations/${req.file.filename}`,
-        name: path.basename(req.file.originalname).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 180),
+        name: originalName.slice(0, -extension.length).slice(0, 180 - extension.length) + extension,
       });
     } catch {
       await removeUploadQuietly(req.file.path);

@@ -157,7 +157,10 @@ try {
   assert.equal((await fetch(base + prefix)).status, 401);
   assert.equal((await call(prefix, "GET", undefined, viewer)).status, 403);
   const form = new FormData();
-  form.append("file", new Blob(["INSUMO de prueba para el membrete."], { type: "text/plain" }), "insumo.txt");
+  const inputEnd = "FIN DEL DOCUMENTO ADJUNTO";
+  const inputText = "INSUMO de prueba para el membrete.\n" + "Texto de referencia. ".repeat(2100) + inputEnd;
+  assert(inputText.length > 40_000, "Attachments above the former extraction limit remain readable");
+  form.append("file", new Blob([inputText], { type: "text/plain" }), "insumo.txt");
   const uploadResponse = await fetch(`${base}/api/admin/presentations/upload`, {
     method: "POST", body: form, headers: { Authorization: `Bearer ${editor}` },
   });
@@ -186,7 +189,7 @@ try {
   assert.equal((await fetch(`${base}/media/public/media/document-${initial.id}.pdf`)).status, 404);
   assert.equal((await call(`${prefix}/${initial.id}`, "PATCH", { ...invalidTemplate, template: "desconocida" })).status, 400);
   assert.equal((await call(`${prefix}/${initial.id}`, "PATCH", { ...invalidTemplate, template: null })).status, 400);
-  const firstFiles = await verifyExport(call, initial, [lastLine, "INSUMO de prueba"], true);
+  const firstFiles = await verifyExport(call, initial, [lastLine, "INSUMO de prueba", inputEnd], true);
 
   const attempts = await Promise.all([
     call(`${prefix}/${initial.id}`, "PATCH", { title: "Revisión A", sourceText: "Nueva versión A", mode: "preserve" }),

@@ -11,23 +11,19 @@ export interface UploadedDoc {
 const MAX_DOCUMENTS = 20;
 const MAX_DOCUMENT_MB = 100;
 
-/**
- * Subida de documentos de insumo para el Generador de Presentaciones. Permite elegir varios
- * archivos (.pdf/.docx/.pptx/.tex/.txt/.md); cada uno se sube a
- * /api/admin/presentations/upload y se acumula como {url, name}. El servidor extrae el texto
- * al generar la presentación. Los .doc/.ppt binarios legados se aceptan pero el servidor pedirá
- * convertirlos a .docx/.pptx.
- */
+// Cargador privado compartido por presentaciones, posts, carruseles y membretes.
 export function DocumentUpload({
   docs,
   onChange,
   onUploadingChange,
   maxTotalMb,
+  disabled = false,
 }: {
   docs: UploadedDoc[];
   onChange: (docs: UploadedDoc[]) => void;
   onUploadingChange?: (uploading: boolean) => void;
   maxTotalMb?: number;
+  disabled?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const uploadedSizes = useRef(new Map<string, number>());
@@ -51,6 +47,11 @@ export function DocumentUpload({
       }
       for (let index = 0; index < candidates.length; index++) {
         const file = candidates[index];
+        const extension = file.name.split(".").at(-1)?.toLowerCase();
+        if (extension === "doc" || extension === "ppt") {
+          setError(`Guarda "${file.name}" como ${extension === "doc" ? "DOCX" : "PPTX"} y vuelve a subirlo.`);
+          continue;
+        }
         if (file.size > MAX_DOCUMENT_MB * 1024 * 1024) {
           setError(`"${file.name}" supera el máximo seguro de ${MAX_DOCUMENT_MB} MB por archivo.`);
           continue;
@@ -59,7 +60,7 @@ export function DocumentUpload({
           setError(`"${file.name}" supera el máximo de ${maxTotalMb} MB para el conjunto.`);
           continue;
         }
-        setUploadStatus(`Subiendo ${index + 1} de ${candidates.length}: ${file.name}`);
+        setUploadStatus(`Subiendo y comprobando ${index + 1} de ${candidates.length}: ${file.name}`);
         const fd = new FormData();
         fd.append("file", file);
         const res = await fetch("/api/admin/presentations/upload", {
@@ -78,15 +79,14 @@ export function DocumentUpload({
           continue;
         }
         const data = await res.json();
-        if (data?.url) {
-          next.push({ url: data.url, name: data.name || file.name });
-          uploadedSizes.current.set(data.url, file.size);
-          totalBytes += file.size;
-        }
+        if (!data?.url) throw new Error("La carga no devolvió una referencia de archivo.");
+        next.push({ url: data.url, name: data.name || file.name });
+        uploadedSizes.current.set(data.url, file.size);
+        totalBytes += file.size;
+        onChange([...next]);
       }
-      onChange(next);
     } catch {
-      setError("Error al subir los documentos.");
+      setError("La carga se interrumpió. Los documentos que ya aparecen en la lista se conservan. Vuelve a seleccionar los archivos pendientes.");
     } finally {
       setUploading(false);
       onUploadingChange?.(false);
@@ -108,6 +108,7 @@ export function DocumentUpload({
         multiple
         accept=".pdf,.docx,.pptx,.doc,.ppt,.tex,.txt,.md"
         className="hidden"
+        disabled={disabled || uploading}
         onChange={(e) => e.target.files && e.target.files.length > 0 && uploadFiles(e.target.files)}
         data-testid="input-presentation-docs"
       />
@@ -115,16 +116,17 @@ export function DocumentUpload({
         type="button"
         variant="outline"
         onClick={() => inputRef.current?.click()}
-        disabled={uploading}
+        disabled={disabled || uploading || docs.length >= MAX_DOCUMENTS}
         data-testid="button-upload-docs"
       >
         {uploading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
         Subir documentos
       </Button>
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
       {uploadStatus && <p className="text-xs text-muted-foreground" aria-live="polite">{uploadStatus}</p>}
       <p className="text-xs text-muted-foreground">Hasta {MAX_DOCUMENTS} archivos, {MAX_DOCUMENT_MB} MB por archivo{maxTotalMb ? ` y ${maxTotalMb} MB en total` : ""}.</p>
+      <p className="text-xs text-muted-foreground">PDF con texto, Word DOCX, PowerPoint PPTX, TXT, MD o TEX. Los archivos se comprueban antes de añadirlos a la lista.</p>
 
       {docs.length > 0 && (
         <ul className="space-y-1">
@@ -136,6 +138,7 @@ export function DocumentUpload({
               </span>
               <button
                 type="button"
+                disabled={disabled || uploading}
                 onClick={() => remove(d.url)}
                 aria-label={`Quitar ${d.name}`}
                 className="text-muted-foreground hover:text-red-600"

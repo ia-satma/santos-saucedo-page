@@ -143,7 +143,7 @@ export const cvUpload = multer({
 // la que se GUARDA en disco sigue derivándose del MIME validado (safeUploadFilename) — nunca del
 // nombre — así que aceptar por extensión no reintroduce el XSS almacenado. Estos archivos solo
 // los lee el parser del servidor; no se ejecutan.
-const PRESENTATION_DOC_EXTS = new Set([".pdf", ".doc", ".docx", ".ppt", ".pptx", ".tex", ".txt", ".md"]);
+const PRESENTATION_DOC_EXTS = new Set([".pdf", ".docx", ".pptx", ".tex", ".txt", ".md"]);
 const presentationDocUpload = multer({
   storage: multer.diskStorage({
     destination: (_req, _file, cb) => {
@@ -162,6 +162,10 @@ const presentationDocUpload = multer({
   },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname || "").toLowerCase();
+    if (ext === ".doc" || ext === ".ppt") {
+      const error = new Error(`Guarda el archivo como ${ext === ".doc" ? "DOCX" : "PPTX"} y vuelve a subirlo.`);
+      return cb(error);
+    }
     const baseWithoutExtension = path.basename(file.originalname || "", ext);
     const disguisedExecutable = /\.(exe|html?|js|svg|php|sh|bat|cmd|com|scr|jar)$/i.test(baseWithoutExtension);
     if (PRESENTATION_DOC_EXTS.has(ext) && !disguisedExecutable) {
@@ -175,13 +179,25 @@ const presentationDocUpload = multer({
 });
 
 export const receivePresentationDocument = (req: Request, res: Response, next: NextFunction): void => {
+  res.setHeader("Cache-Control", "private, no-store");
   presentationDocUpload.single("file")(req, res, (error: any) => {
-    if (!error) return next();
+    if (!error) {
+      if (req.file) {
+        // Multipart conserva el nombre UTF-8 del navegador como bytes Latin-1.
+        const decoded = Buffer.from(req.file.originalname, "latin1").toString("utf8");
+        if (!decoded.includes("\uFFFD")) req.file.originalname = decoded;
+      }
+      return next();
+    }
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
       res.status(413).json({
         error: "El documento supera el máximo seguro de 100 MB por archivo.",
         code: "PRESENTATION_FILE_TOO_LARGE",
       });
+      return;
+    }
+    if (/^Guarda el archivo como (DOCX|PPTX)/.test(error?.message || "")) {
+      res.status(415).json({ error: error.message, code: "LEGACY_DOCUMENT_FORMAT" });
       return;
     }
     res.status(400).json({

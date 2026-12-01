@@ -346,7 +346,7 @@ export default function AdminDocuments() {
         </Suspense>
         <div className="space-y-2">
           <p className="text-sm font-medium">Documentos de referencia <span className="font-normal text-muted-foreground">(opcional)</span></p>
-          <DocumentUpload docs={documents} onChange={setDocuments} onUploadingChange={setUploading} />
+          <DocumentUpload docs={documents} onChange={setDocuments} onUploadingChange={setUploading} disabled={generate.isPending} maxTotalMb={200} />
         </div>
         {mode === "organize" && <div className="space-y-2">
           <Label htmlFor="document-instructions">Indicaciones editoriales</Label>

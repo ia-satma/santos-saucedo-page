@@ -64,6 +64,7 @@ export default function AdminPresentations() {
   const [sourceNotes, setSourceNotes] = useState("");
   const sourceDetails = useRef<HTMLDetailsElement>(null);
   const [docs, setDocs] = useState<UploadedDoc[]>([]);
+  const [uploadingDocuments, setUploadingDocuments] = useState(false);
   const [slideCount, setSlideCount] = useState(8);
   const [lang, setLang] = useState<"es" | "en">("es");
   const [formats, setFormats] = useState<Record<Format, boolean>>({ pptx: true, pdf: true, png: true });
@@ -167,6 +168,7 @@ export default function AdminPresentations() {
   const sourceTooLong = sourceNotes.trim().length > MAX_SOURCE_LENGTH;
   const canGenerate =
     !generateMutation.isPending &&
+    !uploadingDocuments &&
     !uploadingImg &&
     !topicTooLong && !sourceTooLong &&
     (topic.trim().length > 0 || sourceNotes.trim().length > 0 || docs.length > 0) &&
@@ -254,6 +256,9 @@ export default function AdminPresentations() {
                 <DocumentUpload
                   docs={docs}
                   onChange={setDocs}
+                  onUploadingChange={setUploadingDocuments}
+                  disabled={generateMutation.isPending}
+                  maxTotalMb={200}
                 />
               </div>
             </div>
