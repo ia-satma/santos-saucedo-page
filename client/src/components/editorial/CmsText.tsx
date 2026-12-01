@@ -1,5 +1,6 @@
 import React, { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cmsPlainText, isCmsRichText, parseCmsText, type CmsTextNode } from "@shared/cmsText";
+import { textWithNativeFormatting } from "@shared/cmsTextPresentation";
 
 const fonts = { serif: "var(--font-serif)", sans: "var(--font-sans)" };
 const sizes = { small: "0.875em", normal: "1em", large: "1.125em", xlarge: "1.25em" };
@@ -12,7 +13,7 @@ function renderNodes(nodes: Array<string | CmsTextNode>, allowLinks: boolean, or
     const content = renderNodes(node.children, allowLinks, node.tag === "ol");
     if (node.tag === "br") return <br key={index} />;
     if (node.tag === "strong") return <strong key={index}>{content}</strong>;
-    if (node.tag === "em") return <em key={index}>{content}</em>;
+    if (node.tag === "em") return <em key={index} style={{ fontWeight: "inherit" }}>{content}</em>;
     if (node.tag === "u") return <u key={index}>{content}</u>;
     if (node.tag === "s") return <s key={index}>{content}</s>;
     if (node.tag === "a") return allowLinks
@@ -32,9 +33,9 @@ function renderNodes(nodes: Array<string | CmsTextNode>, allowLinks: boolean, or
   });
 }
 
-export function CmsText({ text, allowLinks = true }: { text: string; allowLinks?: boolean }) {
+export function CmsText({ text, allowLinks = true, nativeItalic = false }: { text: string; allowLinks?: boolean; nativeItalic?: boolean }) {
   try {
-    const nodes = parseCmsText(text);
+    const nodes = parseCmsText(textWithNativeFormatting(text, nativeItalic ? { font: "serif", weight: 300, italic: true } : undefined));
     return <>{nodes ? renderNodes(nodes, allowLinks) : text}</>;
   } catch {
     // Invalid stored markup remains inert text, including in older snapshots.

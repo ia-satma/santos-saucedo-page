@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { adminApiRequest, readAdminJson } from "@/lib/adminAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { TextEditor } from "@/features/admin/TextEditor";
+import { CmsText } from "@/components/editorial/CmsText";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TESTIMONIAL_QUOTE_MAX } from "@shared/constants";
 import type { Testimonial, TestimonialInvite } from "@shared/schema";
@@ -204,10 +205,14 @@ export default function AdminTestimonials() {
           ["authorCompany", "Empresa"],
         ] as const
       ).map(([key, label]) => (
-        <label key={key} className="space-y-1 text-sm">
-          <span className="block">{label}</span>
-          <Input id={`${prefix}-${key}`} value={draft[key]} maxLength={160} onChange={(e) => set({ ...draft, [key]: e.target.value })} />
-        </label>
+        <div key={key} className="space-y-1 text-sm">
+          <label htmlFor={`${prefix}-${key}`} className="block">{label}</label>
+          <Input id={`${prefix}-${key}`} value={draft[key]} maxLength={160}
+            style={key === "authorName" ? { fontFamily: "var(--font-sans)", fontWeight: 650 } : undefined}
+            aria-describedby={key === "authorName" ? `${prefix}-author-help` : undefined}
+            onChange={(e) => set({ ...draft, [key]: e.target.value })} />
+          {key === "authorName" && <small id={`${prefix}-author-help`} className="block text-muted-foreground">El nombre aparece en negrita en la página de testimonios.</small>}
+        </div>
       ))}
       <label className="space-y-1 text-sm">
         <span className="block">Calificación</span>
@@ -215,10 +220,12 @@ export default function AdminTestimonials() {
           {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{"★".repeat(value)} ({value}/5)</option>)}
         </select>
       </label>
-      <label className="space-y-1 text-sm sm:col-span-3">
-        <span className="block">Comentario ({draft.quote.length} de {TESTIMONIAL_QUOTE_MAX})</span>
-        <Textarea value={draft.quote} maxLength={TESTIMONIAL_QUOTE_MAX} className="min-h-[140px]" onChange={(e) => set({ ...draft, quote: e.target.value })} />
-      </label>
+      <div className="space-y-1 text-sm sm:col-span-3">
+        <label htmlFor={`${prefix}-quote`} className="block">Comentario ({draft.quote.length} de {TESTIMONIAL_QUOTE_MAX})</label>
+        <TextEditor id={`${prefix}-quote`} label="Comentario" value={draft.quote} rows={5}
+          presentation={{ font: "sans", weight: 400, boldWeight: 700 }} onChange={(quote) => set({ ...draft, quote })} />
+        {draft.quote.length > TESTIMONIAL_QUOTE_MAX && <p role="alert" className="text-destructive">El comentario supera el límite de {TESTIMONIAL_QUOTE_MAX} caracteres. Reduce el texto o su formato antes de guardar.</p>}
+      </div>
       <label className="flex items-center gap-3 text-sm sm:col-span-3">
         <Checkbox checked={draft.showCompany} onCheckedChange={(v) => set({ ...draft, showCompany: v === true })} />
         Mostrar la empresa en el sitio (solo si el cliente lo autorizó)
@@ -228,7 +235,8 @@ export default function AdminTestimonials() {
   const manualCanSave = !!manual
     && manual.consent
     && manual.draft.authorName.trim().length >= 3
-    && manual.draft.quote.trim().length >= 20;
+    && manual.draft.quote.trim().length >= 20
+    && manual.draft.quote.length <= TESTIMONIAL_QUOTE_MAX;
 
   return (
     <main className="mx-auto max-w-6xl space-y-10 p-6" data-testid="admin-testimonials">
@@ -393,6 +401,7 @@ export default function AdminTestimonials() {
             className="space-y-4 border p-5"
             onSubmit={(e) => {
               e.preventDefault();
+              if (!manualCanSave) return;
               void run(
                 "manual",
                 async () => {
@@ -446,7 +455,7 @@ export default function AdminTestimonials() {
             <article key={t.id} className="space-y-4 border p-5" data-testid={`admin-testimonial-${t.id}`}>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-lg font-semibold">{t.authorName}</h3>
+                  <h3 className="text-lg" style={{ fontFamily: "var(--font-sans)", fontWeight: 650 }}>{t.authorName}</h3>
                   <p className="text-sm">
                     {[t.authorTitle, t.authorCompany].filter(Boolean).join(" · ")}
                     {t.authorCompany && (t.showCompany ? " (empresa visible)" : " (empresa oculta)")}
@@ -481,6 +490,7 @@ export default function AdminTestimonials() {
                   className="space-y-4"
                   onSubmit={(e) => {
                     e.preventDefault();
+                    if (editing.draft.quote.length > TESTIMONIAL_QUOTE_MAX) return;
                     void run(
                       t.id,
                       async () => {
@@ -493,7 +503,7 @@ export default function AdminTestimonials() {
                 >
                   {draftFields(editing.draft, (draft) => setEditing({ id: t.id, draft }), `edit-${t.id}`)}
                   <div className="flex gap-3">
-                    <Button type="submit" disabled={busy === t.id}>
+                    <Button type="submit" disabled={busy === t.id || editing.draft.quote.length > TESTIMONIAL_QUOTE_MAX}>
                       Guardar corrección
                     </Button>
                     <Button type="button" variant="outline" onClick={() => setEditing(null)}>
@@ -504,7 +514,7 @@ export default function AdminTestimonials() {
               ) : (
                 <>
                   <div className="flex items-center gap-1 text-amber-500" aria-label={`${t.rating || 5} de 5 estrellas`} title={`${t.rating || 5} de 5 estrellas`}>{"★".repeat(t.rating || 5)}<span className="sr-only">{t.rating || 5} de 5 estrellas</span></div>
-                  <blockquote className="whitespace-pre-line break-words border-s-2 ps-4 text-[17px] leading-relaxed">{t.quote}</blockquote>
+                  <blockquote className="whitespace-pre-line break-words border-s-2 ps-4 text-[17px] leading-relaxed" style={{ fontFamily: "var(--font-sans)", fontWeight: 400 }}><CmsText text={t.quote} /></blockquote>
                 </>
               )}
 

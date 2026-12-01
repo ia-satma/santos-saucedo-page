@@ -1,5 +1,5 @@
 import { isCmsRichText } from "@shared/cmsText";
-import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
+import { CmsText, cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* Piezas de «Nuestra firma» (/about) con el diseño de la demo v3: el texto de la firma y el tríptico,
    «Cómo trabajamos», el lema de la prioridad, la lámina 1/7 (el carnero) y las fotos de la oficina. La
    lámina 2/7 (el avión) también vive aquí y la usa la página de Prácticas.
@@ -138,8 +138,8 @@ export function Prioridad({ t, attrs }: { t: FirmaTextos; attrs: LangAttrs }) {
         </div>
         <div className="mk-prioridad__texto">
           <h2 className="mk-prioridad__lema" id="mk-prioridad-lema">
-            <span className="mk-prioridad__linea mk-prioridad__linea--1">{cmsText(t.lema[0].antes)}<em>{cmsText(t.lema[0].em)}</em>{cmsText(t.lema[0].fin)}</span>{cmsText(" ")}
-            <span className="mk-prioridad__linea mk-prioridad__linea--2">{cmsText(t.lema[1].antes)}<em>{cmsText(t.lema[1].em)}</em>{cmsText(t.lema[1].fin)}</span>
+            <span className="mk-prioridad__linea mk-prioridad__linea--1">{cmsText(t.lema[0].antes)}<CmsText text={t.lema[0].em} nativeItalic />{cmsText(t.lema[0].fin)}</span>{cmsText(" ")}
+            <span className="mk-prioridad__linea mk-prioridad__linea--2">{cmsText(t.lema[1].antes)}<CmsText text={t.lema[1].em} nativeItalic />{cmsText(t.lema[1].fin)}</span>
           </h2>
           <div className="mk-prioridad__notas">
             {t.notas.map((n, i) => <p key={i} className="mk-prioridad__nota">{cmsText(n)}</p>)}

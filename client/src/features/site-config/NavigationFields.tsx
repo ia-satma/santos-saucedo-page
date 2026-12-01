@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { TextEditor } from "@/features/admin/TextEditor";
 import { cmsPlainText } from "@shared/cmsText";
+import { getCmsTextPresentation } from "@shared/cmsTextPresentation";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SUPPORTED_LANGUAGES } from "@shared/constants";
@@ -30,10 +31,12 @@ function Entries({
   items: stored,
   onChange,
   children = false,
+  path = ["items"],
 }: {
   items: SiteNavigation["items"] | NavigationEntry[];
   onChange: (items: any[]) => void;
   children?: boolean;
+  path?: (string | number)[];
 }) {
   // En el orden en que el sitio los muestra (campo order), no en el de la lista guardada: un enlace
   // añadido al final con un orden intermedio (p. ej. «Industrias») aparece y se mueve en su lugar real
@@ -104,6 +107,7 @@ function Entries({
                   <span>{l.nameNative}</span>
                   <TextEditor
                     label={`Etiqueta del enlace en ${l.nameNative}`}
+                    presentation={getCmsTextPresentation("navigation", [...path, i, "labels", l.code])}
                     inline
                     value={item.labels[l.code] || ""}
                     placeholder="Usa español o inglés si queda vacío"
@@ -126,6 +130,7 @@ function Entries({
               </summary>
               <Entries
                 items={(item as SiteNavigation["items"][number]).children}
+                path={[...path, i, "children"]}
                 onChange={(next) =>
                   change(i, {
                     ...item,
@@ -200,6 +205,7 @@ export function NavigationFields({
         <h3 className="text-xl font-semibold">Enlaces del pie</h3>
         <Entries
           items={value.footerItems}
+          path={["footerItems"]}
           onChange={(footerItems) => onChange({ ...value, footerItems })}
         />
       </section>
@@ -207,6 +213,7 @@ export function NavigationFields({
         <h3 className="text-xl font-semibold">Enlaces legales del pie</h3>
         <Entries
           items={value.legalItems}
+          path={["legalItems"]}
           onChange={(legalItems) => onChange({ ...value, legalItems })}
         />
       </section>

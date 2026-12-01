@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Mark, type JSONContent } from "@tiptap/core";
 import { history } from "@tiptap/pm/history";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
@@ -8,11 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormattedText } from "@/components/editorial/FormattedText";
-import { isSafeCmsTextLink, parseCmsText, serializeCmsText, type CmsTextNode } from "@shared/cmsText";
+import { isCmsRichText, isSafeCmsTextLink, parseCmsText, serializeCmsText, type CmsTextNode } from "@shared/cmsText";
+import { textWithNativeFormatting, type CmsTextPresentation } from "@shared/cmsTextPresentation";
+import "./text-editor.css";
 
 const fonts = { serif: "var(--font-serif)", sans: "var(--font-sans)" };
 const sizes = { small: ".875em", normal: "1em", large: "1.125em", xlarge: "1.25em" };
 const alignments = ["left", "center", "right", "justify"];
+const presentationStyle = (presentation?: CmsTextPresentation): CSSProperties | undefined => presentation && ({
+  fontFamily: fonts[presentation.font],
+  fontWeight: presentation.weight,
+  textAlign: presentation.align,
+  textTransform: presentation.uppercase ? "uppercase" : "none",
+  "--cms-text-bold-weight": presentation.boldWeight ?? 500,
+} as CSSProperties);
 const element = (tag: string, children: Array<string | CmsTextNode>, attrs: Record<string, string> = {}): CmsTextNode => ({ tag, attrs, children });
 const TextStyle = Mark.create({
   name: "ssStyle",
@@ -114,9 +123,9 @@ function cmsNodes(node: JSONContent): Array<string | CmsTextNode> {
   if (node.type === "orderedList" && node.attrs?.start > 1) attrs.start = String(node.attrs!.start);
   return tag ? [element(tag, children, attrs)] : children;
 }
-function storedText(document: JSONContent, inline: boolean): string {
+function storedText(document: JSONContent, inline: boolean, keepRich = false): string {
   const formatted = (document.content ?? []).some(node => node.type !== "paragraph" || node.attrs?.ssAlign || node.content?.some(child => child.marks?.some(mark => mark.type !== "ssStyle" || mark.attrs?.font || mark.attrs?.size)));
-  if (!formatted) return (document.content ?? []).map(node => (node.content ?? []).map(child => child.type === "hardBreak" ? "\n" : child.text || "").join("")).join("\n\n");
+  if (!formatted && !keepRich) return (document.content ?? []).map(node => (node.content ?? []).map(child => child.type === "hardBreak" ? "\n" : child.text || "").join("")).join("\n\n");
   const nodes = cmsNodes(document);
   return serializeCmsText(inline ? [element("span", nodes.flatMap((node, index) => typeof node === "string" ? [node] : [...(index ? [element("br", [])] : []), ...node.children]))] : nodes.filter((node): node is CmsTextNode => typeof node !== "string"));
 }
@@ -124,16 +133,19 @@ function storedText(document: JSONContent, inline: boolean): string {
 type TextEditorProps = {
   value: string; onChange: (value: string) => void; id?: string; placeholder?: string; rows?: number;
   label?: string; inline?: boolean; multiline?: boolean; onBlur?: () => void;
+  presentation?: CmsTextPresentation;
 };
 
-function ActiveTextEditor({ value, onChange, onBlur, id, placeholder, rows = 10, label, inline = false }: TextEditorProps) {
+function ActiveTextEditor({ value, onChange, onBlur, id, placeholder, rows = 10, label, inline = false, presentation }: TextEditorProps) {
   const generatedId = useId();
   const editorId = id || `${generatedId}-editor`;
   const lastValue = useRef(value);
+  const presentationKey = JSON.stringify(presentation ?? {});
+  const lastPresentation = useRef(presentationKey);
   const onChangeRef = useRef(onChange); onChangeRef.current = onChange;
   const onBlurRef = useRef(onBlur); onBlurRef.current = onBlur;
   const [initial] = useState(() => {
-    try { return { content: textDocument(value, inline), error: "" }; }
+    try { return { content: textDocument(textWithNativeFormatting(value, presentation), inline), error: "" }; }
     catch { return { content: plainDocument(value), error: "No se pudo cargar el formato. El contenido completo se conserva para que puedas corregirlo." }; }
   });
   const [error, setError] = useState(initial.error);
@@ -154,7 +166,7 @@ function ActiveTextEditor({ value, onChange, onBlur, id, placeholder, rows = 10,
     onBlur: () => onBlurRef.current?.(),
     onUpdate: ({ editor }) => {
       let next: string;
-      try { next = storedText(editor.getJSON(), inline); setError(""); }
+      try { next = storedText(editor.getJSON(), inline, Boolean(presentation?.italic || presentation?.legal) || isCmsRichText(lastValue.current)); setError(""); }
       catch {
         next = editor.getText({ blockSeparator: inline ? "\n" : "\n\n" });
         editor.commands.setContent(plainDocument(next), { emitUpdate: false });
@@ -165,17 +177,18 @@ function ActiveTextEditor({ value, onChange, onBlur, id, placeholder, rows = 10,
     },
   });
   useEffect(() => {
-    if (!editor || value === lastValue.current) return;
-    try { editor.commands.setContent(textDocument(value, inline), { emitUpdate: false }); setError(""); }
+    if (!editor || (value === lastValue.current && presentationKey === lastPresentation.current)) return;
+    try { editor.commands.setContent(textDocument(textWithNativeFormatting(value, presentation), inline), { emitUpdate: false }); setError(""); }
     catch {
       editor.commands.setContent(plainDocument(value), { emitUpdate: false });
       setError("No se pudo cargar el formato. El contenido completo se conserva para que puedas corregirlo.");
     }
     lastValue.current = value;
+    lastPresentation.current = presentationKey;
     setLinkOpen(false);
     editor.unregisterPlugin("history");
     editor.registerPlugin(history());
-  }, [editor, value, inline]);
+  }, [editor, value, inline, presentationKey, presentation]);
   const state = useEditorState({ editor, selector: ({ editor }) => editor && ({
     bold: editor.isActive("bold"), italic: editor.isActive("italic"), underline: editor.isActive("underline"), strike: editor.isActive("strike"),
     bulletList: editor.isActive("bulletList"), orderedList: editor.isActive("orderedList"), blockquote: editor.isActive("blockquote"),
@@ -215,12 +228,12 @@ function ActiveTextEditor({ value, onChange, onBlur, id, placeholder, rows = 10,
       {controls.map(({ label, icon: Icon, text, active, unavailable, run }) => <Button key={label} type="button" variant="ghost" size="sm" className="min-h-9 min-w-9 px-2" aria-label={label} title={label} aria-pressed={Boolean(active)} disabled={unavailable} onMouseDown={event => event.preventDefault()} onClick={run}>{Icon ? <Icon aria-hidden="true" /> : <span aria-hidden="true">{text}</span>}</Button>)}
     </div>
     <div className="flex flex-wrap items-end gap-3 border-b px-3 py-2">
-      <div className="min-w-0"><Label className="text-xs" htmlFor={`${generatedId}-font`}>Tipografía</Label><select id={`${generatedId}-font`} className="block max-w-full rounded border bg-background px-2 py-1 text-sm" value={state?.style?.font || ""} onChange={event => changeStyle("font", event.target.value)}><option value="">Original del sitio</option><option value="serif">Newsreader · títulos</option><option value="sans">Hanken Grotesk · texto</option></select></div>
+      <div className="min-w-0"><Label className="text-xs" htmlFor={`${generatedId}-font`}>Tipografía</Label><select id={`${generatedId}-font`} className="block max-w-full rounded border bg-background px-2 py-1 text-sm" value={state?.style?.font || ""} onChange={event => changeStyle("font", event.target.value)}><option value="">Original del sitio{presentation ? ` · ${presentation.font === "serif" ? "Newsreader" : "Hanken Grotesk"}` : ""}</option><option value="serif">Newsreader · títulos</option><option value="sans">Hanken Grotesk · texto</option></select></div>
       <div><Label className="text-xs" htmlFor={`${generatedId}-size`}>Tamaño</Label><select id={`${generatedId}-size`} className="block rounded border bg-background px-2 py-1 text-sm" value={state?.style?.size || ""} onChange={event => changeStyle("size", event.target.value)}><option value="">Original</option><option value="small">Pequeño</option><option value="normal">Normal</option><option value="large">Grande</option><option value="xlarge">Muy grande</option></select></div>
-      {!inline && <div><Label className="text-xs" htmlFor={`${generatedId}-align`}>Alineación</Label><select id={`${generatedId}-align`} disabled={editor.isActive("heading")} className="block rounded border bg-background px-2 py-1 text-sm" value={state?.align || ""} onChange={event => editor.chain().focus().updateAttributes("paragraph", { ssAlign: event.target.value || null }).run()}><option value="">Original</option><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option><option value="justify">Justificada</option></select></div>}
+      {!inline && <div><Label className="text-xs" htmlFor={`${generatedId}-align`}>Alineación</Label><select id={`${generatedId}-align`} disabled={editor.isActive("heading")} className="block rounded border bg-background px-2 py-1 text-sm" value={state?.align || ""} onChange={event => editor.chain().focus().updateAttributes("paragraph", { ssAlign: event.target.value || null }).run()}><option value="">Original{presentation?.align === "justify" ? " · justificada" : presentation?.align === "center" ? " · centrada" : ""}</option><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option><option value="justify">Justificada</option></select></div>}
     </div>
     {linkOpen && <div className="space-y-2 border-b p-3"><Label htmlFor={`${generatedId}-link`}>Destino del enlace</Label><Input id={`${generatedId}-link`} value={link} onChange={event => { setLink(event.target.value); setError(""); }} placeholder="https://ejemplo.mx" autoFocus onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); applyLink(); } if (event.key === "Escape") setLinkOpen(false); }} /><div className="flex flex-wrap gap-2"><Button type="button" size="sm" onClick={applyLink}>Aplicar enlace</Button>{state?.link && <Button type="button" size="sm" variant="ghost" onClick={() => { editor.chain().focus().extendMarkRange("link").unsetLink().run(); setLinkOpen(false); }}>Quitar enlace</Button>}<Button type="button" size="sm" variant="ghost" onClick={() => setLinkOpen(false)}>Cancelar</Button></div></div>}
-    <div style={{ minHeight: inline ? "3rem" : `${Math.min(18, Math.max(5, rows)) * 1.4}rem` }}><EditorContent editor={editor} /></div>
+    <div className={presentation ? "cms-text-native" : undefined} style={{ ...presentationStyle(presentation), minHeight: inline ? "3rem" : `${Math.min(18, Math.max(5, rows)) * 1.4}rem` }}><EditorContent editor={editor} /></div>
     <p id={`${generatedId}-help`} className="px-3 pb-3 text-xs text-muted-foreground">Selecciona el texto para darle formato. Las fuentes son las del sitio y el tamaño se adapta a cada pantalla. Guarda los cambios de la página al terminar.</p>
     {error && <p role="alert" className="px-3 pb-3 text-sm text-destructive">{error}</p>}
   </div>;
@@ -228,10 +241,15 @@ function ActiveTextEditor({ value, onChange, onBlur, id, placeholder, rows = 10,
 
 export function TextEditor(props: TextEditorProps) {
   const [editing, setEditing] = useState(false);
-  if (editing) return <ActiveTextEditor {...props} />;
+  const presentation = props.presentation ?? { font: props.inline ? "serif" : "sans", weight: 400, align: props.inline ? "start" : "justify" } satisfies CmsTextPresentation;
+  if (editing) return <ActiveTextEditor {...props} presentation={presentation} />;
+  let preview = props.value;
+  let previewError = false;
+  try { preview = textWithNativeFormatting(props.value, presentation); } catch { previewError = true; }
   return <div className="min-w-0 max-w-full rounded-md border bg-background p-3">
     <Button id={props.id} type="button" size="sm" variant="ghost" className="mb-2" aria-label={`Editar ${props.label || "texto"}`} onClick={() => setEditing(true)}><Pencil aria-hidden="true" />Editar texto</Button>
-    {props.value ? <div className="max-h-60 overflow-auto break-words text-sm [overflow-wrap:anywhere]"><FormattedText text={props.value} /></div> : <p className="text-sm text-muted-foreground">{props.placeholder || "Aún no hay texto. Pulsa Editar texto para escribir."}</p>}
+    {props.value ? <div className="max-h-60 overflow-auto break-words text-sm [overflow-wrap:anywhere] cms-text-native cms-text-native-preview" style={presentationStyle(presentation)}><FormattedText text={preview} /></div> : <p className="text-sm text-muted-foreground">{props.placeholder || "Aún no hay texto. Pulsa Editar texto para escribir."}</p>}
+    {previewError && <p role="alert" className="mt-2 text-xs text-destructive">No se pudo mostrar el formato original. El texto completo se conserva para editarlo.</p>}
     <p className="mt-2 text-xs text-muted-foreground">Texto y formato de este apartado. Pulsa Editar texto para ajustar la tipografía, negrita o cursiva.</p>
   </div>;
 }

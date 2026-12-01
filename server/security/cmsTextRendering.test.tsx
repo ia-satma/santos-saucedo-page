@@ -13,7 +13,7 @@ const value = serializeCmsText([{ tag: "p", attrs: {}, children: [
 test("CMS formatting keeps the public heading semantic and fonts responsive", () => {
   const html = renderToStaticMarkup(<h2><CmsText text={value} /></h2>);
   assert.match(html, /<strong>/);
-  assert.match(html, /<em>continúa<\/em>/);
+  assert.match(html, /<em[^>]*>continúa<\/em>/);
   assert.match(html, /font-family:var\(--font-sans\)/);
   assert.match(html, /font-size:1.125em/);
   assert.doesNotMatch(html, /<p>|data-ss-text|&lt;span/);
@@ -23,7 +23,7 @@ test("formatted words preserve emphasis during word-by-word animations", () => {
   const words = cmsTextWords(value);
   assert.equal(words.length, 3);
   assert.match(renderToStaticMarkup(<>{words[0]}</>), /<strong>/);
-  assert.match(renderToStaticMarkup(<>{words[2]}</>), /<em>continúa/);
+  assert.match(renderToStaticMarkup(<>{words[2]}</>), /<em[^>]*>continúa/);
 });
 
 test("formatted button text never creates a nested link", () => {
@@ -37,4 +37,10 @@ test("untrusted stored markup stays inert instead of executing", () => {
   const html = renderToStaticMarkup(<CmsText text={'<span data-ss-text="1"><img src=x onerror="alert(1)"></span>'} />);
   assert.doesNotMatch(html, /<img/);
   assert.match(html, /&lt;img/);
+});
+
+test("legacy native italic and explicit removal render the same choice as the editor", () => {
+  assert.match(renderToStaticMarkup(<CmsText text="Prevenir" nativeItalic />), /<em[^>]*>Prevenir<\/em>/);
+  const normal = serializeCmsText([{ tag: "span", attrs: {}, children: ["Prevenir"] }]);
+  assert.doesNotMatch(renderToStaticMarkup(<CmsText text={normal} nativeItalic />), /<em>/);
 });

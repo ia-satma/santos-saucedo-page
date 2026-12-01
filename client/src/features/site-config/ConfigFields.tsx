@@ -1,5 +1,6 @@
 import { TextEditor } from "@/features/admin/TextEditor";
 import { isCmsFormattingField } from "@shared/cmsText";
+import { getCmsTextPresentation } from "@shared/cmsTextPresentation";
 import { mediaDefaults } from "@/lib/cmsMedia";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -71,6 +72,6 @@ export function ConfigFields({ value, onChange, path = [], media = false, exclud
   </div>;
   const isMedia = media && (/(url|logoLight|logoDark|favicon|poster|videoDesktop|videoMobile)$/i.test(key) || path.includes('teamMosaic') || path.includes('media'));
   return <div className="space-y-2"><label htmlFor={id} className="text-sm font-medium">{label}</label>
-    {isMedia ? <MediaField id={id} value={str} onChange={onChange} video={/videoDesktop|videoMobile/.test(key)}/> : isCmsFormattingField(section, path) ? <TextEditor id={id} label={label} value={str} onChange={onChange} inline={!/body|text|content|intro|description|instructions|note|quote|paragraph/i.test(key)} rows={3} /> : str.length>100 || /body|text|content|intro|description|instructions|note/i.test(key) ? <Textarea id={id} rows={Math.min(16,Math.max(3,Math.ceil(str.length/100)))} value={str} onChange={e=>onChange(e.target.value)} /> : <Input id={id} value={str} onChange={e=>onChange(e.target.value)} />}
+    {isMedia ? <MediaField id={id} value={str} onChange={onChange} video={/videoDesktop|videoMobile/.test(key)}/> : isCmsFormattingField(section, path) ? <TextEditor id={id} label={label} value={str} onChange={onChange} presentation={getCmsTextPresentation(section, path)} inline={!/body|text|content|intro|description|instructions|note|quote|paragraph/i.test(key)} rows={3} /> : str.length>100 || /body|text|content|intro|description|instructions|note/i.test(key) ? <Textarea id={id} rows={Math.min(16,Math.max(3,Math.ceil(str.length/100)))} value={str} onChange={e=>onChange(e.target.value)} /> : <Input id={id} value={str} onChange={e=>onChange(e.target.value)} />}
   </div>;
 }

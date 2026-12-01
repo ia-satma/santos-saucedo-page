@@ -13,6 +13,14 @@ Los campos editoriales de las páginas y las fichas ofrecen **Editar texto**. La
 
 Los destinos de enlaces, slugs, SEO, correos, teléfonos, textos alternativos y etiquetas exclusivamente accesibles conservan campos planos. Las palabras rotatorias y la frase que controla su detección en el Hero conservan su edición de texto plano para no alterar la animación. Los textos de apoyo del Hero sí admiten formato.
 
+## Formato existente al abrir
+
+El editor y su vista inicial cargan la presentación del apartado público: familia del sitio, peso, alineación y mayúsculas. «Original del sitio» indica la familia heredada. El lienzo de texto usa un tamaño de lectura cómodo; no intenta reproducir el tamaño de un Hero dentro del formulario.
+
+Los énfasis de **Nuestra firma → Prioridad y frases** cargan la cursiva original incluso cuando su valor antiguo es texto plano. Quitarla guarda una elección normal explícita y la web no vuelve a aplicarla. Los textos legales cargan sus etiquetas destacadas y listas. El comentario de Testimonios permite formato y muestra las marcas guardadas.
+
+La presentación de cada campo se define en `shared/cmsTextPresentation.ts` y se pasa desde los formularios explícitos, el directorio técnico y Navegación. Abrir un editor no modifica el contenido ni crea un borrador. Un valor con formato guardado siempre conserva sus marcas y prevalece sobre el énfasis antiguo. Los pesos y mayúsculas del diseño no se convierten en marcas de negrita o texto en mayúsculas dentro de los datos.
+
 ## Fuente y seguridad
 
 - Se mantiene el tipo `string` de los catálogos y `site_config`. Los textos sin formato mantienen su valor anterior.
@@ -25,6 +33,6 @@ Los destinos de enlaces, slugs, SEO, correos, teléfonos, textos alternativos y 
 
 ## Verificación
 
-`npm run check`, `npm run build`, `npm run test:cms`, `npm run test:agents` y las pruebas `server/security/cmsText.test.ts`, `cmsTextRendering.test.tsx` y `translationQa.test.ts`.
+`npm run check`, `npm run build`, `npm run test:cms`, `npm run test:agents` y las pruebas `server/security/cmsText.test.ts`, `cmsTextPresentation.test.ts`, `cmsTextRendering.test.tsx` y `translationQa.test.ts`.
 
 Para una regresión completa, editar un título y un párrafo desde el CMS, guardar borrador, recargar, comprobar que no son públicos, publicar, verificar las rutas ES/EN y restaurar la versión anterior como borrador. Comprobar también móvil, RTL, enlaces y movimiento reducido.

@@ -1,0 +1,21 @@
+.cms-text-native {
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1.55;
+}
+
+.cms-text-native .tiptap,
+.cms-text-native .tiptap :where(p, h2, h3, li, blockquote),
+.cms-text-native-preview :where(.ss-prose, p, h2, h3, li, blockquote) {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  line-height: inherit;
+}
+
+.cms-text-native :is(strong, b) {
+  font-weight: var(--cms-text-bold-weight, 500);
+}
