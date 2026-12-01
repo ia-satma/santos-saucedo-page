@@ -1,6 +1,8 @@
 import { cmsPlainText } from "@shared/cmsText";
 import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { useCmsContent } from "@/hooks/useCmsContent";
+import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { pageVisibility } from "@/lib/pageVisibility";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -295,6 +297,8 @@ function MonitorRow({
 }) {
   const liveStrings = useCmsContent("monitor-ui", STRINGS);
   const s = liveStrings[language] || liveStrings.en;
+  const detailCopy = useCmsContent("news-detail", { es: { source: "Fuente" }, en: { source: "Source" }, de: { source: "Quelle" }, zh: { source: "来源" }, ko: { source: "출처" }, ja: { source: "出典" }, ar: { source: "المصدر" }, ru: { source: "Источник" }, fr: { source: "Source" }, it: { source: "Fonte" } });
+  const sourceCaption = detailCopy[language]?.source || detailCopy.en?.source || (language === "es" ? "Fuente" : "Source");
   const isSpanish = language === "es";
 
   // Sin traducción se muestra el inglés de origen. Fuera de ES/EN va marcado: lang="en" en el
@@ -363,7 +367,7 @@ function MonitorRow({
             href={`/news/${item.slug}`}
             className="inline-link bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] duration-700 ss-ease-editorial hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] motion-reduce:transition-none"
           >
-            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
+            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : cmsText(title, false)}
           </Link>
         </Heading>
         {excerpt && (
@@ -371,13 +375,13 @@ function MonitorRow({
             className="max-w-[46ch] text-[17px] leading-[1.55] text-ss-tinta [text-wrap:pretty]"
             lang={excerptIsSource ? "en" : undefined}
           >
-            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
+            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : cmsText(excerpt)}
           </p>
         )}
         {/* La fuente solo si la nota la tiene capturada en el panel; nunca una inventada */}
         {lead && item.sourceName && (
           <p className="mt-auto border-t border-ss-rule pt-4 text-[14px] text-ss-medio">
-            <span className="font-semibold text-ss-marino">{cmsText(language === "es" ? "Fuente:" : "Source:")}</span> {cmsText(item.sourceName)}
+            <span className="font-semibold text-ss-marino">{cmsText(sourceCaption)}:</span> {cmsText(item.sourceName)}
           </p>
         )}
       </li>
@@ -429,7 +433,7 @@ function MonitorRow({
               href={`/news/${item.slug}`}
               className="inline-link bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_100%] bg-no-repeat pb-0.5 transition-[background-size] [transition-duration:var(--ss-dur-quick)] [transition-timing-function:var(--ss-ease-ui)] after:absolute after:inset-0 after:content-[''] group-hover:bg-[length:100%_1px] focus-visible:bg-[length:100%_1px] motion-reduce:transition-none"
             >
-              {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
+              {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : cmsText(title, false)}
             </Link>
           </Heading>
           {excerpt && (
@@ -438,7 +442,7 @@ function MonitorRow({
               data-testid={testIds.excerpt?.(item)}
               lang={excerptIsSource ? "en" : undefined}
             >
-              {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
+              {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : cmsText(excerpt)}
             </p>
           )}
         </div>
@@ -480,7 +484,7 @@ function MonitorRow({
             href={`/news/${item.slug}`}
             className="inline-link hover:underline decoration-1 underline-offset-4"
           >
-            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
+            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : cmsText(title, false)}
           </Link>
         </Heading>
         {/* Índice: la entradilla con la medida de los cuerpos de las prácticas de la portada en
@@ -492,7 +496,7 @@ function MonitorRow({
             data-testid={testIds.excerpt?.(item)}
             lang={excerptIsSource ? "en" : undefined}
           >
-            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
+            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : cmsText(excerpt)}
           </p>
         )}
       </div>
@@ -524,9 +528,12 @@ export function MonitorList({
   const [page, setPage] = useState(1);
   const editorial = presentation === "archive";
   const pageSize = 12;
+  const pageLayout = useCmsContent("layout", layoutDefaults);
+  const newsVisible = pageVisibility(pageLayout, "news").enabled;
 
   const { data, isLoading, error } = useQuery<News[]>({
     queryKey: ["/api/news"],
+    enabled: newsVisible,
   });
 
   // Solo lo publicado, del más reciente al más antiguo
@@ -563,6 +570,7 @@ export function MonitorList({
   const narrowed = activeCategory !== "all" || q.length > 0;
   const paginationText = s.pageOf.replace("{page}", String(currentPage)).replace("{count}", String(pageCount));
 
+  if (!newsVisible) return null;
   return (
     <div className={className}>
       {(showFilters || showSearch) && !error && items.length > 0 && (
@@ -743,7 +751,8 @@ export function MonitorSubscribe({
   const { language: interfaceLanguage } = useLanguage();
   const liveSubscribe = useCmsContent("monitor-subscribe", SUBSCRIBE);
   const t = liveSubscribe[languageProp ?? interfaceLanguage] || liveSubscribe.en;
-  if (isStaticSite) return null;
+  const layout = useCmsContent("layout", layoutDefaults);
+  if (isStaticSite || !pageVisibility(layout, "newsletter").enabled) return null;
   return (
     <div
       className={`flex flex-wrap items-baseline gap-x-6 gap-y-4 ${rule ? "border-t border-ss-rule pt-8" : ""} ${className}`}

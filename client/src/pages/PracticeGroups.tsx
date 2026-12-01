@@ -18,8 +18,10 @@ import { LaminaReaccion } from "@/v3/firma/Firma";
 import { useV3Content } from "@/v3/useV3Content";
 import type { FirmaTextos } from "@/v3/firma/textos";
 import type { PracticeGroup } from "@shared/schema";
-import { practices as practicesDefaults } from "@shared/cms-defaults.json";
+import { about as aboutDefaults, practices as practicesDefaults } from "@shared/cms-defaults.json";
 import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { isSafeCmsTextLink } from "@shared/cmsText";
+import { links as linksDefaults } from "@shared/cms-defaults.json";
 import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 import "./PracticeGroups.css";
 
@@ -108,8 +110,9 @@ export default function PracticeGroups() {
   const layout = useCmsContent("layout", layoutDefaults);
   const visibility = pageVisibility(layout, "practices");
   const media = useCmsMedia();
+  const links = useCmsContent("links", linksDefaults);
 
-  const { data: practiceGroups = [], isLoading } = useQuery<PracticeGroup[]>({
+  const { data: practiceGroups = [], isLoading, isError } = useQuery<PracticeGroup[]>({
     queryKey: ["/api/practice-groups"],
   });
 
@@ -118,9 +121,11 @@ export default function PracticeGroups() {
   const t = editableContent[language] || editableContent.en;
   const pageT = editablePageContent[language] || editablePageContent.en;
   const title = String((pageT as any).title || (cmsChrome[language as keyof typeof chrome26] ?? cmsChrome.en).nav[1].label);
-  const emptyMessage = emptyMessages[language] || emptyMessages.en;
+  const emptyMessage = (pageT as any).emptyMessage || emptyMessages[language] || emptyMessages.en;
   const { lang: v3Lang, locale: v3Locale, attrs: v3Attrs } = useV3Lang();
   const { locale: v3 } = useV3Content();
+  const about = useCmsContent("about", aboutDefaults);
+  const response = (about[language] ?? about.en).response;
   const P = v3.pagina;
   // Industrias: el título de la demo en ES/EN; en los otros idiomas, el rótulo del sitio en ese idioma
   const chromeL = cmsChrome[language as keyof typeof chrome26] ?? cmsChrome.en;
@@ -166,30 +171,30 @@ export default function PracticeGroups() {
       <V3Main vista="practicas" className="pg">
         {otroIdioma && practiceGroups.map((g) => <TraduccionPractica key={g.id} group={g} onChange={alTraducir} />)}
 
-        {blockVisible(layout, "practices", "lista") && blockVisible(layout, "practices", "servicios") && items.length ? (
+        {blockVisible(layout, "practices", "lista") && items.length ? (
           <PracticasBaker
             lang={v3Lang}
             items={items}
-            pagina={{ titulo: title, entrada: t.subtitle, id: "pg-h", verAttrs: v3Attrs }}
+            pagina={{ titulo: title, entrada: t.subtitle, id: "pg-h", verAttrs: v3Attrs, showHeader: blockVisible(layout, "practices", "hero") }}
           />
         ) : (
-          <header className="sh-pp sh-cab pg-cab" aria-labelledby="pg-h" aria-busy={isLoading} data-testid="section-practice-groups-hero">
+          blockVisible(layout, "practices", "hero") && <header className="sh-pp sh-cab pg-cab" aria-labelledby="pg-h" aria-busy={isLoading} data-testid="section-practice-groups-hero">
             <div className="sh-wrap sh-pp__cuerpo">
               <div className="sh-pp__texto">
                 <h1 id="pg-h" className="sh-h1" tabIndex={-1} data-testid="text-practice-groups-title">{cmsText(title)}</h1>
                 <p className="sh-lead" data-testid="text-practice-groups-subtitle">{cmsText(t.subtitle)}</p>
-                {!isLoading && <p className="pg-aviso" role="status" data-testid="container-practice-groups-empty">{cmsText(emptyMessage)}</p>}
+                {!isLoading && blockVisible(layout, "practices", "lista") && <p className="pg-aviso" role={isError ? "alert" : "status"} data-testid="container-practice-groups-empty">{cmsText(isError ? t.errorMessage : emptyMessage)}</p>}
               </div>
             </div>
           </header>
         )}
 
         {/* La ventaja de la firma: prevenir y reaccionar son la misma pieza (lámina 2/7) */}
-        {blockVisible(layout, "practices", "laminaReaccion") && <LaminaReaccion t={v3.firma as unknown as FirmaTextos} attrs={v3Attrs} logo={media.brand.logoLight} />}
+        {blockVisible(layout, "practices", "laminaReaccion") && <LaminaReaccion t={{ ...v3.firma, reaccion: response ?? v3.firma.reaccion } as unknown as FirmaTextos} attrs={v3Attrs} logo={media.brand.logoLight} />}
 
         {/* Al final, como en cada página de la demo: la siguiente parte, Industrias. «Siguiente» va en
             inglés fuera de ES/EN, marcado como inglés (lang/dir) */}
-        <SiguientePractica href="/industries" label={P.next} labelAttrs={v3Attrs} title={industriesTitle} />
+        {blockVisible(layout, "practices", "industries") && <SiguientePractica href={isSafeCmsTextLink(links.industries) ? links.industries : "/industries"} label={P.next} labelAttrs={v3Attrs} title={industriesTitle} />}
       </V3Main>
 
       <Footer />

@@ -1,9 +1,11 @@
-import { cmsText } from "@/components/editorial/CmsText";
+import { cmsPlainText } from "@shared/cmsText";
+import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 /* «Nuestros socios» (demo v3, sh-socini): los nombres en grande como índice y, a la izquierda, el
    retrato del socio activo, que cambia solo cada 4.2 s con la línea de turno. La API pública entrega
    únicamente los perfiles que el CMS mantiene visibles. */
 import { useMemo, useRef } from "react";
-import { Link } from "wouter";
+import { SiteLink as Link } from "@/components/home26/SiteLink";
+import { linksDefaults } from "@/lib/cmsLightDefaults";
 import { useQuery } from "@tanstack/react-query";
 import type { TeamMember } from "@shared/schema";
 import { useCmsContent } from "@/hooks/useCmsContent";
@@ -23,7 +25,7 @@ function usePartners(lang: V3Lang): Partner[] {
   const { data, isError } = useQuery<TeamMember[]>({ queryKey: ["/api/team"] });
   return useMemo(() => {
     if (isError || !data) return [];
-    return firmPartners(data).map((member) => {
+    return firmPartners(data).filter(member => member.showOnHome ?? !/in memoriam/i.test(cmsPlainText(member.title || ""))).map((member) => {
       const role = lang === "es" ? member.titleEs || member.title : member.title;
       return { slug: member.slug, name: member.name, role: memoriam(role || ""), imageUrl: member.imageUrl || "" };
     });
@@ -37,6 +39,7 @@ export function SociosBand({ lang }: { lang: V3Lang }) {
   const current = liveHome[language] ?? liveHome[lang] ?? liveHome.en;
   const t = current.socios ?? homeCopyFor(language).socios;
   const titulo = current.socios.title;
+  const links = useCmsContent("links", linksDefaults);
   const people = usePartners(lang);
   useV3Module(ref, initSocini, [people.map((p) => p.slug + p.imageUrl).join("|")]);
 
@@ -74,12 +77,12 @@ export function SociosBand({ lang }: { lang: V3Lang }) {
               <li key={p.slug}>
                 <Link href={`/team/${p.slug}`} data-i={i}>
                   <span className="sh-socini__n">{cmsText(p.name, false)}</span>
-                  <span className="sh-socini__c">{cmsText(p.role, false)}</span>
+                  <span className="sh-socini__c" lang={language === "es" || language === "en" ? undefined : "en"}>{cmsText(p.role, false)}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link className="sh-boton" href="/team" aria-label={t.boton || titulo}>{cmsText(t.boton, false)}</Link>
+          <Link className="sh-boton" href={links.team} aria-label={cmsTextLabel(t.boton || titulo)}>{cmsText(t.boton, false)}</Link>
         </div>
       </div>
     </section>

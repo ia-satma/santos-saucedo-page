@@ -93,19 +93,16 @@ export default function Telon({ lang }: { lang: V3Lang }) {
   const media = useCmsMedia();
   const liveHome = useCmsContent("home", home26);
   const liveChrome = useCmsContent("chrome", chrome26);
-  const hero = liveHome[lang].hero;
-  const labels = liveChrome[lang].heroVideo;
+  const hero = ((liveHome as Record<string, typeof liveHome.en>)[language] ?? liveHome[lang]).hero;
+  const labels = liveChrome[language].heroVideo;
   const sourceTxt: { firma: string; words: readonly string[]; practiceWords?: readonly string[]; and: string } = TXT[language] ?? TXT.en;
-  // Palabras del panel solo en español e inglés: los demás idiomas parten de la forma del inglés y
-  // mezclarían palabras en inglés con su frase; conservan las suyas (TXT), como antes.
-  const panelWords = language === "es" || language === "en";
   const clean = (list: readonly string[] | undefined) => (list || []).map((w) => (w || "").trim()).filter(Boolean);
   const heroWords = clean((hero as typeof hero & { words?: readonly string[] }).words);
   const heroPractice = clean((hero as typeof hero & { practiceWords?: readonly string[] }).practiceWords);
   const txt = {
     firma: (hero as typeof hero & { firma?: string }).firma || sourceTxt.firma,
-    words: panelWords && heroWords.length ? heroWords : [...sourceTxt.words],
-    practiceWords: panelWords ? heroPractice : clean(sourceTxt.practiceWords),
+    words: heroWords.length ? heroWords : [...sourceTxt.words],
+    practiceWords: heroPractice,
     and: (hero as typeof hero & { and?: string }).and || sourceTxt.and,
   };
 
@@ -229,7 +226,7 @@ export default function Telon({ lang }: { lang: V3Lang }) {
             <div className="mk-telon__marco" aria-hidden="true">
               <div className="mk-telon__medio">
                 <img className="mk-telon__quieta" src={posterSrc} srcSet={posterSrcSet} sizes="100vw" alt="" width={1600} height={726} {...{ fetchpriority: "high" }} />
-                {videoEnabled && (externalVideoSrc ? <iframe className="mk-telon__video" src={externalVideoSrc} title="Video de portada" allow="autoplay; fullscreen; picture-in-picture" /> : (
+                {videoEnabled && (externalVideoSrc ? <iframe className="mk-telon__video" src={externalVideoSrc} title={cmsTextLabel(labels.title) || ""} allow="autoplay; fullscreen; picture-in-picture" /> : (
                   <video
                     className="mk-telon__video"
                     src={videoSrc}

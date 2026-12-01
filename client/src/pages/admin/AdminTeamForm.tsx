@@ -4,6 +4,7 @@ import { TextEditor } from "@/features/admin/TextEditor";
 import { ConfigFields } from "@/features/site-config/ConfigFields";
 import type { CmsValue } from "@shared/cms";
 import { MediaField } from "@/features/site-config/MediaField";
+import { notifyCmsSaved } from "@/hooks/useCmsContent";
 import { isNamedOnTeamPage } from "@shared/teamVisibility";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -202,6 +203,7 @@ const teamMemberFormSchema = z.object({
   bioEs: z.string().optional(),
   isPartner: z.boolean().default(false),
   isPublic: z.boolean().default(false),
+  published: z.boolean().default(true),
   showOnHome: z.boolean().default(false),
   practiceGroupIds: z.array(z.string()).default([]),
   education: z.array(z.any()).default([]),
@@ -244,6 +246,7 @@ export default function AdminTeamForm() {
       bioEs: "",
       isPartner: false,
       isPublic: false,
+      published: true,
       showOnHome: false,
       order: 0,
       practiceGroupIds: [],
@@ -302,6 +305,7 @@ export default function AdminTeamForm() {
         bioEs: member.bioEs || "",
         isPartner: member.isPartner || false,
         isPublic: isNamedOnTeamPage(member),
+        published: member.published !== false,
         showOnHome: member.showOnHome ?? (member.isPartner && !/in memoriam/i.test(member.title)) ?? false,
         order: member.order || 0,
         practiceGroupIds: (member as TeamMember & {practiceGroupIds?:string[]}).practiceGroupIds || [],
@@ -343,6 +347,7 @@ export default function AdminTeamForm() {
       toast({ title: t.createSuccess });
       form.reset(form.getValues());
       queryClient.invalidateQueries({ queryKey: ["/api/admin/team"] });
+      notifyCmsSaved();
       navigate("/admin/team");
     },
     onError: (error: Error) => {
@@ -362,6 +367,7 @@ export default function AdminTeamForm() {
       toast({ title: t.updateSuccess });
       form.reset(form.getValues());
       queryClient.invalidateQueries({ queryKey: ["/api/admin/team"] });
+      notifyCmsSaved();
       navigate("/admin/team");
     },
     onError: (error: Error) => {
@@ -800,7 +806,7 @@ export default function AdminTeamForm() {
                                     />
                                   </FormControl>
                                   <FormDescription className="text-[#878A8E] text-xs">
-                                    {t.linkedinHint}
+                                    Dato interno: los perfiles públicos usan solo el contacto institucional del despacho. LinkedIn no se publica.
                                   </FormDescription>
                                   <FormMessage />
                                 </FormItem>
@@ -947,7 +953,7 @@ export default function AdminTeamForm() {
                           />
 
                           <FormField control={form.control} name="isPublic" render={({ field }) => (
-                            <FormItem><FormLabel>Publicar perfil en el sitio</FormLabel><FormDescription>Solo active perfiles cuya identidad y fotografía estén confirmadas. Desactivarlo retira la ficha de listados, buscador y mapa del sitio.</FormDescription><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-public-profile" /></FormControl></FormItem>
+                            <FormItem><FormLabel>Publicar perfil en el sitio</FormLabel><FormDescription>Solo active perfiles cuya identidad y fotografía estén confirmadas. Desactivarlo retira la ficha de listados, buscador y mapa del sitio.</FormDescription><FormControl><Switch checked={field.value} onCheckedChange={checked => { field.onChange(checked); form.setValue("published", checked, { shouldDirty: true }); }} data-testid="switch-public-profile" /></FormControl></FormItem>
                           )} />
                           <FormField control={form.control} name="showOnHome" render={({ field }) => (
                             <FormItem><FormLabel>Mostrar también en Inicio</FormLabel><FormDescription>Usa la misma foto, nombre, cargo y orden del perfil publicado.</FormDescription><FormControl><Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-home-profile" /></FormControl></FormItem>

@@ -46,7 +46,7 @@ export type PracticeItem = {
 
 /** La página de Prácticas usa el mismo bloque como cabecera: su h1 y su entrada en lugar del titular del
     Inicio, el nombre de cada práctica como h2 y la descripción también a la vista en teléfono y con toque. */
-export type PaginaPracticas = { titulo: ReactNode; entrada: ReactNode; id: string; verAttrs?: { lang?: string; dir?: "ltr" | "rtl" } };
+export type PaginaPracticas = { titulo: ReactNode; entrada: ReactNode; id: string; verAttrs?: { lang?: string; dir?: "ltr" | "rtl" }; showHeader?: boolean };
 
 /** Las prácticas del sitio (orden del panel), con su foto del bloque. */
 export function usePracticeItems(lang: V3Lang): PracticeItem[] {
@@ -55,8 +55,7 @@ export function usePracticeItems(lang: V3Lang): PracticeItem[] {
   const { name: cmsPracticeName } = usePracticeNames();
   const { data, isError } = useQuery<PracticeGroup[]>({ queryKey: ["/api/practice-groups"] });
   return useMemo(() => {
-    const base = !isError && data && data.length
-      ? [...data].filter((g) => g.published !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((g) => {
+    const base = (!isError ? data ?? [] : []).filter((g) => g.published !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((g) => {
           const cmsItem = liveHome[language]?.practicas?.items?.find((item: { slug: string }) => item.slug === g.slug);
           const catalogName = language === "es" ? g.nameEs : language === "en" ? g.name : undefined;
           return {
@@ -64,9 +63,8 @@ export function usePracticeItems(lang: V3Lang): PracticeItem[] {
             name: (catalogName || cmsPracticeName(g.slug, language) || (lang === "es" ? g.nameEs || g.name : g.name)) || "",
             summary: (language !== "es" && language !== "en" ? cmsItem?.body : undefined) || (lang === "es" ? g.descriptionEs || g.description : g.description) || "",
           };
-        })
-      : (liveHome[language]?.practicas?.items ?? liveHome[lang]?.practicas?.items ?? []).map((it: { slug: string; title: string; body: string }) => ({ slug: it.slug, name: it.title, summary: it.body }));
-    return base.map((p: PracticeItem, i: number) => {
+        });
+    return base.map((p, i: number) => {
       const ph = PRACTICE_PHOTOS[p.slug];
       const cmsImage = liveHome[language]?.media?.practices?.[ph?.clave ?? ""];
       const catalogImage = data?.find((group) => group.slug === p.slug)?.imageUrl;
@@ -93,7 +91,7 @@ export function PracticasBaker({ lang, items, pagina }: { lang: V3Lang; items: P
   const cargarFoto = (slug: string) => setFotosCargadas((prev) => prev.includes(slug) ? prev : [...prev, slug]);
 
   return (
-    <section ref={ref} className={`pr-practicas sobre-azul hm-practicas${pagina ? " pg-bk" : ""}`} id="pr-practicas" aria-labelledby={tituloId} data-testid={pagina ? "section-practice-groups-hero" : undefined}>
+    <section ref={ref} className={`pr-practicas sobre-azul hm-practicas${pagina ? " pg-bk" : ""}`} id="pr-practicas" aria-labelledby={pagina?.showHeader === false ? undefined : tituloId} data-testid={pagina ? "section-practice-groups-hero" : undefined}>
       {/* Fondo común: el degradado de la firma (en reposo) y una capa por práctica. La nueva entra encima y la anterior se retira después. */}
       <div className="pr-bk-fondos" aria-hidden="true">
         <div className="pr-bk-fluido" />
@@ -109,7 +107,7 @@ export function PracticasBaker({ lang, items, pagina }: { lang: V3Lang; items: P
       </div>
 
       <div className="pr-bk-rejilla">
-        <div className="pr-bk-cabeza">
+        {pagina?.showHeader !== false && <div className="pr-bk-cabeza">
           {pagina ? (
             <>
               <h1 className="pr-titulo" id={tituloId} tabIndex={-1} data-testid="text-practice-groups-title">{cmsText(pagina.titulo)}</h1>
@@ -121,7 +119,7 @@ export function PracticasBaker({ lang, items, pagina }: { lang: V3Lang; items: P
               <p className="pr-entrada">{cmsText(t.entrada)}</p>
             </>
           )}
-        </div>
+        </div>}
 
         <ul className="pr-bk-cuadros" role="list">
           {items.map((p, i) => {

@@ -1,4 +1,4 @@
-import { cmsPlainText } from "@shared/cmsText";
+import { cmsPlainText, isSafeCmsTextLink } from "@shared/cmsText";
 import { cmsText } from "@/components/editorial/CmsText";
 // Ficha de un socio, Of Counsel o integrante (/team/<slug>) con el lenguaje de la demo v3 (la demo
 // no tiene ficha; ver v3/socios/perfil.css): cabecera en el azul de «Nuestros socios» con el retrato
@@ -1076,7 +1076,7 @@ export default function TeamMemberDetail() {
 
   const getSeniorityLabel = () => {
     if (member?.isPartner) return t.partner;
-    if (member?.title === "Of Counsel") return t.ofCounsel;
+    if (member?.title && cmsPlainText(member.title).toLowerCase() === "of counsel") return t.ofCounsel;
     return t.associate;
   };
 
@@ -1263,7 +1263,7 @@ export default function TeamMemberDetail() {
 
   // Categoría (Socio, Of Counsel, Asociado) y cargo: si el cargo es la categoría, solo la
   // categoría; si el cargo ya la dice («Socio director»), solo el cargo: sin «Socio» dos veces
-  const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+  const normalize = (s: string) => cmsPlainText(s).normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
   const seniorityLabel = getSeniorityLabel();
   const titleMatchesSeniority = !!displayTitle && !!seniorityLabel && normalize(displayTitle) === normalize(seniorityLabel);
   const titleSaysSeniority = !!displayTitle && !!seniorityLabel && normalize(displayTitle).includes(normalize(seniorityLabel));
@@ -1293,7 +1293,7 @@ export default function TeamMemberDetail() {
   const nextMember = here >= 0 && here < groupList.length - 1 ? groupList[here + 1] : null;
   const ownLang = language === "es" || language === "en";
   const navLabels = (cmsChrome[language] ?? cmsChrome.es).nav;
-  const internal = (href: string | undefined, fallback: string) => (href && href.startsWith("/") ? href : fallback);
+  const internal = (href: string | undefined, fallback: string) => (href && isSafeCmsTextLink(href) ? href : fallback);
 
   return (
     <div className="ss26 min-h-screen" data-testid="page-team-member-detail">

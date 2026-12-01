@@ -1,6 +1,7 @@
 import { cmsPlainText } from "@shared/cmsText";
 import { MediaField } from "@/features/site-config/MediaField";
 import { TextEditor } from "@/features/admin/TextEditor";
+import { notifyCmsSaved } from "@/hooks/useCmsContent";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -508,6 +509,7 @@ const industryGroupSchema = z.object({
   iconName: z.string().max(50).optional(),
   order: z.number().int().min(0).default(0),
   imageUrl: z.string().max(500).optional(),
+  published: z.boolean().default(true),
 });
 
 type IndustryGroupFormData = z.infer<typeof industryGroupSchema>;
@@ -549,6 +551,7 @@ export default function AdminIndustryGroups() {
       iconName: "",
       order: 0,
       imageUrl: "",
+      published: true,
     },
   });
 
@@ -580,6 +583,7 @@ export default function AdminIndustryGroups() {
       toast({ title: t.saveSuccess });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/industry-groups"] });
       queryClient.invalidateQueries({ queryKey: ["/api/industry-groups"] });
+      notifyCmsSaved();
       setIsDialogOpen(false);
       setEditingGroup(null);
       form.reset();
@@ -603,6 +607,7 @@ export default function AdminIndustryGroups() {
       toast({ title: t.deleteSuccess });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/industry-groups"] });
       queryClient.invalidateQueries({ queryKey: ["/api/industry-groups"] });
+      notifyCmsSaved();
     },
     onError: () => {
       toast({ title: t.deleteError, variant: "destructive" });
@@ -622,6 +627,7 @@ export default function AdminIndustryGroups() {
       iconName: group.iconName || "",
       order: group.order || 0,
       imageUrl: group.imageUrl || "",
+      published: group.published !== false,
     });
     setIsDialogOpen(true);
   };
@@ -843,6 +849,8 @@ export default function AdminIndustryGroups() {
                     </div>
 
                     <FormField control={form.control} name="imageUrl" render={({field})=><FormItem><FormLabel>Imagen de la industria</FormLabel><FormControl><MediaField value={field.value||''} onChange={field.onChange}/></FormControl><FormMessage/></FormItem>}/>
+                    <label className="flex items-center gap-3"><input type="checkbox" checked={form.watch("published")} onChange={event=>form.setValue("published",event.target.checked,{shouldDirty:true})}/> Publicar industria en el sitio</label>
+                    <p className="text-sm text-muted-foreground">Al ocultarla desaparece del catálogo público, Inicio y enlaces. Su contenido se conserva para seguir editándolo.</p>
                     <div className="flex justify-end gap-2 pt-4">
                       <Button
                         type="button"

@@ -1,3 +1,4 @@
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { cmsPlainText } from "@shared/cmsText";
 import { CmsText } from "@/components/editorial/CmsText";
 // Aviso de privacidad (/privacy-policy) con el lenguaje de la demo v3 aprobada (5-11-2026), que no tenía esta
@@ -6,7 +7,7 @@ import { CmsText } from "@/components/editorial/CmsText";
 // la maquetación está en v3/paginas-extra/Legal.tsx.
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { layoutDefaults } from "@/lib/cmsLightDefaults";
-import { pageVisibility } from "@/lib/pageVisibility";
+import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 // Los iconos solo quedan en los datos de cada sección; la página ya no los dibuja.
 import { Shield, FileText, Database, Eye, Lock, Cookie, AlertCircle, Phone, Globe, Users, Building2 } from "lucide-react";
 import Header from "@/components/Header";
@@ -17,7 +18,7 @@ import { useSiteContact, useSiteDetails } from "@/components/home26/useSiteConta
 import { chrome26 } from "@/components/home26/chrome26";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
 import { LegalBody } from "@/v3/paginas-extra/Legal";
-import { nextLabel, useFotoOficina } from "@/v3/paginas-extra/piezas";
+import { useFotoOficina } from "@/v3/paginas-extra/piezas";
 
 type SupportedLanguage = 'en' | 'es' | 'de' | 'zh' | 'ko' | 'ja' | 'ar' | 'ru' | 'fr' | 'it';
 
@@ -2296,7 +2297,9 @@ Sito web: www.santossaucedo.com`
   const editableContent = useCmsContent("privacy", content);
   const t = editableContent[language as SupportedLanguage] || editableContent.en;
   // h1 = el nombre del enlace del pie en cada idioma (E5), el mismo que el título de la pestaña
-  const title = (cmsChrome[language] ?? cmsChrome.en).footer.privacy;
+  const chrome = cmsChrome[language] ?? cmsChrome.en;
+  const navigation = useSiteNavigation(language, chrome);
+  const title = navigation.labelFor("/privacy-policy", chrome.footer.privacy);
 
   const contactText: Record<SupportedLanguage, string> = useCmsContent("privacy-contact", {
     en: "To exercise your ARCO rights or make privacy inquiries:",
@@ -2312,7 +2315,7 @@ Sito web: www.santossaucedo.com`
   });
 
   const foto = useFotoOficina()("privado", language as SupportedLanguage);
-  const nextTitle = (cmsChrome[language] ?? cmsChrome.en).footer.terms;
+  const nextTitle = navigation.labelFor("/terms", chrome.footer.terms);
 
   if (!pageVisible) return <div data-testid="page-hidden" aria-hidden="true" />;
 
@@ -2323,7 +2326,7 @@ Sito web: www.santossaucedo.com`
 
       <V3Main vista="aviso" className="px">
         {/* Sin cejilla: las páginas legales no están en el menú */}
-        <div data-testid="section-privacy-hero">
+        {blockVisible(layout, "privacy", "hero") && <div data-testid="section-privacy-hero">
           <V3PageHeader
             id="px-aviso-h"
             img={foto.src}
@@ -2336,7 +2339,7 @@ Sito web: www.santossaucedo.com`
           >
             <p className="px-fecha" data-testid="text-privacy-updated"><CmsText text={t.lastUpdated} /></p>
           </V3PageHeader>
-        </div>
+        </div>}
 
         <LegalBody
           sections={t.sections}
@@ -2348,9 +2351,11 @@ Sito web: www.santossaucedo.com`
           phone={phone}
           phoneHref={phoneHref}
           phoneTestId="link-privacy-phone"
+          showLegal={blockVisible(layout, "privacy", "legal")}
+          showContact={blockVisible(layout, "privacy", "contacto")}
         />
 
-        <V3NextPage href="/terms" title={nextTitle} label={nextLabel(language as SupportedLanguage)} ariaLabel={cmsPlainText(title)} />
+        <V3NextPage href="/terms" title={nextTitle} ariaLabel={cmsPlainText(title)} />
       </V3Main>
 
       <Footer />

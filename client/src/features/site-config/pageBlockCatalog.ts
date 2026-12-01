@@ -35,6 +35,7 @@ const catalog: Record<string, Record<string, PageBlockMeta>> = {
     laminaReaccion: { label: "Lámina Capacidad de reacción", where: "La lámina al final de Prácticas", description: "Controla su aparición en la página." },
   },
   industries: {
+    navegacion: { label: "Navegación siguiente", where: "El enlace al final de Industrias", description: "Muestra el enlace a la siguiente página." },
     hero: { label: "Portada", where: "La primera pantalla de Industrias", description: "Edita el encabezado y la introducción." },
     lista: { label: "Listado de industrias", where: "El catálogo de Industrias", description: "Las fichas, imágenes y orden se editan en el catálogo." },
     textos: { label: "Textos de cada industria", where: "Los enlaces y textos de la portada", description: "Controla las etiquetas que acompañan cada industria." },
@@ -47,12 +48,20 @@ const catalog: Record<string, Record<string, PageBlockMeta>> = {
     mapa: { label: "Presencia y mapa", where: "El mapa de presencia nacional", description: "Controla el mapa y sus textos editoriales." },
   },
   news: {
+    notaEncabezado: { label: "Nota: encabezado", where: "Cada nota del Monitor Laboral", description: "Muestra el título, fecha y encabezado de la nota." },
+    notaContenido: { label: "Nota: contenido", where: "Cada nota del Monitor Laboral", description: "Muestra el cuerpo editorial de la publicación." },
+    notaDocumento: { label: "Nota: documento adjunto", where: "Las notas con un documento", description: "Muestra el enlace al documento adjunto; el archivo se conserva al ocultarlo." },
+    notaCompartir: { label: "Nota: compartir", where: "Cada nota del Monitor Laboral", description: "Muestra los enlaces para compartir la nota." },
+    notaAutores: { label: "Nota: autores", where: "Las notas con autores relacionados", description: "Muestra las fichas de los autores de la publicación." },
+    notaRelacionadas: { label: "Nota: publicaciones relacionadas", where: "El final de cada nota del Monitor", description: "Muestra las notas relacionadas sin alterar sus publicaciones." },
     hero: { label: "Introducción", where: "El encabezado de Monitor Laboral", description: "Edita título y presentación." },
     filtros: { label: "Filtros y estados", where: "La búsqueda y los estados vacíos", description: "Edita etiquetas, filtros y mensajes." },
     publicaciones: { label: "Notas", where: "El listado de publicaciones", description: "Las notas completas se editan en el catálogo del Monitor." },
     suscripcion: { label: "Suscripción", where: "El formulario de suscripción", description: "Edita la invitación y sus estados." },
   },
   contact: {
+    oficinas: { label: "Fotografías de la oficina", where: "El mosaico de fotografías de Contacto", description: "Muestra las fotografías y sus pies. Los datos y el formulario tienen controles separados." },
+    mapa: { label: "Mapa de Contacto", where: "La ubicación de la oficina dentro de Contacto", description: "Muestra el mapa y su enlace de ubicación." },
     hero: { label: "Encabezado", where: "La primera pantalla de Contacto", description: "Edita el título y la introducción." },
     datos: { label: "Datos de contacto", where: "La dirección, teléfono y correo", description: "Fuente compartida con Oficinas y el pie de página." },
     formulario: { label: "Formulario", where: "El formulario público de Contacto", description: "Edita campos, consentimiento y mensajes de envío." },

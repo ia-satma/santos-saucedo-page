@@ -7,9 +7,12 @@ import "./demo.css";
 import "./tema.css";
 import "./sitio.css";
 import { useEffect, type ReactNode } from "react";
-import { Link } from "wouter";
+import { SiteLink as Link } from "@/components/home26/SiteLink";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LanguageCode } from "@shared/constants";
+import { useChrome26 } from "@/components/home26/chrome26";
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
+import { useV3Content } from "./useV3Content";
 
 export type V3Lang = "es" | "en";
 export type V3Locale = LanguageCode;
@@ -110,27 +113,34 @@ export function V3PageHeader({
 export function V3NextPage({
   href, title, label, practices, current, ariaLabel, practicesLabel,
 }: {
-  href: string; title: string; label: string; ariaLabel: string;
+  href: string; title: string; label?: string; ariaLabel?: string;
   practices?: { href: string; label: string }[]; current?: string;
   /** Nombre de la lista de prácticas para lectores de pantalla («Prácticas») */
   practicesLabel?: string;
 }) {
+  const { language } = useLanguage();
+  const { t: chrome } = useChrome26(true);
+  const navigation = useSiteNavigation(language, chrome);
+  const { locale } = useV3Content();
+  const visiblePractices = practices?.filter(practice => navigation.isPublicHref(practice.href));
+  const showNext = navigation.isPublicHref(href);
+  if (!showNext && !visiblePractices?.length) return null;
   return (
-    <nav className="sh-sigue" aria-label={cmsTextLabel(ariaLabel)}>
+    <nav className="sh-sigue" aria-label={cmsTextLabel(ariaLabel ?? locale.pagina.nextAria)}>
       <div className="sh-wrap sh-sigue__in">
-        {practices && practices.length ? (
+        {visiblePractices?.length ? (
           <ul className="sh-sigue__pr" aria-label={cmsTextLabel(practicesLabel)}>
-            {practices.map((p) => (
+            {visiblePractices.map((p) => (
               <li key={p.href}>
                 <Link href={p.href} aria-current={p.href === current ? "page" : undefined}>{cmsText(p.label, false)}</Link>
               </li>
             ))}
           </ul>
         ) : null}
-        <Link className="sh-sigue__a" href={href}>
-          <span className="sh-sigue__k">{cmsText(label, false)}</span>
+        {showNext && <Link className="sh-sigue__a" href={href}>
+          <span className="sh-sigue__k">{cmsText(label ?? locale.pagina.next, false)}</span>
           <span className="sh-sigue__t">{cmsText(title, false)}</span>
-        </Link>
+        </Link>}
       </div>
     </nav>
   );

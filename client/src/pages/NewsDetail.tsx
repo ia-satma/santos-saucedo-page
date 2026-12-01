@@ -7,6 +7,8 @@ import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 // traducción automática fuera de ES/EN y data-testid, como antes. Estilos: client/src/v3/paginas-sitio.
 import { useContentEntity } from "@/features/admin/ContentPreview";
 import { useCmsContent } from "@/hooks/useCmsContent";
+import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { blockVisible } from "@/lib/pageVisibility";
 import { useState } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -23,12 +25,13 @@ import { isNativeLanguage } from "@/lib/translationUtils";
 import { LeadParagraph } from "@/components/editorial";
 import { formatNewsDate } from "@/lib/newsDate";
 import { chrome26 } from "@/components/home26/chrome26";
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { SectionMark } from "@/components/home26/primitives";
 import { useCmsMedia } from "@/lib/cmsMedia";
 import { copyToClipboard, emailShareHref, newsShareUrl, sourceLabel, whatsappShareHref } from "@/lib/shareNews";
 import type { News, TeamMember } from "@shared/schema";
 import { V3Main, V3NextPage } from "@/v3/shared";
-import { MonitorNotas, MonitorSuscripcion, etiquetaSiguiente } from "@/v3/paginas-sitio/Monitor";
+import { MonitorNotas, MonitorSuscripcion } from "@/v3/paginas-sitio/Monitor";
 import { getHomeMonitorImage } from "@shared/monitorEditorial";
 
 // Texto de origen en inglés mostrado en otro idioma (sin traducción, o en el sitio estático):
@@ -108,6 +111,7 @@ function AuthorCard({
 }
 
 export default function NewsDetail() {
+  const layout = useCmsContent("layout", layoutDefaults);
   const cmsChrome = useCmsContent("chrome", chrome26);
   const { language } = useLanguage();
   const { toast } = useToast();
@@ -285,10 +289,13 @@ export default function NewsDetail() {
     },
   };
 
-  const editableContent = useCmsContent("news-detail", content);
+  const detailContent = Object.fromEntries(Object.entries(content).map(([lang, copy]) => [lang, { ...copy, documentLabel: "", whatsappLabel: "" }]));
+  const editableContent = useCmsContent("news-detail", detailContent);
   const t = editableContent[language] || editableContent.en;
   // Nombre de la publicación: el rótulo del menú en cada idioma (h1 de /news, pestaña, vuelta)
-  const newsLabel = (cmsChrome[language as keyof typeof chrome26] ?? cmsChrome.en).nav[3].label;
+  const chrome = cmsChrome[language as keyof typeof chrome26] ?? cmsChrome.en;
+  const navigation = useSiteNavigation(language, chrome);
+  const newsLabel = navigation.labelFor("/news", chrome.nav.find(item => item.href === "/news")?.label || "");
 
   // Formato único de fecha del Monitor (lib/newsDate): el mismo que el listado de /news
   const formatDate = (date: Date | string | null) => formatNewsDate(date, language);
@@ -296,7 +303,7 @@ export default function NewsDetail() {
   // Se comparte siempre el enlace público de la nota en el sitio de la firma (no el del medio
   // citado ni el de la vista previa); la tarjeta de WhatsApp sale de las etiquetas del servidor.
   const shareUrl = () => (newsArticle ? newsShareUrl(newsArticle.slug) : window.location.href);
-  const shareTitle = () => translatedFields.title || newsArticle?.title || "";
+  const shareTitle = () => cmsPlainText(translatedFields.title || newsArticle?.title || "");
 
   const handleShare = (platform: "whatsapp" | "email") => {
     const url = shareUrl();
@@ -310,7 +317,7 @@ export default function NewsDetail() {
   const handleCopyLink = async () => {
     if (await copyToClipboard(shareUrl())) {
       toast({
-        title: t.linkCopied,
+        title: cmsPlainText(t.linkCopied),
         duration: 3000,
       });
     }
@@ -327,7 +334,6 @@ export default function NewsDetail() {
     return bio.slice(0, maxLength).trim() + '…';
   };
 
-  const nextLabel = etiquetaSiguiente(language);
   const estancia = media.photos.estancia;
   const estanciaSrcSet = estancia.smallUrl && estancia.smallUrl !== estancia.url ? `${estancia.smallUrl} 768w, ${estancia.url} 1536w` : undefined;
 
@@ -404,7 +410,8 @@ export default function NewsDetail() {
   const documentHref = language === "es"
     ? newsArticle?.documentUrlEs || newsArticle?.documentUrl
     : newsArticle?.documentUrl || newsArticle?.documentUrlEs;
-  const documentLabel = language === "es" ? "Consultar documento PDF" : "Read PDF document";
+  const extraCopy = t as typeof t & { documentLabel?: string; whatsappLabel?: string };
+  const documentLabel = extraCopy.documentLabel || (language === "es" ? "Consultar documento PDF" : "Read PDF document");
 
   // Pestaña y descripción en el idioma de la página: el titular que muestra el h1 y la
   // entradilla traducida; sin traducción (fuera de ES/EN), la descripción general del Monitor
@@ -427,7 +434,7 @@ export default function NewsDetail() {
           <SEOHead
             page="news"
             language={language}
-            customTitle={displayTitle ? `${displayTitle} | ${newsLabel}` : undefined}
+            customTitle={displayTitle ? `${cmsPlainText(displayTitle)} | ${cmsPlainText(newsLabel)}` : undefined}
             customDescription={seoExcerpt || undefined}
             customPath={`/news/${newsArticle.slug}`}
           />
@@ -457,7 +464,7 @@ export default function NewsDetail() {
         <div className="ps">
           {/* Cabecera en la piedra: la vuelta al Monitor, el titular y la fecha (con los autores, si la
               nota los tiene); a su lado, la foto de la nota a color. Sin foto, el titular solo. */}
-          <header className="sh-pp ps-art__cab" aria-labelledby="art-h" data-testid="section-news-hero">
+          {blockVisible(layout, "news", "notaEncabezado") && <header className="sh-pp ps-art__cab" aria-labelledby="art-h" data-testid="section-news-hero">
             <div className={`sh-wrap ps-art__cab-in${hasPhoto ? " ps-art__cab-in--foto" : ""}`}>
               <div className="ps-art__titulo">
                 {/* Al listado del Monitor (/news) con el router: respeta la base de GitHub Pages */}
@@ -467,7 +474,7 @@ export default function NewsDetail() {
                 </Link>
                 <h1 id="art-h" className="ps-art__h" tabIndex={-1} data-testid="text-news-title" lang={titleIsSource ? "en" : undefined}>
                   {/* Titular de origen de inmediato; la traducción lo sustituye solo si llega */}
-                  {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(displayTitle)}</bdi> : displayTitle}
+                  {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(displayTitle)}</bdi> : cmsText(displayTitle)}
                 </h1>
                 {/* Fecha bajo el titular, como en prensa; si la nota tiene autores capturados, sus
                     nombres (con enlace a su ficha) en la misma línea. Sin autor, ningún nombre. */}
@@ -508,14 +515,14 @@ export default function NewsDetail() {
                 </figure>
               )}
             </div>
-          </header>
+          </header>}
 
           {/* El texto en su columna de lectura (~38rem) y, a su izquierda, el documento y compartir; en
               tableta y teléfono, debajo del texto */}
           <div className="ps-art__cuerpo">
             <div className="sh-wrap">
               <div className="ps-art__rejilla">
-                <div className="ps-art__texto">
+                {blockVisible(layout, "news", "notaContenido") && <div className="ps-art__texto">
                   <div className="relative" data-testid="container-news-content">
                     {isTranslating && !displayContent && (
                       <div aria-hidden="true">
@@ -555,17 +562,17 @@ export default function NewsDetail() {
                       </a>
                     </p>
                   )}
-                </div>
+                </div>}
 
                 <div className="ps-art__lado">
-                  {documentHref && (
+                  {blockVisible(layout, "news", "notaDocumento") && documentHref && (
                     <div className="ps-doc">
                       <a
                         href={documentHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="sh-boton"
-                        lang={isOtherLanguage ? "en" : undefined}
+                        lang={!extraCopy.documentLabel && isOtherLanguage ? "en" : undefined}
                         data-testid="link-news-document"
                       >
                         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5.5 2.5h6l3.5 3.5v11.5h-9.5z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /><path d="M11.5 2.5V6H15M7.5 10.5h5M7.5 13.5h5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>
@@ -574,26 +581,26 @@ export default function NewsDetail() {
                     </div>
                   )}
                   {/* Compartir: filas de texto (Copiar enlace · WhatsApp · Correo), sin contadores */}
-                  <div className="ps-compartir" role="group" aria-labelledby="news-share-label" data-testid="section-share">
+                  {blockVisible(layout, "news", "notaCompartir") && <div className="ps-compartir" role="group" aria-labelledby="news-share-label" data-testid="section-share">
                     <p id="news-share-label" className="ps-k">{cmsText(t.share)}</p>
                     <ul className="ps-compartir__lista">
                       <li>
                         <button type="button" onClick={handleCopyLink} data-testid="button-share-copy-link">{cmsText(t.copyLink, false)}<Flecha /></button>
                       </li>
                       <li>
-                        <button type="button" onClick={() => handleShare("whatsapp")} data-testid="button-share-whatsapp">WhatsApp<Flecha /></button>
+                        <button type="button" onClick={() => handleShare("whatsapp")} data-testid="button-share-whatsapp">{cmsText(extraCopy.whatsappLabel || "WhatsApp", false)}<Flecha /></button>
                       </li>
                       <li>
                         <button type="button" onClick={() => handleShare("email")} data-testid="button-share-email">{cmsText(t.shareEmail, false)}<Flecha /></button>
                       </li>
                     </ul>
-                  </div>
+                  </div>}
                 </div>
               </div>
             </div>
           </div>
 
-          {relatedAuthors && relatedAuthors.length > 0 && (
+          {blockVisible(layout, "news", "notaAutores") && relatedAuthors && relatedAuthors.length > 0 && (
             <section className="ps-autores" aria-labelledby="art-autores-h" data-testid="section-related-authors">
               <div className="sh-wrap">
                 <div className="ps-autores__in">
@@ -613,7 +620,7 @@ export default function NewsDetail() {
           )}
 
           {/* Más del Monitor Laboral: las tres notas más recientes, con su foto */}
-          {hasRelatedNews && (
+          {blockVisible(layout, "news", "notaRelacionadas") && hasRelatedNews && (
             <section className="ps-rel" aria-labelledby="art-rel-h" data-testid="section-related-news">
               <div className="sh-wrap">
                 <div className="ps-rel__cab">
@@ -634,14 +641,14 @@ export default function NewsDetail() {
           )}
 
           {/* La suscripción al Monitor (/newsletter) */}
-          <MonitorSuscripcion
+          {blockVisible(layout, "news", "suscripcion") && <MonitorSuscripcion
             foto={{ src: estancia.url, srcSet: estanciaSrcSet }}
             testId="section-article-subscribe"
             linkTestId="link-article-subscribe"
-          />
+          />}
 
           {/* Página siguiente: el Monitor completo */}
-          <V3NextPage href="/news" label={nextLabel} title={newsLabel} ariaLabel={nextLabel} />
+          <V3NextPage href="/news" title={newsLabel} />
         </div>
       </V3Main>
 

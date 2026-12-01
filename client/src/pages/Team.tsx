@@ -7,6 +7,8 @@
 // panel, isNamedOnTeamPage), retratos con su srcset y el tratamiento in memoriam, enlaces a cada
 // ficha, mosaico del CMS con su encuadre, textos del panel ("team") en 10 idiomas y SEO.
 import { useMemo } from "react";
+import { cmsText } from "@/components/editorial/CmsText";
+import { isSafeCmsTextLink } from "@shared/cmsText";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -244,7 +246,7 @@ export default function Team() {
   // Nota del muro (M28): la de la demo mientras el panel guarde la predeterminada anterior
   // («Retratos de integrantes del equipo.»); si el cliente la edita, manda el panel
   const wallLabel = editedInPanel(t.mosaicNote, teamDefaultsMap[language]?.mosaicNote) ? t.mosaicNote : (content[language] ?? content.en).mosaicNote;
-  const internal = (href: string | undefined, fallback: string) => (href && href.startsWith("/") ? href : fallback);
+  const internal = (href: string | undefined, fallback: string) => (href && isSafeCmsTextLink(href) ? href : fallback);
 
   // Cargo de cada persona: titleEs en español; en los demás idiomas, title. Fuera de es y en ese
   // título es inglés y lo declara (lang="en").
@@ -290,18 +292,20 @@ export default function Team() {
 
       <V3Main vista="socios">
         {/* Los socios y Of Counsel proceden de la API pública, que ya aplica la visibilidad editorial. */}
-        {blockVisible(layout, "team", "hero") && blockVisible(layout, "team", "socios") && <SociosLienzo
+        {(blockVisible(layout, "team", "hero") || blockVisible(layout, "team", "socios")) && <SociosLienzo
           key={lienzoKey}
-          partners={partners}
+          partners={blockVisible(layout, "team", "socios") ? partners : []}
           t={tv}
           attrs={attrs}
           lang={language}
           title={pageTitle}
+          showHeader={blockVisible(layout, "team", "hero")}
           list={listLabel}
           // Subtítulo del panel: solo si algún idioma lo trae (E3)
           lead={t.subtitle ? keepFirmName(t.subtitle) : undefined}
         >
-          {!isLoadingAll && <OfCounsel title={t.ofCounsel} people={ofCounsel} />}
+          {blockVisible(layout, "team", "socios") && !isLoadingAll && <OfCounsel title={t.ofCounsel} people={ofCounsel} />}
+          {blockVisible(layout, "team", "socios") && (isLoadingAll || errorAll || partners.length + ofCounsel.length === 0) && <p className="sc-lead" role={errorAll ? "alert" : "status"} aria-busy={isLoadingAll}>{cmsText(isLoadingAll ? (t as any).loadingMessage : errorAll ? t.errorMessage : (t as any).emptyMessage)}</p>}
         </SociosLienzo>}
 
         {/* El equipo: muro de retratos sin nombres (mosaico del CMS), fuera de la carga: las fotos son

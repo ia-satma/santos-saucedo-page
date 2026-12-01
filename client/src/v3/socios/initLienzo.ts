@@ -79,8 +79,13 @@ export function initLienzo(socios: HTMLElement, opts: LienzoOptions): () => void
 
   function fillChy(i: number) {
     const b = names[i] || segs[i];
-    chyN!.textContent = b?.querySelector(".pe-lz-n")?.textContent || "";
-    chyA!.textContent = b?.getAttribute("data-cargo") || "";
+    // These nodes were rendered by React/CmsText; clone them to preserve safe editorial marks.
+    // Never interpolate the stored rich string into innerHTML.
+    const name = b?.querySelector(".pe-lz-n");
+    const role = b?.querySelector("[data-cargo-node]");
+    chyN!.replaceChildren(...Array.from(name?.childNodes ?? []).map(node => node.cloneNode(true)));
+    if (role) chyA!.replaceChildren(...Array.from(role.childNodes).map(node => node.cloneNode(true)));
+    else chyA!.textContent = b?.getAttribute("data-cargo") || "";
     const lang = b?.getAttribute("data-cargo-lang");
     if (lang) chyA!.setAttribute("lang", lang); else chyA!.removeAttribute("lang");
     if (chyL && names[i]) {

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { TeamMember, PracticeGroup, IndustryGroup, News, LanguageCode } from "@shared/schema";
 import { isNamedOnTeamPage } from "@shared/teamVisibility";
 import { chrome26 } from "./chrome26";
+import { useSiteNavigation } from "./useSiteNavigation";
 import { useDialog26 } from "./useDialog26";
 
 interface SearchResults {
@@ -15,10 +16,6 @@ interface SearchResults {
   industryGroups: IndustryGroup[];
   news: News[];
 }
-
-// App.tsx no tiene rutas /industry-groups desde el reposicionamiento (4f995a6) y la tabla
-// está vacía: el grupo queda listo, pero apagado, para no enlazar a una página inexistente.
-const SHOW_INDUSTRIES = false;
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
@@ -88,12 +85,10 @@ function toGroups(data: SearchResults, lang: LanguageCode): { id: GroupId; rows:
     },
     {
       id: "industryGroups",
-      rows: SHOW_INDUSTRIES
-        ? (data.industryGroups ?? []).map((g) => {
+      rows: (data.industryGroups ?? []).filter(g => g.published !== false).map((g) => {
             const name = pick(es, g.nameEs, g.name);
             return { key: g.slug, href: `/industries#in-${g.slug}`, title: name.text, titleLang: name.lang };
-          })
-        : [],
+          }),
     },
     {
       id: "news",
@@ -125,13 +120,15 @@ interface Search26Props {
 /** Buscador a pantalla completa. Se monta al abrir: cada apertura empieza vacía. */
 export default function Search26({ lang, onClose, onClosed }: Search26Props) {
   const liveChrome = useCmsContent("chrome", chrome26);
-  const { attrs, search: t, nav } = liveChrome[lang];
+  const current = liveChrome[lang];
+  const { attrs, search: t, nav } = current;
+  const navigation = useSiteNavigation(lang, current);
   // Un nombre por cosa (E5): cada grupo lleva la etiqueta del menú de su sección
   const groupLabel: Record<GroupId, string> = {
-    team: nav[2].label,
-    practiceGroups: nav[1].label,
-    industryGroups: t.groups.industryGroups,
-    news: nav[3].label,
+    team: navigation.labelFor("/team", nav[2].label),
+    practiceGroups: navigation.labelFor("/practice-groups", nav[1].label),
+    industryGroups: navigation.labelFor("/industries", t.groups.industryGroups),
+    news: navigation.labelFor("/news", nav[3].label),
   };
   const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -163,7 +160,7 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
     placeholderData: (prev) => prev,
   });
 
-  const groups = active && data ? toGroups(data, lang) : [];
+  const groups = active && data ? toGroups(data, lang).map(group => ({ ...group, rows: group.rows.filter(row => navigation.isPublicHref(row.href)) })).filter(group => group.rows.length > 0) : [];
   const total = groups.reduce((n, g) => n + g.rows.length, 0);
   const pending = typing || (active && (isFetching || isPlaceholderData));
 
@@ -196,7 +193,13 @@ export default function Search26({ lang, onClose, onClosed }: Search26Props) {
   if (pending) status = t.loading;
   else if (active) {
     if (isError && !data) status = t.error;
-    else status = total === 0 ? t.empty(debounced) : t.count(total);
+    else if (total === 0) status = t.emptyTemplate === undefined ? t.empty(debounced) : t.emptyTemplate.replaceAll("{query}", debounced);
+    else {
+      const plural = new Intl.PluralRules(lang).select(total);
+      const templates = { zero: t.countZero, one: t.countOne, two: t.countTwo, few: t.countFew, many: t.countMany, other: t.countOther };
+      const template = templates[plural] ?? t.countMany;
+      status = template === undefined ? t.count(total) : template.replaceAll("{count}", String(total));
+    }
   }
 
   // Flechas: del campo a los resultados y entre resultados (lista de enlaces, sin combobox)

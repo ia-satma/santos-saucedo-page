@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { SiteContent } from "@shared/schema";
 import { home26, type Lang26 } from "./content";
+import { useCmsContent } from "@/hooks/useCmsContent";
 
 // content.ts no trae correo: mismo respaldo que el pie anterior (Footer.tsx).
 const FALLBACK_EMAIL = "administracion@santossaucedo.com";
@@ -21,7 +22,7 @@ function splitAddress(address: string): string[] {
  *  Pie y menú móvil comparten la consulta; React Query la hace una sola vez. */
 export function useSiteContact(lang: Lang26) {
   const t = home26[lang].footer;
-  const { data: site } = useQuery<SiteContent>({ queryKey: ["/api/site-content"], staleTime: 15000, refetchOnWindowFocus: true, refetchInterval: 30000 });
+  const site = useSiteDetails();
   const apiAddress = site?.address?.trim();
   const apiPhone = site?.phone?.trim();
   return {
@@ -34,5 +35,5 @@ export function useSiteContact(lang: Lang26) {
 
 export function useSiteDetails() {
   const { data } = useQuery<SiteContent & { privacyEmail: string; recruitmentEmail: string; linkedinUrl: string; directionsUrl: string; googleReviewsUrl?: string }>({ queryKey: ["/api/site-content"], staleTime: 15000, refetchOnWindowFocus: true, refetchInterval: 30000 });
-  return { privacyEmail: data?.privacyEmail ?? "privacidad@santossaucedo.com", address: data?.address ?? "", phone: data?.phone ?? "", email: data?.email ?? "administracion@santossaucedo.com", recruitmentEmail: data?.recruitmentEmail ?? "administracion@santossaucedo.com", linkedinUrl: data?.linkedinUrl ?? "", directionsUrl: data?.directionsUrl ?? "https://www.google.com/maps/search/?api=1&query=Santos+Saucedo+San+Pedro", googleReviewsUrl: data?.googleReviewsUrl?.trim() || "" };
+  return useCmsContent("contactData", { privacyEmail: data?.privacyEmail ?? "privacidad@santossaucedo.com", address: data?.address ?? "", phone: data?.phone ?? "", email: data?.email ?? "administracion@santossaucedo.com", recruitmentEmail: data?.recruitmentEmail ?? "administracion@santossaucedo.com", linkedinUrl: data?.linkedinUrl ?? "", directionsUrl: data?.directionsUrl ?? "https://www.google.com/maps/search/?api=1&query=Santos+Saucedo+San+Pedro", googleReviewsUrl: data?.googleReviewsUrl?.trim() || "" });
 }

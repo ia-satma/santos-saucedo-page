@@ -9,6 +9,9 @@ import { TESTIMONIAL_QUOTE_MAX } from "@shared/constants";
 import { V3Main } from "@/v3/shared";
 import { Flecha } from "@/v3/paginas-extra/piezas";
 import { useTestimonialsCopy } from "./Testimonials";
+import { useCmsContent } from "@/hooks/useCmsContent";
+import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { blockVisible } from "@/lib/pageVisibility";
 
 // Formulario del enlace de invitación (/testimonios/escribir?t=…). Solo funciona con un enlace
 // vigente y sin usar, que el despacho genera en el panel; se consume al enviar. El comentario
@@ -20,7 +23,8 @@ type Field = "fullName" | "title" | "company" | "quote" | "consent";
 const MIN: Record<Exclude<Field, "consent" | "quote">, number> = { fullName: 3, title: 2, company: 2 };
 
 export default function TestimonialWrite() {
-  const { language, t, form: f } = useTestimonialsCopy();
+  const layout = useCmsContent("layout", layoutDefaults);
+  const { language, t, form: f, formLanguage } = useTestimonialsCopy();
   const { googleReviewsUrl } = useSiteDetails();
   const token = useMemo(() => new URLSearchParams(window.location.search).get("t") ?? "", []);
   const [state, setState] = useState<"checking" | "valid" | "invalid" | "sent">("checking");
@@ -126,15 +130,17 @@ export default function TestimonialWrite() {
   // Enlace inválido: una sola columna (no hay formulario)
   const solo = state === "invalid";
 
+  if (!blockVisible(layout, "testimonials", "formulario")) return <div data-testid="page-hidden" aria-hidden="true" />;
+
   return (
     <div className="ss26 min-h-[100dvh]" data-testid="page-testimonial-write">
       <SEOHead page="testimonialWrite" language={language} customPath="/testimonios/escribir" />
       <Header />
       <V3Main vista="testimonio-escribir" className="px">
-        <section className={`sh-contacto px-escribir${solo ? " px-escribir--solo" : ""}`} aria-labelledby="px-escribir-h" data-testid="section-testimonial-write-hero">
+        <section className={`sh-contacto px-escribir${solo ? " px-escribir--solo" : ""}`} lang={formLanguage} dir={formLanguage === "ar" ? "rtl" : "ltr"} aria-labelledby="px-escribir-h" data-testid="section-testimonial-write-hero">
           <div className="sh-wrap sh-contacto__grid">
             <div className="sh-contacto__datos">
-              <p className="sh-cap px-escribir__k"><CmsText text={t.title} /></p>
+              <p className="sh-cap px-escribir__k" lang={language} dir={language === "ar" ? "rtl" : "ltr"}><CmsText text={t.title} /></p>
               <h1 id="px-escribir-h" className="sh-h2" data-testid="text-testimonial-write-title">
                 <CmsText text={state === "invalid" ? f.invalidTitle : f.title} />
               </h1>

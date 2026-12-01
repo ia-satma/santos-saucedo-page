@@ -344,6 +344,18 @@ export function validateCmsValue(
       : [...formattingErrors, ...result.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`)];
   }
   const errors: string[] = formattingErrors;
+  if (section === "media" && value && typeof value === "object") {
+    const media = value as Record<string, unknown>;
+    const gallery = media.contactGallery;
+    const slots = ["fachada", "vestibulo", "sala", "biblioteca", "escultura", "mezanine"];
+    if (!Array.isArray(gallery) || gallery.length !== slots.length || new Set(gallery.map(item => item?.slot)).size !== slots.length || gallery.some(item => !slots.includes(item?.slot))) errors.push("contactGallery: conserve las seis posiciones del mosaico de Contacto.");
+    for (const name of ["officeGallery", "contactGallery"]) {
+      const photos = media.photos;
+      if (Array.isArray(media[name])) (media[name] as Record<string, unknown>[]).forEach((item, index) => {
+        if (!photos || typeof photos !== "object" || !Object.hasOwn(photos, String(item?.photo))) errors.push(`${name}.${index}.photo: elija una fotografía del catálogo.`);
+      });
+    }
+  }
   if (section === "theme" && value && typeof value === "object") {
     for (const [key, color] of Object.entries(value as Record<string, unknown>))
       if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color))
@@ -358,7 +370,7 @@ export function validateCmsValue(
         return;
       }
       // Navigation maps to fixed routes, so the slots stay fixed; order is an explicit field.
-      const fixed = ["nav", "place"].includes(parts.at(-1) ?? "");
+      const fixed = ["nav", "place"].includes(parts.at(-1) ?? "") || (section === "v3" && parts.includes("laminasVivas"));
       if (item.length > 100 || (fixed && item.length !== template.length))
         errors.push(`${label}: cantidad de elementos inválida.`);
       for (let i = 0; i < item.length; i++) {
@@ -429,7 +441,9 @@ export function validateCmsValue(
     if (field === "href" && section === "chrome" && item !== template)
       errors.push(`${label}: el destino del menú está vinculado a su página.`);
     const isMedia =
-      section === "media" &&
+      (section === "about" && field === "forwardImage") ||
+      (section === "v3" && parts.includes("media") && !/^(alt|pos|w|h|width|height|caption|id|slug)$/i.test(field)) ||
+      (section === "media" &&
       (field.toLowerCase().includes("url") ||
         [
           "poster",
@@ -439,7 +453,7 @@ export function validateCmsValue(
           "logoDark",
           "favicon",
         ].includes(field) ||
-        parts.includes("teamMosaic"));
+        parts.includes("teamMosaic")));
     const isLink = /(?:url|href)$/i.test(field);
     if ((isMedia || isLink) && item && !/^(\/(?!\/)|https:\/\/)/i.test(item))
       errors.push(`${label}: use una ruta del sitio o una URL HTTPS.`);
@@ -490,9 +504,10 @@ export function validateCmsValue(
     ];
     if (
       !Array.isArray(order) ||
-      order.length !== expected.length ||
-      new Set(order).size !== expected.length ||
-      order.some((key) => !expected.includes(key))
+      ![expected.length, expected.length + 1].includes(order.length) ||
+      new Set(order).size !== order.length ||
+      expected.some(key => !order.includes(key)) ||
+      order.some((key) => !expected.includes(key) && key !== "industrias")
     )
       errors.push("El orden de Inicio debe incluir cada sección una sola vez.");
     const limit = (value as { monitorLimit?: unknown })?.monitorLimit;

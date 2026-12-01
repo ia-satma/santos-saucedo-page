@@ -138,8 +138,7 @@ export function Prioridad({ t, attrs }: { t: FirmaTextos; attrs: LangAttrs }) {
         </div>
         <div className="mk-prioridad__texto">
           <h2 className="mk-prioridad__lema" id="mk-prioridad-lema">
-            <span className="mk-prioridad__linea mk-prioridad__linea--1">{cmsText(t.lema[0].antes)}<CmsText text={t.lema[0].em} nativeItalic />{cmsText(t.lema[0].fin)}</span>{cmsText(" ")}
-            <span className="mk-prioridad__linea mk-prioridad__linea--2">{cmsText(t.lema[1].antes)}<CmsText text={t.lema[1].em} nativeItalic />{cmsText(t.lema[1].fin)}</span>
+            {t.lema.map((line, index) => <span key={index} className={`mk-prioridad__linea mk-prioridad__linea--${index + 1}`}>{cmsText(line.antes)}<CmsText text={line.em} nativeItalic />{cmsText(line.fin)}{index < t.lema.length - 1 ? " " : null}</span>)}
           </h2>
           <div className="mk-prioridad__notas">
             {t.notas.map((n, i) => <p key={i} className="mk-prioridad__nota">{cmsText(n)}</p>)}
@@ -264,7 +263,7 @@ const HUASTECA_ALT = {
   es: "Paredes de roca de la Huasteca, en Santa Catarina, Nuevo León",
   en: "Rock walls of La Huasteca, in Santa Catarina, Nuevo León",
 };
-export function SiempreAdelante({ t, attrs, lang }: { t: FirmaTextos; attrs: LangAttrs; lang: "es" | "en" }) {
+export function SiempreAdelante({ t, attrs, lang, image, imageAlt }: { t: FirmaTextos; attrs: LangAttrs; lang: "es" | "en"; image?: string; imageAlt?: string }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -276,11 +275,11 @@ export function SiempreAdelante({ t, attrs, lang }: { t: FirmaTextos; attrs: Lan
     return () => io.disconnect();
   }, []);
   const C = t.carnero;
-  const foto = v3Asset("/v3/c-huasteca.webp");
+  const foto = image ?? v3Asset("/v3/c-huasteca.webp");
   return (
     <section ref={ref} className="sh-filo sobre-azul fi-huasteca" id="carnero" aria-labelledby="carnero-t" {...attrs}>
       <figure className="sh-filo__foto">
-        <img src={foto} srcSet={v3SrcSet(foto, 2400)} sizes="(max-width: 820px) 100vw, 60vw" alt={cmsTextLabel(HUASTECA_ALT[lang])}
+        <img src={foto} srcSet={v3SrcSet(foto, 2400)} sizes="(max-width: 820px) 100vw, 60vw" alt={cmsTextLabel(imageAlt ?? HUASTECA_ALT[lang])}
           width={2400} height={1320} loading="lazy" decoding="async" />
       </figure>
       <div className="sh-wrap sh-filo__in">

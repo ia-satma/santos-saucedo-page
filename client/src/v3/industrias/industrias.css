@@ -4,6 +4,16 @@
 /* ---- Industrias: la foto fija y los saltos quedan bajo el encabezado del sitio (Header26: 68 / 80 px),
    no bajo la barra de 60 px de la demo ---- */
 .v3 .in[data-in]{ --in-top: var(--ss-header-h, 68px) }
+/* The CMS may pause this animation without hiding the industry photographs or copy. */
+.v3 #industrias-sectores[data-static] .in-esc{ display: block }
+.v3 #industrias-sectores[data-static] .in-media{ display: none }
+.v3 #industrias-sectores[data-static] .in-textos{ width: 100%; max-width: calc(var(--ancho) + 2 * var(--gutter-desk)); margin-inline: auto; padding: 0 var(--in-borde-d) 0 var(--in-borde) }
+.v3 #industrias-sectores[data-static] .in-art{ display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 0; opacity: 1 }
+.v3 #industrias-sectores[data-static] .in-art + .in-art{ margin-top: clamp(72px, 10vw, 120px) }
+.v3 #industrias-sectores[data-static] .in-art__foto{ display: block; position: relative; grid-row: 1; grid-column: 1; aspect-ratio: 16 / 9; overflow: hidden }
+.v3 #industrias-sectores[data-static] .in-nombre{ grid-row: 2; grid-column: 1; margin-top: 24px; padding: 0 }
+.v3 #industrias-sectores[data-static] .in-linea, .v3 #industrias-sectores[data-static] .in-lista{ grid-row: auto; grid-column: 1; max-width: none; opacity: 1 }
+.v3 #industrias-sectores[data-static] *, .v3 #industrias-sectores[data-static] *::after, .v3 #industrias-sectores[data-static] *::before{ animation: none !important; transition: none !important; transform: none !important }
 /* La foto fija, en cambio, va a toda la altura de la ventana, bajo el encabezado: Header26 se retira al
    bajar (is-tucked) y vuelve al subir; con top = alto del encabezado quedaba una franja vacía de 68/80 px
    sobre la foto mientras se lee. Así la foto queda a sangre y el encabezado, cuando vuelve, la cubre. */

@@ -1,3 +1,4 @@
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { cmsPlainText } from "@shared/cmsText";
 import { CmsText } from "@/components/editorial/CmsText";
 /* «Nuestras Oficinas» (/offices) con el diseño de la demo v3 (aprobada el 5-11-2026): la cabecera con la
@@ -23,7 +24,6 @@ import { useOfficeLabel } from "@/lib/officeLabel";
 import type { LanguageCode } from "@shared/schema";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
 import { FotoAmpliada, Recorrido, type FotoRecorrido } from "@/v3/paginas-sitio/Oficina";
-import { etiquetaSiguiente } from "@/v3/paginas-sitio/textos";
 
 type PhotoKey = "fachada" | "recepcion" | "vestibulo" | "vestibulo2" | "salaJuntas2" | "areaTrabajo" | "areaTrabajo2" | "privado" | "escultura" | "obraMazo";
 
@@ -43,6 +43,9 @@ interface OfficesContent {
   hoursDetails: string;
   getDirections: string;
   newTab: string;
+  enlargePhoto?: string;
+  previousPhoto?: string;
+  nextPhoto?: string;
   alt: Record<PhotoKey, string>;
 }
 
@@ -349,10 +352,12 @@ export default function Offices() {
   const layout = useCmsContent("layout", layoutDefaults);
   const visibility = pageVisibility(layout, "offices");
   const pageHidden = !visibility.enabled;
-  const editableContent = useCmsContent("offices", content);
+  const officeContent = Object.fromEntries(Object.entries(content).map(([lang, copy]) => [lang, { ...copy, enlargePhoto: "", previousPhoto: "", nextPhoto: "" }]));
+  const editableContent = useCmsContent("offices", officeContent);
   const t = editableContent[language] ?? editableContent.en;
   const title = officeNameFor(language);
   const story = t.story ?? editableContent.en.story;
+  const photoAlt = (item: { photo: string; altEs: string; alt: string }) => language === "es" ? item.altEs : language === "en" ? item.alt : (t.alt as Record<string, string>)[item.photo] || item.alt;
   const { data: gallery = [] } = useQuery<OfficeImage[]>({ queryKey: ["/api/office-images"] });
   // El recorrido: las fotos de la galería del panel después de la primera (que abre la página), la
   // fachada al final y las fotos subidas en «Imágenes de la oficina»
@@ -361,14 +366,18 @@ export default function Offices() {
       featured: item.featured,
       src: media.photos[item.photo as MediaFoto].url,
       small: media.photos[item.photo as MediaFoto].smallUrl,
-      alt: language === "es" ? item.altEs : item.alt,
+      alt: photoAlt(item),
     })),
-    ...(officePhotos.length ? [{ featured: true, src: media.photos.fachada.url, small: media.photos.fachada.smallUrl, alt: t.alt.fachada }] : []),
+    // Old configurations did not list the facade. An explicit gallery entry, even
+    // disabled, is authoritative and must never be silently reintroduced.
+    ...(officePhotos.length && !media.officeGallery.some(item => item.photo === "fachada") ? [{ featured: true, src: media.photos.fachada.url, small: media.photos.fachada.smallUrl, alt: t.alt.fachada }] : []),
     ...gallery.map(item => ({ featured: false, src: item.imageUrl, small: item.imageUrl, alt: (language === "es" ? item.altEs : item.alt) || title })),
   ];
   const nextPhoto = (step: number) => setSelectedPhoto(index => index === null ? null : (index + step + photographicTour.length) % photographicTour.length);
   // Contacto: la etiqueta del menú (nav[5]) en cada idioma
-  const nav = (cmsChrome[language] ?? cmsChrome.en).nav;
+  const chrome = cmsChrome[language] ?? cmsChrome.en;
+  const nav = chrome.nav;
+  const navigation = useSiteNavigation(language, chrome);
   // Dirección, teléfono y correo de /api/site-content (los mismos del pie)
   const firm = useSiteContact(language === "en" ? "en" : "es");
   // Waze, con la dirección del sitio (la misma consulta que Contacto)
@@ -378,9 +387,8 @@ export default function Offices() {
   // La cabecera: la primera foto de la galería del panel (la recepción); sin galería, la fachada
   const cover = officePhotos[0];
   const coverPhoto = media.photos[(cover?.photo ?? "fachada") as MediaFoto];
-  const coverAlt = cover ? (language === "es" ? cover.altEs : cover.alt) || "" : t.alt.fachada;
+  const coverAlt = cover ? photoAlt(cover) || "" : t.alt.fachada;
   const es = language === "es";
-  const nextLabel = etiquetaSiguiente(language);
 
   // Las historias van después de la foto 6 y de la 12 del recorrido, como antes
   const historias = story
@@ -425,7 +433,7 @@ export default function Offices() {
               fotos={photographicTour}
               historias={historias}
               label={cmsPlainText(title)}
-              ampliar={es ? "Ampliar fotografía" : "Enlarge photograph"}
+              ampliar={t.enlargePhoto || (es ? "Ampliar fotografía" : "Enlarge photograph")}
               onAbrir={setSelectedPhoto}
               testId="section-gallery"
             />
@@ -453,10 +461,10 @@ export default function Offices() {
                   </p>
                 </div>
                 <dl className="sh-cifras ps-cifras">
-                  {blockVisible(layout, "offices", "horario") && <div>
+                  <div>
                     <dt><CmsText text={t.phone} /></dt>
                     <dd><a href={firm.phoneHref} dir="ltr" data-testid="link-phone">{firm.phone}</a></dd>
-                  </div>}
+                  </div>
                   <div>
                     <dt><CmsText text={t.email} /></dt>
                     <dd>
@@ -466,30 +474,30 @@ export default function Offices() {
                       </a>
                     </dd>
                   </div>
-                  <div>
+                  {blockVisible(layout, "offices", "horario") && <div>
                     <dt><CmsText text={t.hours} /></dt>
                     {/* «19:00 h» no se separa */}
                     <dd data-testid="text-office-hours"><CmsText text={t.hoursDetails.replace(/ h$/, "\u00a0h")} /></dd>
-                  </div>
+                  </div>}
                 </dl>
               </div>
             </div>
           </section>}
 
           <div data-testid="button-contact">
-            <V3NextPage href="/contact" label={nextLabel} title={nav[5].label} ariaLabel={nextLabel} />
+            <V3NextPage href="/contact" title={navigation.labelFor("/contact", nav.find(item => item.href === "/contact")?.label || "")} />
           </div>
         </div>
       </V3Main>
 
       <FotoAmpliada
         fotos={photographicTour}
-        indice={selectedPhoto}
+        indice={blockVisible(layout, "offices", "galeria") ? selectedPhoto : null}
         onCerrar={() => setSelectedPhoto(null)}
         onPaso={nextPhoto}
         titulo={cmsPlainText(title)}
-        anterior={es ? "Fotografía anterior" : "Previous photograph"}
-        siguiente={es ? "Siguiente fotografía" : "Next photograph"}
+        anterior={t.previousPhoto || (es ? "Fotografía anterior" : "Previous photograph")}
+        siguiente={t.nextPhoto || (es ? "Siguiente fotografía" : "Next photograph")}
       />
       <Footer />
     </div>

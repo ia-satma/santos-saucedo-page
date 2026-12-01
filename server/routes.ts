@@ -358,7 +358,7 @@ export async function registerRoutes(
 
   // Spanish public slugs are canonical. Legacy English-looking paths under /es keep working
   // through permanent redirects while CMS values continue storing stable internal routes.
-  for (const { internal, spanish } of publicRouteAliases()) {
+  for (const { internal, spanish } of [...publicRouteAliases()].sort((a, b) => b.internal.length - a.internal.length)) {
     if (internal === spanish) continue;
     app.get([`/es${internal}`, `/es${internal}/*`], (req, res) => {
       const sourcePrefix = `/es${internal}`;
@@ -707,7 +707,7 @@ export async function registerRoutes(
   app.get("/api/practice-groups", async (_req, res) => {
     try {
       const groups = (await storage.getPracticeGroups()).filter((group) => group.published !== false);
-      res.set("Cache-Control", "public, max-age=60");
+      res.set("Cache-Control", "no-store");
       res.json(groups);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch practice groups" });
@@ -733,7 +733,7 @@ export async function registerRoutes(
   app.get("/api/industry-groups", async (_req, res) => {
     try {
       const groups = await storage.getIndustryGroups();
-      res.set("Cache-Control", "public, max-age=60");
+      res.set("Cache-Control", "no-store");
       res.json(publicIndustryGroups(groups));
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch industry groups" });

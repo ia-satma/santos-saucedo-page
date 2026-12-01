@@ -7,14 +7,14 @@ import { CmsText } from "@/components/editorial/CmsText";
 import { useSiteDetails } from "@/components/home26/useSiteContact";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { layoutDefaults } from "@/lib/cmsLightDefaults";
-import { pageVisibility } from "@/lib/pageVisibility";
+import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LanguageCode } from "@shared/schema";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
-import { nextLabel, useFotoOficina } from "@/v3/paginas-extra/piezas";
+import { useFotoOficina } from "@/v3/paginas-extra/piezas";
 import { Candidatura } from "@/v3/paginas-extra/Candidatura";
 import { useV3Content } from "@/v3/useV3Content";
 import type { PaginasExtraTexts } from "@/v3/paginas-extra/textos";
@@ -146,7 +146,7 @@ export default function Interns() {
       <Header />
 
       <V3Main vista="pasantias" className="px">
-        <div data-testid="section-interns-hero">
+        {blockVisible(layout, "interns", "hero") && <div data-testid="section-interns-hero">
           <V3PageHeader
             id="px-pasantias-h"
             img={mezanine.src}
@@ -157,10 +157,10 @@ export default function Interns() {
             title={<span data-testid="text-interns-title"><CmsText text={keepProgramName(t.heroTitle)} /></span>}
             lead={<span data-testid="text-interns-subtitle"><CmsText text={keepProgramName(t.heroSubtitle)} /></span>}
           />
-        </div>
+        </div>}
 
         {/* Cómo postularse: la frase de Pasantías S&S y el correo (el único mailto), junto al formulario azul */}
-        <section className="sh-contacto px-post" aria-labelledby="px-postular-h" data-testid="section-cta">
+        {blockVisible(layout, "interns", "formulario") && <section className="sh-contacto px-post" aria-labelledby="px-postular-h" data-testid="section-cta">
           <div className="sh-wrap">
             <div className="sh-contacto__grid px-filete">
               <div className="px-post__datos">
@@ -177,11 +177,11 @@ export default function Interns() {
               <Candidatura source="interns" idPrefix="px-cand" />
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* La vuelta a Carreras: la página siguiente de la demo */}
         <div data-testid="button-view-careers">
-          <V3NextPage href="/careers" title={t.viewCareers} label={nextLabel(language as LanguageCode)} ariaLabel={cmsPlainText(keepProgramName(t.heroTitle))} />
+          <V3NextPage href="/careers" title={t.viewCareers} ariaLabel={cmsPlainText(keepProgramName(t.heroTitle))} />
         </div>
       </V3Main>
 

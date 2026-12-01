@@ -3,6 +3,8 @@ import { CmsText } from "@/components/editorial/CmsText";
 // título y la entrada de una cabecera de la demo, los dos enlaces de siempre y, cerrando, la línea de cota con
 // el «404» como una cifra del inicio. Textos de siempre (10 idiomas, panel: "not-found").
 import { useCmsContent } from "@/hooks/useCmsContent";
+import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Header from "@/components/Header";
@@ -12,6 +14,7 @@ import { V3Main } from "@/v3/shared";
 import { Flecha } from "@/v3/paginas-extra/piezas";
 
 export default function NotFound() {
+  const layout = useCmsContent("layout", layoutDefaults);
   const { language } = useLanguage();
 
   const content = {
@@ -77,9 +80,11 @@ export default function NotFound() {
     }
   };
 
-  const editableContent = useCmsContent("not-found", content);
+  const notFoundContent = Object.fromEntries(Object.entries(content).map(([lang, copy]) => [lang, { ...copy, errorLabel: "Error" }]));
+  const editableContent = useCmsContent("not-found", notFoundContent);
   const t = editableContent[language as keyof typeof content] || editableContent.en;
   const isRTL = language === "ar";
+  if (!pageVisibility(layout, "not-found").enabled) return <div data-testid="page-hidden" aria-hidden="true" />;
 
   return (
     <div className="ss26 min-h-[100dvh] flex flex-col" dir={isRTL ? "rtl" : "ltr"} data-testid="page-not-found">
@@ -88,7 +93,7 @@ export default function NotFound() {
       <Header />
 
       <V3Main vista="no-encontrada" className="px flex-1">
-        <section className="px-404" aria-labelledby="px-404-h" data-testid="section-not-found-hero">
+        {blockVisible(layout, "not-found", "contenido") && <section className="px-404" aria-labelledby="px-404-h" data-testid="section-not-found-hero">
           <div className="sh-wrap px-404__in">
             <h1 id="px-404-h" className="sh-h1" data-testid="text-404-title">
               <CmsText text={t.title} />
@@ -114,12 +119,12 @@ export default function NotFound() {
             {/* «Error 404» sobre la línea de cota, como las cifras de la firma */}
             <dl className="sh-cifras" dir="ltr">
               <div>
-                <dt>Error</dt>
+                <dt><CmsText text={(t as typeof t & { errorLabel?: string }).errorLabel || "Error"} /></dt>
                 <dd>404</dd>
               </div>
             </dl>
           </div>
-        </section>
+        </section>}
       </V3Main>
 
       <Footer />

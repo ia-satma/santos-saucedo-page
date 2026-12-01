@@ -1,4 +1,5 @@
 import { cmsText } from "@/components/editorial/CmsText";
+import { cmsPlainText } from "@shared/cmsText";
 // Página de cada práctica con el diseño de la demo v3 (aprobada el 5-11-2026): foto horizontal a todo lo
 // ancho, el nombre y su resumen, y a su lado el equipo; el texto de la práctica con «Qué hacemos»; la
 // primera lámina isométrica; los servicios del texto; las demás láminas (ninguna lámina azul pegada a
@@ -10,6 +11,7 @@ import { cmsText } from "@/components/editorial/CmsText";
 import { useContentEntity } from "@/features/admin/ContentPreview";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import practiceServicesDefaults from "@/lib/practiceServicesDefaults";
+import { parsePracticeText } from "@/lib/practiceText";
 import { Link, Redirect, useParams } from "wouter";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
@@ -36,6 +38,8 @@ import { LAMINAS_TOTAL, LAMINA_N, LEGACY_SLUGS, PRACTICE_V3, VIVA_N, type Plate,
 import { LaminaViva, LaminasPestanas } from "@/v3/practicas/LaminaViva";
 import { type SheetId } from "@/v3/practicas/textos";
 import { useV3Content } from "@/v3/useV3Content";
+import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { blockVisible } from "@/lib/pageVisibility";
 import "@/v3/practicas/practicas.css";
 import type { PracticeGroup, TeamMember, RepresentativeMatterDb } from "@shared/schema";
 import type { LanguageCode } from "@shared/constants";
@@ -85,32 +89,6 @@ const FALLBACK_V3: PracticeV3 = {
 // Texto de una práctica (full_description): párrafos separados por una línea en blanco.
 // Un bloque que empieza con "# " es el lema y cada "## " abre un servicio; lo que va antes del
 // primer servicio es la entrada. Sin marcas (p. ej. una traducción que las pierda), todo es entrada.
-interface PracticeText {
-  tagline: string | null;
-  intro: string[];
-  services: { title: string; paragraphs: string[] }[];
-}
-
-function parsePracticeText(text: string): PracticeText {
-  const result: PracticeText = { tagline: null, intro: [], services: [] };
-  const blocks = text.split(/\n\s*\n/).map((block) => block.trim()).filter(Boolean);
-  for (const block of blocks) {
-    const [firstLine, ...restLines] = block.split("\n");
-    const rest = restLines.join(" ").trim();
-    if (/^##\s/.test(firstLine)) {
-      result.services.push({ title: firstLine.replace(/^##\s+/, "").trim(), paragraphs: rest ? [rest] : [] });
-    } else if (/^#\s/.test(firstLine) && !result.tagline && !result.intro.length && !result.services.length) {
-      result.tagline = firstLine.replace(/^#\s+/, "").trim();
-      if (rest) result.intro.push(rest);
-    } else if (result.services.length) {
-      result.services[result.services.length - 1].paragraphs.push(block);
-    } else {
-      result.intro.push(block);
-    }
-  }
-  return result;
-}
-
 // Cargo bajo el nombre (en inglés, en minúscula inicial como el resto del sitio)
 function memberTitle(member: TeamMember, language: string): { text: string; source: boolean } {
   if (language === "es") return { text: member.titleEs || member.title, source: false };
@@ -121,7 +99,7 @@ function memberTitle(member: TeamMember, language: string): { text: string; sour
 // Retrato cuadrado pequeño (miniatura WebP de 128 px; si falta, el original)
 function MemberThumb({ member }: { member: TeamMember }) {
   const [src, setSrc] = useState(() => getTeamPhotoThumb(member.imageUrl));
-  const initials = member.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
+  const initials = cmsPlainText(member.name).split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
   return (
     <span className="pd-equipo__foto" data-testid={`img-team-member-${member.slug}`}>
       {src ? (
@@ -226,6 +204,7 @@ export default function PracticeGroupDetail() {
   const { language } = useLanguage();
   const { lang, locale, attrs } = useV3Lang();
   const { locale: v3 } = useV3Content();
+  const layout = useCmsContent("layout", layoutDefaults);
   const params = useParams<{ slug: string }>();
   // Direcciones de la demo con otro nombre de práctica: a la del sitio, sin pedir la que no existe
   const legacy = params.slug ? LEGACY_SLUGS[params.slug] : undefined;
@@ -420,6 +399,9 @@ export default function PracticeGroupDetail() {
 
   const cfg = (slug && PRACTICE_V3[slug]) || FALLBACK_V3;
   const photoSrc = practiceGroup?.imageUrl || (v3.media.practices as Record<string, string>)[slug || ""] || `${BASE}${cfg.photo.src}`;
+  const photoDetails = (v3.media as { practiceDetails?: Record<string, { alt?: string; pos?: string }> }).practiceDetails?.[slug || ""];
+  const photoAlt = photoDetails?.alt ?? cfg.photo.alt[locale];
+  const photoPosition = photoDetails?.pos ?? cfg.photo.pos;
 
   // Práctica inexistente (enlace viejo o mal escrito): la misma vista 404 que la ficha de socio
   // (not-found.tsx): SEOHead page="notFound" (título propio y noindex), encabezado azul con
@@ -454,7 +436,7 @@ export default function PracticeGroupDetail() {
         <V3Main vista={cfg.vista} className="pd">
           <header className="sh-pp sh-cab" aria-busy="true" aria-labelledby={H1}>
             <figure className="sh-pp__foto">
-              <img src={photoSrc} srcSet={v3SrcSet(photoSrc, cfg.photo.w)} sizes={v3HeaderSizes(cfg.photo.w, cfg.photo.h)} {...{ fetchpriority: "high" }} alt="" width={cfg.photo.w} height={cfg.photo.h} style={{ objectPosition: cfg.photo.pos }} />
+              <img src={photoSrc} srcSet={v3SrcSet(photoSrc, cfg.photo.w)} sizes={v3HeaderSizes(cfg.photo.w, cfg.photo.h)} {...{ fetchpriority: "high" }} alt="" width={cfg.photo.w} height={cfg.photo.h} style={{ objectPosition: photoPosition }} />
             </figure>
             <div className="sh-wrap sh-pp__cuerpo">
               <div className="sh-pp__texto pd-cargando">
@@ -561,14 +543,14 @@ export default function PracticeGroupDetail() {
         <V3PageHeader
           id={H1}
           img={photoSrc}
-          alt={cfg.photo.alt[locale]}
+          alt={photoAlt}
           imgAttrs={attrs}
           width={cfg.photo.w}
           height={cfg.photo.h}
-          position={cfg.photo.pos}
+          position={photoPosition}
           title={
             <span data-testid="text-practice-group-title" lang={nameIsSource ? "en" : undefined}>
-              {nameIsSource ? <bdi lang="en" dir="ltr">{cmsText(shownName)}</bdi> : shownName}
+              {nameIsSource ? <bdi lang="en" dir="ltr">{cmsText(shownName)}</bdi> : cmsText(shownName)}
             </span>
           }
           lead={summary ? (
@@ -593,7 +575,7 @@ export default function PracticeGroupDetail() {
                           <span className="pd-equipo__n" data-testid={`text-team-member-name-${member.slug}`}>{cmsText(member.name, false)}</span>
                           <span className="pd-equipo__c" data-testid={`text-team-member-role-${member.slug}`} lang={role.source ? "en" : undefined}>
                             {/* Fuera de ES/EN el cargo es el inglés de origen, aislado */}
-                            {role.source ? <bdi lang="en" dir="ltr">{cmsText(role.text, false)}</bdi> : role.text}
+                            {role.source ? <bdi lang="en" dir="ltr">{cmsText(role.text, false)}</bdi> : cmsText(role.text, false)}
                           </span>
                         </span>
                       </Link>
@@ -609,7 +591,7 @@ export default function PracticeGroupDetail() {
         {hasText || serviceItems.length > 0 || translationPending ? (
           <div className="pd-cuerpo">
             <div className="sh-wrap pd-cuerpo__in">
-              {serviceItems.length > 0 ? (
+              {blockVisible(layout, "practices", "servicios") && serviceItems.length > 0 ? (
                 <section
                   className="pd-hacemos"
                   aria-labelledby="practice-what-title"
@@ -661,7 +643,7 @@ export default function PracticeGroupDetail() {
 
         {/* Los servicios del texto («## »). Con lámina: en dos columnas sobre el fondo claro, entre la
             primera lámina y las demás. Sin lámina (litigio): en la banda azul con la foto de la oficina. */}
-        {services.length > 0 && cfg.feature ? (
+        {blockVisible(layout, "practices", "servicios") && services.length > 0 && cfg.feature ? (
           <Destacado feature={cfg.feature} testId="list-practice-services">
             <div className="pd-dest__txt" {...sourceAttrs}>
               {services.map((service, index) => (
@@ -672,7 +654,7 @@ export default function PracticeGroupDetail() {
               ))}
             </div>
           </Destacado>
-        ) : services.length > 0 ? (
+        ) : blockVisible(layout, "practices", "servicios") && services.length > 0 ? (
           <div className="pd-servicios">
             <div className="sh-wrap pd-areas" data-testid="list-practice-services" {...sourceAttrs}>
               {services.map((service, index) => (

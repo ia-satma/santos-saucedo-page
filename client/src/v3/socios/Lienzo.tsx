@@ -45,7 +45,7 @@ const lowerFirst = (text: string, lang: string) => {
 };
 
 export function SociosLienzo({
-  partners, t, attrs, lang, title, list, lead, children,
+  partners, t, attrs, lang, title, list, lead, children, showHeader = true,
 }: {
   partners: LienzoPartner[];
   t: SociosTexts;
@@ -59,12 +59,13 @@ export function SociosLienzo({
   lead?: ReactNode;
   /** debajo del Lienzo, dentro de la misma sección (Of Counsel) */
   children?: ReactNode;
+  showHeader?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [, navigate] = useLocation();
   const navRef = useRef(navigate);
   navRef.current = navigate;
-  const labels = { pause: t.pause, resume: t.resume, pauseAria: t.pauseAria, resumeAria: t.resumeAria };
+  const labels = { pause: cmsPlainText(t.pause), resume: cmsPlainText(t.resume), pauseAria: cmsPlainText(t.pauseAria), resumeAria: cmsPlainText(t.resumeAria) };
   const labelsRef = useRef(labels);
   labelsRef.current = labels;
 
@@ -77,15 +78,15 @@ export function SociosLienzo({
   }, []);
 
   const first = partners[0];
-  const profileLabel = (p: LienzoPartner) => `${t.profile}: ${p.name}`;
+  const profileLabel = (p: LienzoPartner) => `${cmsPlainText(t.profile)}: ${cmsPlainText(p.name)}`;
   // Tras el nombre, el lector dice el cargo en minúscula, como la demo («…, socio director»)
   const srRole = (p: LienzoPartner) => lowerFirst(p.role, p.roleLang || lang);
 
   return (
-    <section ref={ref} className="pe pe-socios sobre-azul" id="pe-socios" aria-labelledby="pe-socios-h" data-testid="section-partners">
+    <section ref={ref} className="pe pe-socios sobre-azul" id="pe-socios" aria-labelledby={showHeader ? "pe-socios-h" : undefined} aria-label={showHeader ? undefined : cmsTextLabel(list)} data-testid="section-partners">
       <div className="pe-wrap">
         <header className="pe-head pe-head--lz">
-          <h1 className="pe-h2" id="pe-socios-h" tabIndex={-1} data-testid="text-team-title">{cmsText(title)}</h1>
+          {showHeader && <h1 className="pe-h2" id="pe-socios-h" tabIndex={-1} data-testid="text-team-title">{cmsText(title)}</h1>}
           {/* Control del turno automático. En modo Mario no hay turno y no se muestra. */}
           {partners.length > 1 && (
             <button type="button" className="pe-turno" data-pe-lz-pause aria-label={cmsTextLabel(t.pauseAria)} {...attrs}>
@@ -94,10 +95,10 @@ export function SociosLienzo({
               <span className="pe-turno-t">{cmsText(t.pause, false)}</span>
             </button>
           )}
-          {lead ? <p className="sc-lead" data-testid="text-team-subtitle">{cmsText(lead)}</p> : null}
+          {showHeader && lead ? <p className="sc-lead" data-testid="text-team-subtitle">{cmsText(lead)}</p> : null}
         </header>
 
-        <div className="pe-lz" data-pe-lienzo>
+        {partners.length > 0 && <div className="pe-lz" data-pe-lienzo>
           {/* Índice (escritorio y tableta): cada nombre es el enlace a la ficha; el cursor o el foco
               le dan el turno a ese socio */}
           <ul className="pe-lz-names sc-idx" role="list" aria-label={cmsTextLabel(list)}>
@@ -107,14 +108,14 @@ export function SociosLienzo({
                   href={`/team/${p.slug}`}
                   className={i === 0 ? "pe-lz-name is-on" : "pe-lz-name"}
                   data-i={i}
-                  data-cargo={p.role}
+                  data-cargo={cmsPlainText(p.role)}
                   data-cargo-lang={p.roleLang}
                   data-perfil={profileLabel(p)}
                   aria-current={i === 0 ? "true" : undefined}
                   data-testid={`card-team-member-${p.slug}`}
                 >
                   <span className="pe-lz-n">{cmsText(p.name, false)}</span>
-                  <span className="pe-sr">, {p.roleLang ? <span lang={p.roleLang}>{cmsText(srRole(p), false)}</span> : srRole(p)}</span>
+                  <span className="pe-sr">, <span data-cargo-node lang={p.roleLang}>{cmsText(srRole(p), false)}</span></span>
                   <Reloj />
                 </Link>
               </li>
@@ -180,7 +181,7 @@ export function SociosLienzo({
                   type="button"
                   className={i === 0 ? "pe-lz-name is-on" : "pe-lz-name"}
                   data-i={i}
-                  data-cargo={p.role}
+                  data-cargo={cmsPlainText(p.role)}
                   data-cargo-lang={p.roleLang}
                   aria-current={i === 0 ? "true" : undefined}
                   aria-controls="pe-lz-stage"
@@ -192,7 +193,7 @@ export function SociosLienzo({
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
         {children}
       </div>
     </section>

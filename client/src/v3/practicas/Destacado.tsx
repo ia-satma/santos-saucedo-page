@@ -13,9 +13,11 @@ import type { Feature } from "./config";
 export function Destacado({ feature, children, testId }: { feature: Feature; children: ReactNode; testId?: string }) {
   const ref = useRef<HTMLElement>(null);
   const { language } = useLanguage();
-  const { photos } = useCmsMedia();
+  const { photos, officeGallery } = useCmsMedia();
   const foto = photos[feature.photo] ?? mediaDefaults.photos[feature.photo];
-  const alt = officePhotoAlt[language]?.[feature.photo] ?? officePhotoAlt.en[feature.photo] ?? "";
+  const gallery = officeGallery.find(item => item.photo === feature.photo);
+  const alt = (language === "es" ? gallery?.altEs : language === "en" ? gallery?.alt : undefined)
+    ?? officePhotoAlt[language]?.[feature.photo] ?? officePhotoAlt.en[feature.photo] ?? "";
   const srcSet = foto.smallUrl && foto.smallUrl !== foto.url ? `${foto.smallUrl} 768w, ${foto.url} 1536w` : undefined;
 
   useEffect(() => {

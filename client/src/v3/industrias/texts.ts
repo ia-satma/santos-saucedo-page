@@ -9,7 +9,7 @@ export type IndustriaId =
   | "consumo" | "farmaceutica" | "tecnologia" | "construccion" | "financieros";
 
 export interface Industria {
-  id: IndustriaId;
+  id: string;
   img: string;
   w: number;
   h: number;
@@ -18,6 +18,8 @@ export interface Industria {
   nombre: string;
   linea: string;
   lista: string[];
+  /** Declares untranslated catalog copy instead of mislabelling it as the selected language. */
+  lang?: string;
 }
 
 export interface IndustriasTexts {

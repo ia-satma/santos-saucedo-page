@@ -1,4 +1,5 @@
 import { SUPPORTED_LANGUAGES, type LanguageCode } from "@shared/constants";
+import { home as homeDefaults } from "@shared/cms-defaults.json";
 
 // Texto del Inicio 2026 (versión aprobada v3, 12 oct 2026).
 // El CMS sustituye estos valores base con la versión publicada del idioma activo.
@@ -207,11 +208,17 @@ const home26Source = {
   },
 } as const;
 
-type Home26Content = typeof home26Source.es;
+type Home26Content = typeof home26Source.es & typeof homeDefaults.es;
 
 // The source bundle contains the approved Spanish and English copy. For the other
 // languages use English only as an initial shape. `useCmsContent` replaces the
 // active key with the published CMS translation as soon as it is available.
 export const home26 = Object.fromEntries(
-  SUPPORTED_LANGUAGES.map(({ code }) => [code, code === "es" ? home26Source.es : home26Source.en]),
-) as Record<Lang26, Home26Content>;
+  SUPPORTED_LANGUAGES.map(({ code }) => {
+    const legacy = code === "es" ? home26Source.es : home26Source.en;
+    const editorial = homeDefaults[code];
+    // Keep legacy-only fields for dormant components, while the CMS shape owns every live key.
+    // mergeCms intentionally ignores unknown keys, so an abbreviated fallback loses editable data.
+    return [code, { ...legacy, ...editorial, socios: { ...legacy.socios, ...editorial.socios } }];
+  }),
+) as unknown as Record<Lang26, Home26Content>;

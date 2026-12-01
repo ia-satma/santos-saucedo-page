@@ -150,25 +150,33 @@ export default function Header26({ localized = false, overlay = false }: Header2
     check();
     // También cuando cambia el contenido sin que cambie el ancho de la fila: otra lengua en el
     // selector, un submenú añadido desde el panel, un logotipo de otra proporción o una fuente tardía
-    const ro = new ResizeObserver(check);
+    // Size changes are measured in the next frame. Mutating compact layout inside a
+    // ResizeObserver delivery can otherwise trigger a resize loop on browser/font changes.
+    let frame = 0;
+    let alive = true;
+    const scheduleCheck = () => {
+      if (!alive || frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; if (alive) check(); });
+    };
+    const ro = new ResizeObserver(scheduleCheck);
     const observeAll = () => {
       ro.disconnect();
       ro.observe(row);
       Array.from(row.children).forEach((c) => ro.observe(c));
     };
     observeAll();
-    const mo = new MutationObserver(() => { observeAll(); check(); });
+    const mo = new MutationObserver(() => { observeAll(); scheduleCheck(); });
     mo.observe(row, { childList: true, subtree: true, characterData: true });
-    wide.addEventListener("change", check);
-    let alive = true;
-    document.fonts?.ready.then(() => { if (alive) check(); });
-    document.fonts?.addEventListener?.("loadingdone", check);
+    wide.addEventListener("change", scheduleCheck);
+    document.fonts?.ready.then(scheduleCheck);
+    document.fonts?.addEventListener?.("loadingdone", scheduleCheck);
     return () => {
       alive = false;
+      if (frame) cancelAnimationFrame(frame);
       ro.disconnect();
       mo.disconnect();
-      wide.removeEventListener("change", check);
-      document.fonts?.removeEventListener?.("loadingdone", check);
+      wide.removeEventListener("change", scheduleCheck);
+      document.fonts?.removeEventListener?.("loadingdone", scheduleCheck);
     };
   }, [navSignature, code, navigation.header.searchEnabled, navigation.header.languageEnabled]);
 
@@ -208,7 +216,7 @@ export default function Header26({ localized = false, overlay = false }: Header2
         {/* La navegación completa aparece desde 1280px para mantener etiquetas legibles.
             En pantallas menores se conserva el menú desplegable. */}
         <div ref={rowRef} className="ss-container flex h-[68px] items-center justify-between gap-4 lg:h-20 lg:gap-6 xl:gap-5">
-          <Link href="/" aria-label="Santos & Saucedo" className="shrink-0" data-testid="link-logo">
+          <Link href="/" aria-label={cmsTextLabel(media.brand.name)} className="shrink-0" data-testid="link-logo">
             <img
               src={media.brand.logoLight}
               alt={cmsTextLabel(media.brand.name)}

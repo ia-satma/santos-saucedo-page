@@ -4,7 +4,11 @@ import { cmsText } from "@/components/editorial/CmsText";
    cifras sobre una línea de cota (sh-intro), las industrias (sh-indi) y la filosofía (sh-filo). Mismas
    clases y estructura que la demo para que demo.css las pinte sin cambios. */
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import type { IndustryGroup } from "@shared/schema";
+import { buildIndustryItems } from "@/lib/industryCatalog";
+import { SiteLink as Link } from "@/components/home26/SiteLink";
+import { linksDefaults } from "@/lib/cmsLightDefaults";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { home26 } from "@/components/home26/content";
@@ -64,7 +68,9 @@ export function IntroBand({ lang, areas, showStats = true }: { lang: V3Lang; are
   const current = liveHome[language] ?? liveHome[lang] ?? liveHome.en;
   const t = current.intro ?? homeCopyFor(language).intro;
   const f = current.firma;
-  const stats = useCmsContent("about", ABOUT_STATS_FALLBACK)[lang]?.stats;
+  const links = useCmsContent("links", linksDefaults);
+  const about = useCmsContent("about", ABOUT_STATS_FALLBACK);
+  const stats = (about[language] ?? about[lang])?.stats;
   const anos = stats?.[0]?.value?.trim() || "16+";
   const ciudades = stats?.[1]?.value?.trim() || "120+";
   const title = f.title;
@@ -74,13 +80,13 @@ export function IntroBand({ lang, areas, showStats = true }: { lang: V3Lang; are
       <div className="sh-wrap sh-intro__in">
         <div className="sh-intro__texto">
           <h2 id="intro-h" className="sh-intro__frase">{cmsText(sinViuda(title ?? ""))}</h2>
-          {body?.[0] ? <p className="sh-intro__cuerpo">{cmsText(keepFirmName(sinViuda(body[0])))}</p> : null}
+          {body?.map((paragraph: string, index: number) => paragraph ? <p key={index} className="sh-intro__cuerpo">{cmsText(keepFirmName(sinViuda(paragraph)))}</p> : null)}
         </div>
-        <Link className="sh-boton sh-intro__boton" href="/about">{cmsText(t.boton, false)}</Link>
+        <Link className="sh-boton sh-intro__boton" href={links.about}>{cmsText(t.boton, false)}</Link>
         {showStats && <dl className="sh-cifras sh-cifras--etiqueta-arriba">
           <div><dt>{cmsText(t.cifras.anos)}</dt><dd>{cmsText(anos)}</dd></div>
           <div><dt>{cmsText(t.cifras.ciudades)}</dt><dd>{cmsText(ciudades)}</dd></div>
-          <div><dt>{cmsText(t.cifras.entidades)}</dt><dd>32</dd></div>
+          <div><dt>{cmsText(t.cifras.entidades)}</dt><dd>{cmsText(t.entitiesValue ?? "32")}</dd></div>
           <div><dt>{cmsText(t.cifras.areas)}</dt><dd>{cmsText(areas)}</dd></div>
         </dl>}
       </div>
@@ -100,7 +106,10 @@ export function IndustriasBand({ lang, showTexts = true }: { lang: V3Lang; showT
   const industriesCms = useCmsContent("industries", INDUSTRIES_CMS_FALLBACK) as any;
   const current = liveHome[language] ?? liveHome[lang] ?? liveHome.en;
   const t = current.industrias ?? homeCopyFor(language).industrias;
-  const items = industriesCms[language]?.v3?.industrias ?? industriesCms[lang]?.v3?.industrias ?? INDUSTRIAS_TEXTS[lang].industrias;
+  const links = useCmsContent("links", linksDefaults);
+  const editorial = industriesCms[language]?.v3?.industrias ?? industriesCms[lang]?.v3?.industrias ?? INDUSTRIAS_TEXTS[lang].industrias;
+  const { data: catalog, isError } = useQuery<IndustryGroup[]>({ queryKey: ["/api/industry-groups"] });
+  const items = buildIndustryItems(isError ? undefined : catalog, editorial, language);
   const [abierta, setAbierta] = useState(0);
   const [cargadas, setCargadas] = useState<string[]>([]);
   const fotos = useFotosDiferidas();
@@ -114,11 +123,11 @@ export function IndustriasBand({ lang, showTexts = true }: { lang: V3Lang; showT
       <div className="sh-wrap">
         <div className="sh-indi__cab">
           <h2 id="ini-ind-h" className="sh-h2">{cmsText(t.titulo)}</h2>
-          <Link className="sh-boton" href="/industries">{cmsText(t.boton, false)}</Link>
+          <Link className="sh-boton" href={links.industries}>{cmsText(t.boton, false)}</Link>
         </div>
         <ul className="hm-acord" role="list">
           {items.map((it: any, i: number) => {
-            const on = i === abierta;
+            const on = i === Math.min(abierta, Math.max(0, items.length - 1));
             const cargarFoto = fotos && (on || i === 0 || cargadas.includes(it.id));
             const panel = `hm-acord-${it.id}`;
             return (
@@ -167,6 +176,7 @@ export function FilosofiaBand({ lang }: { lang: V3Lang }) {
   const liveHome = useCmsContent("home", home26) as any;
   const current = liveHome[language] ?? liveHome[lang] ?? liveHome.en;
   const c = current.creemos;
+  const links = useCmsContent("links", linksDefaults);
   const quote = c.quote;
   const body = c.body;
   const label = c.label;
@@ -180,8 +190,8 @@ export function FilosofiaBand({ lang }: { lang: V3Lang }) {
       </figure>
       <div className="sh-wrap sh-filo__in">
         <h2 id="ini-filo-h" className="sh-filo__frase">{cmsText(sinViuda(quote))}</h2>
-        {body?.[0] ? <p className="sh-filo__p">{cmsText(body[0])}</p> : null}
-        <Link className="sh-boton" href="/about">{cmsText(label, false)}</Link>
+        {body?.map((paragraph: string, index: number) => paragraph ? <p key={index} className="sh-filo__p">{cmsText(paragraph)}</p> : null)}
+        <Link className="sh-boton" href={links.about}>{cmsText(label, false)}</Link>
       </div>
     </section>
   );

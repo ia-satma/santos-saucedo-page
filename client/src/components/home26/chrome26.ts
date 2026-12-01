@@ -45,9 +45,16 @@ export interface Chrome26Strings {
     /** Los grupos de Socios, Prácticas y Monitor Laboral llevan la etiqueta del menú (nav[2],
         nav[1], nav[3]; Search26): aquí solo el de industrias, que no está en el menú */
     groups: { industryGroups: string };
+    emptyTemplate?: string;
+    countOne?: string;
+    countTwo?: string;
+    countFew?: string;
+    countMany?: string;
+    countZero?: string;
+    countOther?: string;
   };
   /** aria-label del botón del video de la portada (Hero26), según su estado */
-  heroVideo: { pause: string; play: string };
+  heroVideo: { pause: string; play: string; title?: string };
   /** Avisos (Toaster): `item` precede al texto de cada aviso en la región viva; `region` nombra
       la región de avisos y Radix cambia {hotkey} por la tecla que la enfoca (F8) */
   toast: { item: string; region: string };
@@ -68,6 +75,9 @@ export interface Chrome26Strings {
     cookies: string;
     disclaimer: string;
     rights: string;
+    creditLabel?: string;
+    creditUrl?: string;
+    adminLabel?: string;
   };
 }
 
@@ -423,6 +433,23 @@ export const chrome26: Record<LanguageCode, Chrome26Strings> = {
     },
   },
 };
+
+const VIDEO_TITLES: Record<LanguageCode, string> = {
+  es: "Video de portada", en: "Homepage video", de: "Video der Startseite", zh: "首页视频", ko: "홈페이지 영상", ja: "ホームページの動画", ar: "فيديو الصفحة الرئيسية", ru: "Видео главной страницы", fr: "Vidéo d’accueil", it: "Video della home page",
+};
+const CREDIT_LABELS: Record<LanguageCode, string> = {
+  es: "Página creada por Satma", en: "Website by Satma", de: "Website von Satma", zh: "网站由Satma制作", ko: "Satma 제작 웹사이트", ja: "Satma制作のウェブサイト", ar: "موقع من تصميم Satma", ru: "Сайт создан Satma", fr: "Site créé par Satma", it: "Sito realizzato da Satma",
+};
+for (const code of Object.keys(chrome26) as LanguageCode[]) {
+  const strings = chrome26[code];
+  const count = (n: number) => strings.search.count(n).replace(String(n), "{count}");
+  Object.assign(strings.search, {
+    emptyTemplate: strings.search.empty("{query}"),
+    countZero: count(0), countOne: count(1), countTwo: count(2), countFew: count(3), countMany: count(5), countOther: count(11),
+  });
+  Object.assign(strings.heroVideo, { title: VIDEO_TITLES[code] });
+  Object.assign(strings.footer, { creditLabel: CREDIT_LABELS[code], creditUrl: "https://satma.mx/", adminLabel: "CMS" });
+}
 
 /**
  * Idioma de la interfaz. En las páginas internas (`localized`) es el idioma elegido,

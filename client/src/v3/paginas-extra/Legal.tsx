@@ -79,7 +79,7 @@ const splitTitle = (title: string) => {
 export type LegalSection = { id: string; title: string; content: string };
 
 export function LegalBody({
-  sections, testPrefix, anchorPrefix, contactText, email, emailTestId, phone, phoneHref, phoneTestId,
+  sections, testPrefix, anchorPrefix, contactText, email, emailTestId, phone, phoneHref, phoneTestId, showLegal = true, showContact = true,
 }: {
   sections: LegalSection[];
   /** "privacy" o "terms": los data-testid de siempre (section-privacy-…, link-privacy-email…) */
@@ -92,6 +92,8 @@ export function LegalBody({
   phone: string;
   phoneHref: string;
   phoneTestId: string;
+  showLegal?: boolean;
+  showContact?: boolean;
 }) {
   const { attrs } = useV3Lang();
   const { locale: v3 } = useV3Content();
@@ -149,7 +151,7 @@ export function LegalBody({
 
   return (
     <>
-      <section className="px-legal">
+      {showLegal && <section className="px-legal" data-testid={`section-${testPrefix}-body`}>
         <div className="sh-wrap">
           <div className="px-legal__grid">
             <nav className="px-legal__nav" aria-label={cmsTextLabel(cmsPlainText(T.indiceLabel))}>
@@ -196,10 +198,10 @@ export function LegalBody({
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Contacto: el correo y el teléfono en la romana, sobre la banda azul */}
-      <section className="px-legal-contacto sobre-azul">
+      {showContact && <section className="px-legal-contacto sobre-azul" data-testid={`section-${testPrefix}-contact-band`}>
         <div className="sh-wrap px-legal-contacto__in">
           <p className="px-legal-contacto__p"><CmsText text={contactText} /></p>
           <ul className="px-legal-contacto__datos">
@@ -213,7 +215,7 @@ export function LegalBody({
             ) : null}
           </ul>
         </div>
-      </section>
+      </section>}
     </>
   );
 }

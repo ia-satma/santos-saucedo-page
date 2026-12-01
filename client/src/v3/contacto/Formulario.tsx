@@ -23,8 +23,8 @@ import { CONSENT, CONTACT_CONTENT, FEEDBACK, OTHER_VALUE, VALIDATION, type Texto
 import { useV3Content } from "@/v3/useV3Content";
 import "./contacto.css";
 
-const schemaFor = (language: LanguageCode) => {
-  const t = VALIDATION[language] || VALIDATION.en;
+const schemaFor = (language: LanguageCode, override?: typeof VALIDATION.es) => {
+  const t = override || VALIDATION[language] || VALIDATION.en;
   return z.object({
     fullName: z.string().min(1, t.fullNameRequired),
     email: z.string().min(1, t.emailRequired).email(t.emailInvalid),
@@ -63,7 +63,8 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
   const ct = v3.contacto as unknown as TextosV3;
   const { toast } = useToast();
   const firm = useSiteContact(lang);
-  const t = useCmsContent("contact", CONTACT_CONTENT)[language] ?? CONTACT_CONTENT.en;
+  const contactDefaults = Object.fromEntries(Object.entries(CONTACT_CONTENT).map(([lang, copy]) => [lang, { ...copy, validation: VALIDATION[lang as LanguageCode] }]));
+  const t = useCmsContent("contact", contactDefaults)[language] ?? contactDefaults.en;
   const feedbackAll = useCmsContent("contact-feedback", FEEDBACK);
   const fb = feedbackAll[language] || feedbackAll.en;
   const consentAll = useCmsContent("contact-consent", CONSENT);
@@ -80,7 +81,8 @@ export default function FormularioContacto({ idPrefix, dePagina = false }: Formu
   };
   const options = [...practices.map((p) => p.slug), OTHER_VALUE];
 
-  const form = useForm<Valores>({ resolver: zodResolver(schemaFor(language) as any), defaultValues: VACIO });
+  const validation = (t as typeof t & { validation?: typeof VALIDATION.es }).validation;
+  const form = useForm<Valores>({ resolver: zodResolver(schemaFor(language, validation) as any), defaultValues: VACIO });
   const { register, formState: { errors, submitCount } } = form;
 
   const [paso, setPaso] = useState<Paso>(1);

@@ -20,13 +20,18 @@ import { Lienzo } from "./Lienzo";
 import { CountUp, ReadingReveal, ScrollSettle } from "./motion26";
 import { home26, langAttrs, type Lang26 } from "./content";
 import { chrome26 } from "./chrome26";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useSiteNavigation } from "./useSiteNavigation";
 
 /* Texto de los TextLink: la etiqueta del menú de su destino (chrome26, fuente única de los
    nombres de sección), un solo texto por destino, como en /about. */
 const NAV = { firma: 0, practicas: 1, socios: 2, monitor: 3 } as const;
 function useNavLabel() {
+  const { language } = useLanguage();
   const liveChrome = useCmsContent("chrome", chrome26);
-  return (lang: Lang26, key: keyof typeof NAV) => liveChrome[lang].nav[NAV[key]].label;
+  const navigation = useSiteNavigation(language, liveChrome[language]);
+  const paths = { firma: "/about", practicas: "/practice-groups", socios: "/team", monitor: "/news" };
+  return (_lang: Lang26, key: keyof typeof NAV) => navigation.labelFor(paths[key], liveChrome[language].nav[NAV[key]].label);
 }
 
 /* Ritmo vertical propio de cada sección. Los pares de Codex §5.2 (móvil/escritorio)
@@ -327,11 +332,14 @@ export function Practicas26({ lang }: { lang: Lang26 }) {
 export function Extranjeras26({ lang }: { lang: Lang26 }) {
   const navLabel = useNavLabel();
   const liveHome = useCmsContent("home", home26);
-  const t = liveHome[lang].extranjeras;
+  const { language } = useLanguage();
+  const t = ((liveHome as Record<string, typeof liveHome.en>)[language] ?? liveHome[lang]).extranjeras;
+  const chrome = useCmsContent("chrome", chrome26);
+  const navigation = useSiteNavigation(language, chrome[language]);
   const { photos } = useCmsMedia();
   return (
     <section
-      {...langAttrs[lang]}
+      lang={language} dir={language === "ar" ? "rtl" : "ltr"}
       className="ss-navy hm-ext relative isolate overflow-hidden text-white"
       aria-labelledby="ss26-extranjeras"
     >
@@ -384,9 +392,9 @@ export function Extranjeras26({ lang }: { lang: Lang26 }) {
             ) : null}
             {/* Sin lista de pasos (K3): repetía el párrafo. Queda el enlace a Prácticas */}
             <Reveal delay={0.18}>
-              <TextLink href="/practice-groups" tone="dark" className="hm-boton mt-10">
+              {navigation.isPublicHref("/practice-groups") && <TextLink href="/practice-groups" tone="dark" className="hm-boton mt-10">
                 {cmsText(navLabel(lang, "practicas"))}
-              </TextLink>
+              </TextLink>}
             </Reveal>
           </div>
         </div>
@@ -399,14 +407,15 @@ export function Extranjeras26({ lang }: { lang: Lang26 }) {
 export function Monitor26({ lang, limit = 3 }: { lang: Lang26; limit?: number }) {
   const navLabel = useNavLabel();
   const liveHome = useCmsContent("home", home26);
-  const t = liveHome[lang].monitor;
+  const { language } = useLanguage();
+  const t = ((liveHome as Record<string, typeof liveHome.en>)[language] ?? liveHome[lang]).monitor;
   // La misma consulta (y caché) que MonitorList: sin notas publicadas, solo título y enlace.
   const { data, error } = useQuery<News[]>({ queryKey: ["/api/news"] });
   const hasItems = !error && !!data?.some((item) => item.published !== false);
   return (
     <section
       id="news"
-      {...langAttrs[lang]}
+      lang={language} dir={language === "ar" ? "rtl" : "ltr"}
       data-surface="light"
       className={`ss-paper hm-mon ${Y.monitor} ${JOIN_AFTER} ${JOIN_BEFORE}`}
       aria-labelledby="ss26-monitor"
@@ -442,7 +451,7 @@ export function Monitor26({ lang, limit = 3 }: { lang: Lang26; limit?: number })
         {hasItems && (
           <Reveal delay={0.12} className="hm-mon__lista mt-14 lg:mt-16 [section:has(+[data-surface=light])_&_li:last-child]:border-b-0">
             {/* En el idioma que muestra la portada (es/en): sin traducción automática */}
-            <MonitorList limit={limit} headingLevel="h3" layout="bulletin" tone="light" language={lang} />
+            <MonitorList limit={limit} headingLevel="h3" layout="bulletin" tone="light" language={language} />
           </Reveal>
         )}
       </div>

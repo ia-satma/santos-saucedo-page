@@ -11,6 +11,7 @@ import JsonLdSchema from "@/components/JsonLdSchema";
 import SEOHead from "@/components/SEOHead";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
+import { normalizeHomeOrder } from "@/lib/homeOrder";
 
 export default function Home() {
   const { language, displayLanguage } = useLanguage();
@@ -18,6 +19,9 @@ export default function Home() {
   const visibility = pageVisibility(layout, "home");
   const lang = displayLanguage === "es" ? "es" : "en";
   const practices = usePracticeItems(lang);
+  const homeOrder = normalizeHomeOrder(Array.isArray(layout.homeOrder) ? layout.homeOrder : layoutDefaults.homeOrder);
+  const practicesVisible = blockVisible(layout, "home", "practicas") && pageVisibility(layout, "practices").enabled;
+  const industriesVisible = blockVisible(layout, "home", "industrias") && pageVisibility(layout, "industries").enabled;
   const homeLinkedPages: Record<string, string> = {
     firma: "about",
     creemos: "about",
@@ -31,18 +35,19 @@ export default function Home() {
 
   const legacyHomeContent = <>
     {blockVisible(layout, "home", "hero")&&<Telon lang={lang} />}
-    {(Array.isArray(layout.homeOrder) ? layout.homeOrder : layoutDefaults.homeOrder).map(key=>{
+    {homeOrder.map((key, index)=>{
       const linkedPage = homeLinkedPages[key];
       if(!blockVisible(layout, "home", key) || (linkedPage && !pageVisibility(layout, linkedPage).enabled))return null;
       switch(key){
-        case 'firma':return <Band key={key} name="intro" start="light"><IntroBand lang={lang} areas={practices.length||4} showStats={blockVisible(layout, "home", "cifras")}/></Band>;
+        case 'firma':return <Band key={key} name="intro" start="light"><IntroBand lang={lang} areas={practices.length} showStats={blockVisible(layout, "home", "cifras")}/></Band>;
         case 'creemos':return <Band key={key} name="filosofia" start="dark"><FilosofiaBand lang={lang}/></Band>;
         case 'practicas':return (
-          <Band key={key} name="practicas" start="dark" end="light">
+          <Band key={key} name="practicas" start="dark" end={homeOrder[index + 1] === "industrias" && industriesVisible ? "light" : "dark"}>
             <PracticasBaker lang={lang} items={practices}/>
-            {blockVisible(layout, "home", "industrias") && pageVisibility(layout, "industries").enabled && <IndustriasBand lang={lang} showTexts={blockVisible(layout, "industries", "textos")}/>}
+            {homeOrder[index + 1] === "industrias" && industriesVisible && <IndustriasBand lang={lang} showTexts={blockVisible(layout, "industries", "textos")}/>}
           </Band>
         );
+        case 'industrias':return homeOrder[index - 1] === "practicas" && practicesVisible ? null : <Band key={key} name="industrias" start="light"><IndustriasBand lang={lang} showTexts={blockVisible(layout, "industries", "textos")}/></Band>;
         case 'extranjeras':return <div key={key} className="hm-legacy" data-start="dark" data-end="dark"><Extranjeras26 lang={lang}/></div>;
         case 'socios':return <Band key={key} name="socios" start="light"><SociosBand lang={lang}/></Band>;
         case 'monitor':return <Monitor26 key={key} lang={lang} limit={layout.monitorLimit}/>;

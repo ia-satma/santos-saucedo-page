@@ -12,16 +12,16 @@ import { initIndustrias } from "./initIndustrias";
 import type { IndustriasTexts } from "./texts";
 import { v3SrcSet } from "../shared";
 
-export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: string }) {
+export function Sectores({ t, headingId, showText = true, animate = true }: { t: IndustriasTexts; headingId?: string; showText?: boolean; animate?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !animate) return;
     return initIndustrias(el);
-  }, []);
+  }, [animate, t.industrias]);
 
   return (
-    <section ref={ref} className="in sobre-azul" id="industrias-sectores" aria-labelledby={headingId} data-in="">
+    <section ref={ref} className="in sobre-azul" id="industrias-sectores" aria-labelledby={headingId} aria-label={headingId ? undefined : cmsTextLabel(t.indice)} data-in="" data-static={animate ? undefined : ""}>
       <div className="in-esc">
         <div className="in-media">
           <div className="in-media__fija">
@@ -29,7 +29,7 @@ export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: stri
             <div className="in-fotos" aria-hidden="true">
               {t.industrias.map((ind, i) => (
                 <figure key={ind.id} className={i === 0 ? "in-foto is-on" : "in-foto"} data-i={i}>
-                  <img src={ind.img} srcSet={v3SrcSet(ind.img, ind.w)} sizes="(max-width: 999.98px) 1px, max(50vw, 150vh)" alt="" width={ind.w} height={ind.h} decoding="async" loading="lazy" style={{ objectPosition: ind.pos }} />
+                  {ind.img && <img src={ind.img} srcSet={v3SrcSet(ind.img, ind.w)} sizes="(max-width: 999.98px) 1px, max(50vw, 150vh)" alt="" width={ind.w} height={ind.h} decoding="async" loading="lazy" style={{ objectPosition: ind.pos }} />}
                 </figure>
               ))}
             </div>
@@ -37,7 +37,7 @@ export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: stri
               <ul role="list">
                 {t.industrias.map((ind, i) => (
                   <li key={ind.id}>
-                    <a href={`#in-${ind.id}`} data-i={i} className={i === 0 ? "is-on" : undefined} aria-current={i === 0 ? "true" : undefined}>
+                    <a href={`#in-${ind.id}`} data-i={i} lang={ind.lang} className={i === 0 ? "is-on" : undefined} aria-current={i === 0 ? "true" : undefined}>
                       {cmsText(ind.nombre, false)}
                     </a>
                   </li>
@@ -49,23 +49,23 @@ export function Sectores({ t, headingId }: { t: IndustriasTexts; headingId: stri
 
         <div className="in-textos">
           {t.industrias.map((ind, i) => (
-            <article key={ind.id} className={i === 0 ? "in-art is-on" : "in-art"} id={`in-${ind.id}`} data-i={i} aria-labelledby={`in-${ind.id}-h`}>
+            <article key={ind.id} className={i === 0 ? "in-art is-on" : "in-art"} id={`in-${ind.id}`} data-i={i} lang={ind.lang} dir={ind.lang === "en" ? "ltr" : undefined} aria-labelledby={`in-${ind.id}-h`}>
               <figure className="in-art__foto" aria-hidden="true">
-                <img src={ind.img} srcSet={v3SrcSet(ind.img, ind.w)} sizes="100vw" alt="" width={ind.w} height={ind.h} decoding="async" loading="lazy" style={{ objectPosition: ind.pos }} />
+                {ind.img && <img src={ind.img} srcSet={v3SrcSet(ind.img, ind.w)} sizes="100vw" alt="" width={ind.w} height={ind.h} decoding="async" loading="lazy" style={{ objectPosition: ind.pos }} />}
               </figure>
               <h2 className="in-nombre" id={`in-${ind.id}-h`}>{cmsText(ind.nombre)}</h2>
-              <p className="in-linea">{cmsText(ind.linea)}</p>
-              <ul className="in-lista" role="list">
+              {showText && <p className="in-linea">{cmsText(ind.linea)}</p>}
+              {showText && <ul className="in-lista" role="list">
                 {ind.lista.map((item) => <li key={item}>{cmsText(item)}</li>)}
-              </ul>
+              </ul>}
             </article>
           ))}
         </div>
       </div>
 
-      <div className="in-wrap in-cierre">
+      {showText && <div className="in-wrap in-cierre">
         <p>{cmsText(t.cierre.texto)} <Link href="/team#presencia">{cmsText(t.cierre.enlace, false)}</Link></p>
-      </div>
+      </div>}
     </section>
   );
 }

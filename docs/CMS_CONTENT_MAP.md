@@ -82,3 +82,13 @@ Los campos de contenido de cada página y los títulos, nombres, cargos, descrip
 Fuentes disponibles: Newsreader y Hanken Grotesk, mediante los tokens del sitio. URLs, SEO, alt, contactos, identificadores y palabras rotatorias del Hero mantienen texto plano. Véase [Formato de textos del CMS](CMS_TEXT_FORMATTING.md) para uso, límites y validación.
 
 `shared/cmsTextPresentation.ts` relaciona sección y ruta de campo con su presentación pública. Los formularios de página, navegación y directorio técnico cargan esa presentación sin escribir datos. El énfasis antiguo de `about.priority[].em` y su alias `v3.firma.lema[].em` aparece en cursiva en el editor y en `v3/firma/Firma.tsx`; una elección de formato guardada prevalece. Los comentarios de Testimonios usan el mismo editor y renderer, conservando su límite de longitud y la fuente del catálogo.
+
+## Cobertura verificada del frontend
+
+La auditoría del [1 de diciembre de 2026](CMS_FRONTEND_AUDIT_2026-12-01.md) registra cada ruta activa, sus bloques, fuentes, editor y comprobaciones. Incluye fichas y flujos de formularios. Los aliases y componentes dormidos se identifican por separado.
+
+- Prácticas guarda «Capacidad de reacción» en `about.<idioma>.response`; las láminas interactivas de sus fichas usan `v3.<idioma>.laminasVivas`.
+- Contacto edita las seis fotografías del mosaico en `media.contactGallery`; cada referencia tiene imagen, orden y visibilidad. El mapa tiene un control independiente.
+- Testimonios incluye el formulario de invitación que vive en `testimonials.form`, además del contenido localizado de su página.
+- Portada usa la forma canónica completa del contenido en diez idiomas y permite ordenar Industrias por separado. Los catálogos siguen siendo las fuentes de fichas, orden y publicación.
+- Las pestañas compartidas usan `fields` para mostrar solo sus ramas de esa página; guardar conserva la sección completa. Menús y enlaces del pie se editan en `navigation`. Las etiquetas técnicas antiguas de `chrome.nav` no se presentan como el menú vigente.

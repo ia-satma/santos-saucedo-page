@@ -1,3 +1,4 @@
+import { siteLink } from "@shared/siteControls";
 import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import { useSiteNavigation } from "./useSiteNavigation";
 import { useCmsMedia } from "@/lib/cmsMedia";
@@ -35,7 +36,7 @@ interface Footer26Props {
 export default function Footer26({ localized = false }: Footer26Props) {
   const media = useCmsMedia();
   const officeNameFor = useOfficeLabel();
-  const { language, setLanguage } = useLanguage();
+  const { language, activeLanguages, setLanguage } = useLanguage();
   const { code, t: chrome, base } = useChrome26(localized);
   // Idioma real (no el de la interfaz, que en la portada cae a EN): con alemán, francés, etc.
   // ni Español ni English quedan marcados; se añade el idioma activo como tercer botón.
@@ -151,7 +152,7 @@ export default function Footer26({ localized = false }: Footer26Props) {
               {cmsText(chrome.langs.label)}
             </p>
             <div className="mt-2 flex flex-wrap gap-x-5">
-              {(["es", "en"] as const).map((code) => (
+              {(["es", "en"] as const).filter(code => activeLanguages.includes(code)).map((code) => (
                 <button
                   key={code}
                   type="button"
@@ -185,21 +186,21 @@ export default function Footer26({ localized = false }: Footer26Props) {
             <p className="ss-num" data-testid="text-copyright">
               © {cmsText(year)} {cmsText(t.rights)}
             </p>
-            <a
-              href="https://satma.mx/"
+            {siteLink.safeParse(t.creditUrl).success && t.creditLabel && <a
+              href={t.creditUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[11px] text-white/60 transition-colors hover:text-white"
               data-testid="link-satma"
             >
-              Página creada por Satma
-            </a>
+              {cmsText(t.creditLabel, false)}
+            </a>}
             {/* Acceso discreto al panel del despacho, como en el pie anterior: solo icono, tenue */}
             {navigation.footer.adminEnabled&&<Link
               href="/admin/login"
               className="inline-flex h-6 w-6 items-center justify-center text-white/30 transition-colors hover:text-white/70"
               data-testid="link-admin"
-              aria-label="Admin"
+              aria-label={cmsTextLabel(t.adminLabel || "CMS")}
             >
               <Settings aria-hidden="true" className="h-3 w-3" />
             </Link>}

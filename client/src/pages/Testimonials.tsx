@@ -1,3 +1,4 @@
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { cmsTextLabel } from "@/components/editorial/CmsText";
 import { cmsPlainText } from "@shared/cmsText";
 import { CmsText } from "@/components/editorial/CmsText";
@@ -13,7 +14,7 @@ import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 import { useSiteDetails } from "@/components/home26/useSiteContact";
 import type { LanguageCode } from "@shared/schema";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
-import { Flecha, nextLabel, useChrome, useFotoOficina } from "@/v3/paginas-extra/piezas";
+import { Flecha, useChrome, useFotoOficina } from "@/v3/paginas-extra/piezas";
 
 // Testimonios (junta 16-10-2026): muro sobrio de comentarios de clientes que el despacho
 // aprobó. Cada uno es una tarjeta sobria con estrellas, cita, nombre, puesto y, si el cliente lo
@@ -38,7 +39,9 @@ export function useTestimonialsCopy() {
   const { language } = useLanguage();
   const copy = useCmsContent("testimonials", testimonialsDefaults);
   const t: Copy = (copy as unknown as Record<string, Copy>)[language] ?? copy.en;
-  return { language, t, form: copy.form[language === "es" ? "es" : "en"] };
+  const forms = copy.form as Record<string, typeof copy.form.es>;
+  const formLanguage = Object.hasOwn(forms, language) ? language : "en";
+  return { language, t, form: forms[formLanguage], formLanguage };
 }
 
 export default function Testimonials() {
@@ -62,16 +65,18 @@ export default function Testimonials() {
         : ["“", "”"];
 
   const chrome = useChrome(language as LanguageCode);
+  const navigation = useSiteNavigation(language, chrome);
   const foto = useFotoOficina();
   const vestibulo = foto("vestibulo2", language as LanguageCode);
-  const monitor = chrome.nav.find((n) => n.href === "/news")?.label ?? chrome.nav[3].label;
+  const monitor = navigation.labelFor("/news", chrome.nav.find((n) => n.href === "/news")?.label || "");
   const cita = (item: PublicTestimonial, destacado = false) => {
     const role = [item.authorTitle, item.company].filter(Boolean).join(", ");
+    const ratingLabel = ((t as Copy & { ratingLabel?: string }).ratingLabel || (language === "es" ? "{rating} de 5 estrellas" : "{rating} out of 5 stars")).replace("{rating}", String(item.rating || 5));
     return (
       <figure className={`px-test__uno${destacado ? " px-test__uno--destacado" : ""}`} data-testid={`testimonial-${item.id}`}>
-        {blockVisible(layout, "testimonials", "estrellas") && <div className="text-sm tracking-[0.18em] text-amber-500" aria-label={cmsTextLabel(`${item.rating || 5} de 5 estrellas`)} data-testid={`testimonial-rating-${item.id}`}>
+        {blockVisible(layout, "testimonials", "estrellas") && <div className="text-sm tracking-[0.18em] text-amber-500" aria-label={cmsTextLabel(ratingLabel)} data-testid={`testimonial-rating-${item.id}`}>
           {"★".repeat(Math.min(5, Math.max(1, item.rating || 5)))}
-          <span className="sr-only">{item.rating || 5} de 5 estrellas</span>
+          <span className="sr-only"><CmsText text={ratingLabel} /></span>
         </div>}
         <blockquote className="px-test__q">
           <p>{open}<CmsText text={item.quote} />{close}</p>
@@ -146,7 +151,7 @@ export default function Testimonials() {
           </section>
         ))}
 
-        <V3NextPage href="/news" title={monitor} label={nextLabel(language as LanguageCode)} ariaLabel={cmsPlainText(t.title)} />
+        <V3NextPage href="/news" title={monitor} ariaLabel={cmsPlainText(t.title)} />
       </V3Main>
       <Footer />
     </div>

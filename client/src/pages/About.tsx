@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { chrome26 } from "@/components/home26/chrome26";
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { keepFirmName } from "@/lib/firmName";
 import { useOfficeLabel } from "@/lib/officeLabel";
 import { practiceName, usePracticeNames } from "@/lib/practiceNames";
@@ -20,10 +21,11 @@ import type { LanguageCode, PracticeGroup } from "@shared/schema";
 import { V3Main, V3NextPage, V3PageHeader, useV3Lang } from "@/v3/shared";
 import { FirmaRaiz, FirmaTexto, Oficina, Prioridad, Principios, SiempreAdelante } from "@/v3/firma/Firma";
 import type { FirmaTextos } from "@/v3/firma/textos";
-import { HOME_FIRMA } from "@/v3/firma/textos";
+import { home26 } from "@/components/home26/content";
 import { v3Asset } from "@/v3/asset";
 import { useV3Content } from "@/v3/useV3Content";
 import { about as aboutDefaults } from "@shared/cms-defaults.json";
+import { linksDefaults } from "@/lib/cmsLightDefaults";
 import { layoutDefaults } from "@/lib/cmsLightDefaults";
 import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 
@@ -64,6 +66,7 @@ export default function About() {
   const { language } = useLanguage();
   const layout = useCmsContent("layout", layoutDefaults);
   const visibility = pageVisibility(layout, "about");
+  const links = useCmsContent("links", linksDefaults);
   const { locale: v3 } = useV3Content();
   const aboutHero = v3.media?.about?.hero || v3Asset("/v3/c-cerro-luna.webp");
 
@@ -436,45 +439,47 @@ export default function About() {
   const pageT = editablePageContent[language] || editablePageContent.en;
   const cmsChrome = useCmsContent("chrome", chrome26);
   const nav = cmsChrome[language].nav;
+  const navigation = useSiteNavigation(language, cmsChrome[language]);
   const t = { ...baseT, title: baseT.title || nav[0].label };
   const { lang, attrs } = useV3Lang();
   const sourceT = v3.firma as unknown as FirmaTextos;
   const T = {
     ...sourceT,
-    cabAlt: String((pageT as any).heroImageAlt || sourceT.cabAlt),
-    lead: String((pageT as any).heroLead || sourceT.lead),
-    cabP: String((pageT as any).heroParagraph || sourceT.cabP),
-    cuadroAlt: String((pageT as any).boardImageAlt || sourceT.cuadroAlt),
-    cuadroCap: String((pageT as any).boardCaption || sourceT.cuadroCap),
-    cuadroTexto: String((pageT as any).boardText || sourceT.cuadroTexto),
+    cabAlt: String((pageT as any).heroImageAlt ?? sourceT.cabAlt),
+    lead: String((pageT as any).heroLead ?? sourceT.lead),
+    cabP: String((pageT as any).heroParagraph ?? sourceT.cabP),
+    cuadroAlt: String((pageT as any).boardImageAlt ?? sourceT.cuadroAlt),
+    cuadroCap: String((pageT as any).boardCaption ?? sourceT.cuadroCap),
+    cuadroTexto: String((pageT as any).boardText ?? sourceT.cuadroTexto),
     lema: ((pageT as any).priority || sourceT.lema) as FirmaTextos["lema"],
     notas: ((pageT as any).priorityNotes || sourceT.notas) as FirmaTextos["notas"],
     carnero: ((pageT as any).bighorn || sourceT.carnero) as FirmaTextos["carnero"],
     reaccion: ((pageT as any).response || sourceT.reaccion) as FirmaTextos["reaccion"],
-    siguiente: String((pageT as any).nextLabel || sourceT.siguiente),
-    siguienteLabel: String((pageT as any).nextLabelAria || sourceT.siguienteLabel),
+    siguiente: String((pageT as any).nextLabel ?? sourceT.siguiente),
+    siguienteLabel: String((pageT as any).nextLabelAria ?? sourceT.siguienteLabel),
   } as FirmaTextos;
   // La fachada: pie y texto alternativo de la antigua «La firma» de la portada (CMS home.firma)
-  const fachada = useCmsContent("home", HOME_FIRMA)[lang].firma;
+  const homeContent = useCmsContent("home", home26);
+  const fachada = (homeContent[language] ?? homeContent[lang]).firma;
 
   // Siguiente página: la primera práctica, con el nombre que da el sitio (base de datos y CMS)
   const { data: groups = [] } = useQuery<PracticeGroup[]>({ queryKey: ["/api/practice-groups"] });
   const { name: cmsPracticeName } = usePracticeNames();
   const first = [...groups].filter((g) => g.published !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
-  const firstSlug = first?.slug ?? "laboral-seguridad-social";
+  const firstSlug = first?.slug ?? "";
   const firstName = first
     ? language === "es" ? first.nameEs || first.name
       : language === "en" ? first.name
         : cmsPracticeName(first.slug, language) ?? practiceName(first.slug, language) ?? first.name
-    : cmsPracticeName(firstSlug, language) ?? practiceName(firstSlug, language) ?? "";
-  const nextLabel = language === "es" || language === "en" ? T.siguiente : i18n.getFixedT(language)("cta.next");
+    : "";
+  const nextLabel = T.siguiente;
 
   if (!visibility.enabled) return <div data-testid="page-hidden" aria-hidden="true" />;
 
   // Textos alternativos de la galería de la oficina (CMS); en otros idiomas, el inglés con su lang
-  const altOficina = (photo: string, respaldo = "Santos & Saucedo") => {
+  const altOficina = (photo: string, respaldo = media.brand.name) => {
     const item = media.officeGallery.find((g) => g.photo === photo);
-    return (lang === "es" ? item?.altEs : item?.alt) || respaldo;
+    return (lang === "es" ? item?.altEs : item?.alt) ?? respaldo;
   };
   const srcSet = (p: { url: string; smallUrl?: string }, small = 768, big = 1536) =>
     p.smallUrl && p.smallUrl !== p.url ? `${p.smallUrl} ${small}w, ${p.url} ${big}w` : undefined;
@@ -504,7 +509,7 @@ export default function About() {
             titulo={t.subtitle}
             parrafos={[keepFirmName(t.historyText1), t.historyText2]}
             cifras={t.stats}
-            cuadro={{ src: photos.arteColor.url, srcSet: srcSet(photos.arteColor), alt: altOficina("arteColor", T.cuadroAlt) }}
+            cuadro={{ src: photos.arteColor.url, srcSet: srcSet(photos.arteColor), alt: T.cuadroAlt }}
             attrs={attrs}
             t={T}
             showHistory={blockVisible(layout, "about", "historia")}
@@ -517,11 +522,11 @@ export default function About() {
 
           {/* La filosofía de la firma, «Siempre hacia adelante», con la foto de la Huasteca en lugar de la
               lámina del borrego (junta del 13-11-2026). El avión (2/7) va en la página de Prácticas. */}
-          {blockVisible(layout, "about", "laminaSiempreAdelante") && <SiempreAdelante t={T} attrs={attrs} lang={lang} />}
+          {blockVisible(layout, "about", "laminaSiempreAdelante") && <SiempreAdelante t={T} attrs={attrs} lang={lang} image={(pageT as any).forwardImage} imageAlt={(pageT as any).forwardImageAlt} />}
 
           {blockVisible(layout, "about", "oficina") && <Oficina
             titulo={officeNameFor(language)}
-            href="/offices"
+            href={links.office}
             lead={fachada.caption}
             leadAttrs={attrs}
             fotos={{
@@ -532,7 +537,7 @@ export default function About() {
               recepcion: {
                 src: photos.recepcionBanda.url,
                 srcSet: srcSet(photos.recepcionBanda, 761, 1522),
-                alt: keepFirmName(receptionAlt[language] ?? receptionAlt.en),
+                alt: keepFirmName((pageT as any).receptionImageAlt ?? receptionAlt[language] ?? receptionAlt.en),
                 w: 1522,
                 h: 694,
               },
@@ -540,21 +545,21 @@ export default function About() {
           />}
 
           {/* El final de la demo (la siguiente parte de la historia) con los enlaces que la página ya tenía */}
-          <div data-testid="nav-about-related">
+          {navigation.isPublicHref("/practice-groups") && <div data-testid="nav-about-related">
             {/* Sigue Prácticas, donde está la lámina 2/7 (el avión); la primera práctica, entre los enlaces */}
             <V3NextPage
-              href="/practice-groups"
-              title={nav[1].label}
+              href={links.practices}
+              title={navigation.labelFor("/practice-groups", nav[1].label)}
               label={nextLabel}
-              ariaLabel={language === "es" || language === "en" ? T.siguienteLabel : nextLabel}
+              ariaLabel={T.siguienteLabel}
               practices={[
-                { href: "/team", label: nav[2].label },
-                { href: `/practice-groups/${firstSlug}`, label: firstName },
-                { href: "/news", label: nav[3].label },
+                { href: "/team", label: navigation.labelFor("/team", nav[2].label) },
+                ...(first ? [{ href: `/practice-groups/${firstSlug}`, label: firstName }] : []),
+                { href: "/news", label: navigation.labelFor("/news", nav[3].label) },
                 { href: "/offices", label: officeNameFor(language) },
-              ]}
+              ].filter(link => navigation.isPublicHref(link.href))}
             />
-          </div>
+          </div>}
         </FirmaRaiz>
       </V3Main>
 

@@ -14,10 +14,11 @@ import { cmsText, cmsTextLabel } from "@/components/editorial/CmsText";
 import "./laminas-vivas.css";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "wouter";
-import logoBlancoLima from "@assets/ss26/logo-blanco-lima.svg";
+import { useCmsMedia } from "@/lib/cmsMedia";
+import { useV3Content } from "@/v3/useV3Content";
 import type { LanguageCode } from "@shared/constants";
 import { cuentaDespido, MESES_DESPIDO } from "./comerciales";
-import { obligaciones, vivasTexto, type VivaId, type VivaTexto, type VivasComun } from "./vivas";
+import { obligaciones, editableVivasTexto, type VivaId, type VivaTexto, type VivasComun } from "./vivas";
 
 /** Sube cuando cambie una figura: /v3 se guarda 30 días en el navegador */
 const VERSION = 2;
@@ -100,7 +101,10 @@ export function LaminaViva({ id, n, total, lang, attrs, pestanas, oculta }: {
   pestanas?: ReactNode;
   oculta?: boolean;
 }) {
-  const { L: textos, C, lang: idioma } = vivasTexto(lang);
+  const { locale } = useV3Content();
+  const { brand } = useCmsMedia();
+  const editable = (locale as { laminasVivas?: unknown }).laminasVivas;
+  const { L: textos, C, lang: idioma } = useMemo(() => editableVivasTexto(lang, editable), [lang, editable]);
   const L = textos[id];
   const D = L.diagnostico;
   const nombres = L.meses ? C.meses : D ? D.preguntas.map((p) => p[0]) : (L.piezas || []).map((p) => p[0]);
@@ -238,7 +242,7 @@ export function LaminaViva({ id, n, total, lang, attrs, pestanas, oculta }: {
         </div>
       </div>
       <div className="lv-cajetin" aria-hidden="true">
-        <img src={logoBlancoLima} alt="" width={86} height={14} />
+        <img src={brand.logoLight} alt="" width={86} height={14} />
         <span>{cmsText(rotulo)}</span>
         <span>{cmsText(C.lugar)}</span>
       </div>
@@ -256,7 +260,9 @@ export function LaminasPestanas({ ids, total, lang, attrs, numeros }: {
   attrs: { lang?: string; dir?: "ltr" | "rtl" };
   numeros: Record<VivaId, number>;
 }) {
-  const { L: textos, lang: idioma } = vivasTexto(lang);
+  const { locale } = useV3Content();
+  const editable = (locale as { laminasVivas?: unknown }).laminasVivas;
+  const { L: textos, C } = useMemo(() => editableVivasTexto(lang, editable), [lang, editable]);
   const [actual, setActual] = useState(0);
   const [moverFoco, setMoverFoco] = useState(false);
   const base = useId();
@@ -275,7 +281,7 @@ export function LaminasPestanas({ ids, total, lang, attrs, numeros }: {
     else if (e.key === "End") { ir(ids.length - 1); e.preventDefault(); }
   };
   const barra = (panel: number) => (
-    <div className="lv-pestanas" role="tablist" aria-label={cmsTextLabel(idioma === "es" ? "Herramientas de esta práctica" : "Tools for this practice")}>
+    <div className="lv-pestanas" role="tablist" aria-label={cmsTextLabel(C.tools)}>
       {ids.map((id, i) => (
         <button key={id} type="button" role="tab" id={tab(panel, i)} aria-selected={i === actual} aria-controls={`lamina-${id}`}
           tabIndex={i === actual ? 0 : -1} onClick={() => ir(i)} onKeyDown={(e) => teclas(e, i)}>

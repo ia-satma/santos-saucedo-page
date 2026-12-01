@@ -12,10 +12,11 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { chrome26 } from "@/components/home26/chrome26";
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { useCmsMedia } from "@/lib/cmsMedia";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
-import { MonitorNotas, MonitorSuscripcion, etiquetaSiguiente } from "@/v3/paginas-sitio/Monitor";
-import { useMonitorIntro } from "@/v3/paginas-sitio/textos";
+import { MonitorNotas, MonitorSuscripcion } from "@/v3/paginas-sitio/Monitor";
+import { MONITOR_UI, useMonitorIntro } from "@/v3/paginas-sitio/textos";
 
 export default function NewsPage() {
   const { language } = useLanguage();
@@ -44,9 +45,13 @@ export default function NewsPage() {
   const handleTranslated = useCallback(() => setTranslatedFor(language), [language]);
 
   const liveChrome = useCmsContent("chrome", chrome26);
-  const nav = (liveChrome[language as keyof typeof chrome26] ?? liveChrome.en).nav;
-  const title = nav[3].label;
-  const translationBanner = translatedFor === language ? translationBannerMessages[language] ?? null : null;
+  const chrome = liveChrome[language as keyof typeof chrome26] ?? liveChrome.en;
+  const nav = chrome.nav;
+  const navigation = useSiteNavigation(language, chrome);
+  const title = navigation.labelFor("/news", nav.find(item => item.href === "/news")?.label || "");
+  const monitorDefaults = Object.fromEntries(Object.entries(MONITOR_UI).map(([lang, copy]) => [lang, { ...copy, translationBanner: translationBannerMessages[lang] || "" }]));
+  const monitorCopy = useCmsContent("monitor-ui", monitorDefaults);
+  const translationBanner = translatedFor === language ? (monitorCopy[language] as { translationBanner?: string }).translationBanner ?? translationBannerMessages[language] ?? null : null;
 
   // Fotos de la oficina (panel → Medios): la biblioteca jurídica en la cabecera y la estancia del
   // mapamundi en la banda de la suscripción (la que antes cerraba la página)
@@ -55,7 +60,6 @@ export default function NewsPage() {
   const bibliotecaInfo = media.officeGallery.find((g) => g.photo === "biblioteca");
   const bibliotecaAlt = (language === "es" ? bibliotecaInfo?.altEs : bibliotecaInfo?.alt) || "";
   const srcSet = (p: { url: string; smallUrl?: string }) => (p.smallUrl && p.smallUrl !== p.url ? `${p.smallUrl} 768w, ${p.url} 1536w` : undefined);
-  const nextLabel = etiquetaSiguiente(language);
 
   if (pageHidden) return <div data-testid="page-hidden" aria-hidden="true" />;
 
@@ -117,7 +121,7 @@ export default function NewsPage() {
             fotoTestId="band-news-office"
           />}
 
-          <V3NextPage href="/contact" label={nextLabel} title={nav[5].label} ariaLabel={nextLabel} />
+          <V3NextPage href="/contact" title={navigation.labelFor("/contact", nav.find(item => item.href === "/contact")?.label || "")} />
         </div>
       </V3Main>
 

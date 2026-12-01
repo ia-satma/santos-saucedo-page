@@ -15,6 +15,8 @@ type ExplicitPageFieldsProps = {
   onChange: (value: CmsValue) => void;
   media?: boolean;
   onlyLamina?: boolean;
+  v3Value?: CmsValue;
+  onV3Change?: (value: CmsValue) => void;
 };
 
 function asRecord(value: CmsValue): RecordValue {
@@ -38,9 +40,9 @@ function Block({ title, description, pageId, blockKey, relatedPage, children }: 
   </section>;
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Field({ label, hint, id, children }: { label: string; hint?: string; id?: string; children: React.ReactNode }) {
   return <div className="cms-explicit-field">
-    <div className="cms-explicit-field-label"><span>{label}</span>{hint && <small>{hint}</small>}</div>
+    <div className="cms-explicit-field-label">{id ? <label htmlFor={id}>{label}</label> : <span>{label}</span>}{hint && <small>{hint}</small>}</div>
     {children}
   </div>;
 }
@@ -49,10 +51,15 @@ function TextField({ label, value, onChange, multiline = false, hint, formatted 
   const id = useId();
   const text = typeof value === 'string' ? value : String(value ?? '');
   const canFormat = formatted && !/alternativo|imagen|fotograf|ruta|URL|^Valor$|^Sufijo$/i.test(label);
-  return <Field label={label} hint={hint}>
+  return <Field label={label} hint={hint} id={id}>
     {canFormat ? <TextEditor id={id} label={label} value={text} onChange={onChange} presentation={presentation} inline={!multiline} rows={multiline ? 3 : 1} />
       : multiline || text.length > 120 ? <Textarea id={id} aria-label={label} value={text} onChange={(event) => onChange(event.target.value)} rows={Math.min(12, Math.max(3, Math.ceil(text.length / 100)))} /> : <Input id={id} aria-label={label} value={text} onChange={(event) => onChange(event.target.value)} />}
   </Field>;
+}
+
+function ImageField({ label, hint, value, onChange }: { label: string; hint?: string; value: unknown; onChange: (value: string) => void }) {
+  const id = useId();
+  return <Field label={label} hint={hint} id={id}><MediaField id={id} value={String(value ?? '')} onChange={onChange} /></Field>;
 }
 
 function StringList({ label, values, onChange, addLabel, itemLabel, formatted = true, presentation }: { label: string; values: unknown; onChange: (values: string[]) => void; addLabel: string; itemLabel: string; formatted?: boolean; presentation?: CmsTextPresentation }) {
@@ -89,7 +96,6 @@ function HomeFields({ value, onChange }: ExplicitPageFieldsProps) {
   const setNested = (key: string, record: RecordValue, nestedKey: string, next: unknown) => set(key, updateRecord(record, nestedKey, next));
   const place = Array.isArray(hero.place) ? hero.place : ['', ''];
   const figures = Array.isArray(extranjeras.figures) ? extranjeras.figures : [];
-  const items = Array.isArray(practicas.items) ? practicas.items : [];
   return <div className="cms-explicit-page-fields">
     <Block title="Hero" pageId="home" blockKey="hero" description="Todo lo que aparece en la primera pantalla de Inicio. El texto cambia por idioma y los medios se seleccionan desde la Biblioteca.">
       <TextField formatted={false} label="Frase principal" value={hero.tagline} onChange={(next) => setNested('hero', hero, 'tagline', next)} hint="La palabra final debe coincidir con la primera palabra animada para mostrar la rotación." />
@@ -105,30 +111,26 @@ function HomeFields({ value, onChange }: ExplicitPageFieldsProps) {
     </Block>
 
     <Block title="Nuestra firma" pageId="home" blockKey="firma" description="Frase, párrafos y pie que aparecen en el bloque de la firma dentro de Inicio.">
+      <TextField presentation={getCmsTextPresentation("home", ["intro", "boton"])} label="Texto del enlace a Nuestra firma" value={intro.boton} onChange={(next) => set('intro', updateRecord(intro, 'boton', next))} />
       <TextField presentation={getCmsTextPresentation("home", ["firma", "title"])} label="Título" value={firma.title} onChange={(next) => set('firma', updateRecord(firma, 'title', next))} />
       <StringList presentation={getCmsTextPresentation("home", ["firma", "body"])} label="Párrafos" values={firma.body} onChange={(next) => set('firma', updateRecord(firma, 'body', next))} addLabel="Añadir párrafo" itemLabel="Párrafo" />
-      <TextField presentation={getCmsTextPresentation("home", ["firma", "caption"])} label="Pie de foto" value={firma.caption} onChange={(next) => set('firma', updateRecord(firma, 'caption', next))} multiline />
+      <TextField hint="Este texto aparece también junto a las fotografías de oficina en Nuestra firma." presentation={getCmsTextPresentation("home", ["firma", "caption"])} label="Descripción compartida de la fachada" value={firma.caption} onChange={(next) => set('firma', updateRecord(firma, 'caption', next))} multiline />
       <TextField presentation={getCmsTextPresentation("home", ["firma", "alt"])} label="Texto alternativo" value={firma.alt} onChange={(next) => set('firma', updateRecord(firma, 'alt', next))} multiline />
     </Block>
 
-    <Block title="Filosofía" pageId="home" blockKey="creemos" description="La cita y todos sus párrafos se muestran en la banda de filosofía. La cita conserva su bloque propio dentro de Portada.">
+    <Block title="Filosofía" pageId="home" blockKey="creemos" description="La cita y todos sus párrafos se muestran en la banda de filosofía. La etiqueta es el texto del enlace a Nuestra firma.">
       <TextField presentation={getCmsTextPresentation("home", ["creemos", "label"])} label="Etiqueta" value={creemos.label} onChange={(next) => set('creemos', updateRecord(creemos, 'label', next))} />
       <TextField presentation={getCmsTextPresentation("home", ["creemos", "quote"])} label="Cita destacada" value={creemos.quote} onChange={(next) => set('creemos', updateRecord(creemos, 'quote', next))} multiline />
       <StringList presentation={getCmsTextPresentation("home", ["creemos", "body"])} label="Párrafos" values={creemos.body} onChange={(next) => set('creemos', updateRecord(creemos, 'body', next))} addLabel="Añadir párrafo" itemLabel="Párrafo" />
-      <TextField presentation={getCmsTextPresentation("home", ["media", "filosofia"])} label="Imagen de la filosofía" value={media.filosofia} onChange={(next) => set('media', updateRecord(media, 'filosofia', next))} hint="Puede pegar una ruta del sitio o seleccionar el archivo desde Medios." />
+      <ImageField label="Imagen de la filosofía" hint="Imagen decorativa de fondo de este bloque. Elige o sube un archivo desde la Biblioteca." value={media.filosofia} onChange={(next) => set('media', updateRecord(media, 'filosofia', next))} />
     </Block>
 
     <Block title="Prácticas" pageId="home" blockKey="practicas" description="Textos que acompañan la lista de prácticas de la portada. Las fichas completas se administran en Prácticas.">
       <TextField presentation={getCmsTextPresentation("home", ["practicas", "title"])} label="Título" value={practicas.title} onChange={(next) => set('practicas', updateRecord(practicas, 'title', next))} />
       <TextField presentation={getCmsTextPresentation("home", ["practicas", "entrada"])} label="Introducción" value={practicas.entrada} onChange={(next) => set('practicas', updateRecord(practicas, 'entrada', next))} multiline />
       <TextField presentation={getCmsTextPresentation("home", ["practicas", "ver"])} label="Texto del enlace" value={practicas.ver} onChange={(next) => set('practicas', updateRecord(practicas, 'ver', next))} />
-      <div className="cms-explicit-list">
-        {items.map((item, index) => { const entry = asRecord(item as CmsValue); return <div className="cms-explicit-entry" key={String(entry.slug || index)}>
-          <h4>Práctica {index + 1}</h4>
-          <TextField presentation={getCmsTextPresentation("home", ["practicas", "items", index, "title"])} label="Título" value={entry.title} onChange={(next) => { const nextItems = items.map((old, itemIndex) => itemIndex === index ? updateRecord(asRecord(old as CmsValue), 'title', next) : old); set('practicas', updateRecord(practicas, 'items', nextItems)); }} />
-          <TextField presentation={getCmsTextPresentation("home", ["practicas", "items", index, "body"])} label="Descripción" value={entry.body} onChange={(next) => { const nextItems = items.map((old, itemIndex) => itemIndex === index ? updateRecord(asRecord(old as CmsValue), 'body', next) : old); set('practicas', updateRecord(practicas, 'items', nextItems)); }} multiline />
-        </div>; })}
-      </div>
+      <p className="cms-explicit-shared">Los nombres, descripciones, imágenes, orden y publicación de las prácticas se editan en su catálogo. La portada utiliza esos mismos datos.</p>
+      <Link className="cms-explicit-block-related" href="/admin/page/practices">Editar prácticas y fotografías ↗</Link>
     </Block>
 
     <Block title="Empresas extranjeras" pageId="home" blockKey="extranjeras" description="Bloque editorial y cifras que aparecen después de las prácticas.">
@@ -168,12 +170,14 @@ function HomeFields({ value, onChange }: ExplicitPageFieldsProps) {
       <TextField presentation={getCmsTextPresentation("home", ["intro", "cifras", "ciudades"])} label="Etiqueta de ciudades" value={asRecord(intro.cifras as CmsValue).ciudades} onChange={(next) => set('intro', updateRecord(intro, 'cifras', updateRecord(asRecord(intro.cifras as CmsValue), 'ciudades', next)))} />
       <TextField presentation={getCmsTextPresentation("home", ["intro", "cifras", "entidades"])} label="Etiqueta de entidades" value={asRecord(intro.cifras as CmsValue).entidades} onChange={(next) => set('intro', updateRecord(intro, 'cifras', updateRecord(asRecord(intro.cifras as CmsValue), 'entidades', next)))} />
       <TextField presentation={getCmsTextPresentation("home", ["intro", "cifras", "areas"])} label="Etiqueta de áreas" value={asRecord(intro.cifras as CmsValue).areas} onChange={(next) => set('intro', updateRecord(intro, 'cifras', updateRecord(asRecord(intro.cifras as CmsValue), 'areas', next)))} />
-      <p className="cms-explicit-shared">Los años y ciudades provienen de Nuestra firma. Las entidades y áreas provienen de los catálogos activos.</p>
+      <TextField formatted={false} label="Número de entidades federativas" value={intro.entitiesValue} onChange={(next) => set('intro', updateRecord(intro, 'entitiesValue', next))} />
+      <p className="cms-explicit-shared">Los valores de años y ciudades se editan en Nuestra firma → Cifras. El número de áreas se calcula con las prácticas publicadas. Las entidades se editan en el campo anterior.</p>
+      <Link className="cms-explicit-block-related" href="/admin/page/about">Editar los valores de años y ciudades ↗</Link>
     </Block>
   </div>;
 }
 
-function AboutFields({ value, onChange, onlyLamina = false }: ExplicitPageFieldsProps) {
+function AboutFields({ value, onChange, onlyLamina = false, v3Value, onV3Change }: ExplicitPageFieldsProps) {
   const current = asRecord(value);
   const set = (key: string, next: unknown) => onChange(updateRecord(current, key, next) as CmsValue);
   const stats = Array.isArray(current.stats) ? current.stats : [];
@@ -186,9 +190,13 @@ function AboutFields({ value, onChange, onlyLamina = false }: ExplicitPageFields
     const pieces = Array.isArray(lamina.piezas) ? lamina.piezas : [];
     const pageId = key === 'bighorn' ? 'about' : 'practices';
     const blockKey = key === 'bighorn' ? 'laminaSiempreAdelante' : 'laminaReaccion';
-    return <Block title={title} pageId={pageId} blockKey={blockKey} relatedPage={key === 'response' && !onlyLamina ? { href: '/admin/page/practices', label: 'Configurar visibilidad en Prácticas' } : undefined} description={key === 'bighorn' ? "Aparece en Nuestra firma. Cada texto y etapa conserva su orden." : "Aparece al final de Prácticas. Cada texto y etapa conserva su orden."}>
+    return <Block title={title} pageId={pageId} blockKey={blockKey} relatedPage={key === 'response' && !onlyLamina ? { href: '/admin/page/practices', label: 'Configurar visibilidad en Prácticas' } : undefined} description={key === 'bighorn' ? "Banda fotográfica de Nuestra firma: título, párrafos y fotografía de la Huasteca. Los campos de la antigua animación se conservan en el directorio técnico." : "Aparece al final de Prácticas. Cada texto y etapa conserva su orden."}>
       <TextField presentation={getCmsTextPresentation("about", [key, "h"])} label="Título" value={lamina.h} onChange={(next) => set(key, updateRecord(lamina, 'h', next))} />
       <StringList presentation={getCmsTextPresentation("about", [key, "p"])} label="Párrafos" values={paragraphs} onChange={(next) => set(key, updateRecord(lamina, 'p', next))} addLabel="Añadir párrafo" itemLabel="Párrafo" />
+      {key === 'bighorn' ? <>
+        <ImageField label="Fotografía de Siempre hacia adelante" hint="Sustituye la imagen de fondo de esta banda, sin cambiar sus textos." value={current.forwardImage} onChange={next => set('forwardImage', next)} />
+        <TextField formatted={false} label="Texto alternativo de Siempre hacia adelante" value={current.forwardImageAlt} onChange={next => set('forwardImageAlt', next)} multiline />
+      </> : <>
       <TextField formatted={false} label="Etiqueta de la lista" value={lamina.listaLabel} onChange={(next) => set(key, updateRecord(lamina, 'listaLabel', next))} />
       <TextField presentation={getCmsTextPresentation("about", [key, "svgLabel"])} label="Texto alternativo de la lámina" value={lamina.svgLabel} onChange={(next) => set(key, updateRecord(lamina, 'svgLabel', next))} multiline />
       <TextField presentation={getCmsTextPresentation("about", [key, "cajetin"])} label="Texto del recuadro" value={lamina.cajetin} onChange={(next) => set(key, updateRecord(lamina, 'cajetin', next))} />
@@ -203,6 +211,7 @@ function AboutFields({ value, onChange, onlyLamina = false }: ExplicitPageFields
           <TextField presentation={getCmsTextPresentation("about", [key, "piezas", index, "desc"])} label="Descripción" value={entry.desc} onChange={(next) => { const nextPieces = pieces.map((old, itemIndex) => itemIndex === index ? updateRecord(asRecord(old as CmsValue), 'desc', next) : old); set(key, updateRecord(lamina, 'piezas', nextPieces)); }} multiline />
         </div>; })}
       </div>
+      </>}
     </Block>;
   };
   if (onlyLamina) return <div className="cms-explicit-page-fields">{renderLamina('response', 'Lámina Capacidad de reacción')}</div>;
@@ -212,6 +221,10 @@ function AboutFields({ value, onChange, onlyLamina = false }: ExplicitPageFields
       <TextField presentation={getCmsTextPresentation("about", ["subtitle"])} label="Subtítulo" value={current.subtitle} onChange={(next) => set('subtitle', next)} />
       <TextField presentation={getCmsTextPresentation("about", ["heroLead"])} label="Introducción" value={current.heroLead} onChange={(next) => set('heroLead', next)} multiline />
       <TextField presentation={getCmsTextPresentation("about", ["heroParagraph"])} label="Segundo párrafo" value={current.heroParagraph} onChange={(next) => set('heroParagraph', next)} multiline />
+      {v3Value !== undefined && onV3Change ? <ImageField label="Imagen principal" hint="Misma fotografía que Nuestra firma usa en su encabezado. Se guarda junto con esta página." value={asRecord(asRecord(asRecord(v3Value).media).about).hero} onChange={next => {
+        const v3 = asRecord(v3Value); const media = asRecord(v3.media); const about = asRecord(media.about);
+        onV3Change(updateRecord(v3, 'media', updateRecord(media, 'about', updateRecord(about, 'hero', next))) as CmsValue);
+      }} /> : <Link className="cms-explicit-block-related" href="/admin/page/about#page-block-1">Cambiar la imagen principal en Nuestra firma ↗</Link>}
       <TextField presentation={getCmsTextPresentation("about", ["heroImageAlt"])} label="Texto alternativo de la imagen principal" value={current.heroImageAlt} onChange={(next) => set('heroImageAlt', next)} multiline />
       <TextField presentation={getCmsTextPresentation("about", ["boardImageAlt"])} label="Texto alternativo del tríptico" value={current.boardImageAlt} onChange={(next) => set('boardImageAlt', next)} multiline />
       <TextField presentation={getCmsTextPresentation("about", ["boardCaption"])} label="Pie del tríptico" value={current.boardCaption} onChange={(next) => set('boardCaption', next)} />
@@ -258,6 +271,13 @@ function AboutFields({ value, onChange, onlyLamina = false }: ExplicitPageFields
 
     {renderLamina('bighorn', 'Lámina Siempre hacia adelante')}
     <p className="cms-explicit-shared">La lámina Capacidad de reacción se edita desde Prácticas porque aparece al final de esa página. El mismo contenido se conserva como fuente compartida.</p>
+
+    <Block title="Oficina y fotografías" pageId="about" blockKey="oficina" description="Las imágenes de esta página usan el mismo catálogo de fotografías que Oficinas. Cambia cada archivo en el apartado Medios de esta página.">
+      <TextField formatted={false} label="Texto alternativo de la recepción panorámica" value={current.receptionImageAlt} onChange={next => set('receptionImageAlt', next)} multiline />
+      <p className="cms-explicit-shared">La descripción y el texto alternativo de la fachada se comparten con Portada → Nuestra firma. La fotografía del tríptico usa su texto alternativo del encabezado anterior.</p>
+      <Link className="cms-explicit-block-related" href="/admin/page/home">Editar descripción compartida de la fachada ↗</Link>
+      <Link className="cms-explicit-block-related" href="#page-block-2">Cambiar fotografías compartidas de la oficina ↓</Link>
+    </Block>
 
     <Block title="Navegación y SEO" description="Textos de los enlaces de salida y accesibilidad.">
       <TextField presentation={getCmsTextPresentation("about", ["nextLabel"])} label="Etiqueta de siguiente página" value={current.nextLabel} onChange={(next) => set('nextLabel', next)} />

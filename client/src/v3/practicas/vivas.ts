@@ -31,6 +31,7 @@ export interface VivaTexto {
 }
 
 export interface VivasComun {
+  tools: string;
   lamina: string;
   lugar: string;
   espera: string;
@@ -44,6 +45,7 @@ export interface VivasComun {
 }
 
 const ES_COMUN: VivasComun = {
+  tools: "Herramientas de esta práctica",
   lamina: "Lámina",
   cta: "Revisemos su caso",
   lugar: "San Pedro Garza García",
@@ -61,6 +63,7 @@ const ES_COMUN: VivasComun = {
 };
 
 const EN_COMUN: VivasComun = {
+  tools: "Tools for this practice",
   lamina: "Plate",
   cta: "Let us review your case",
   lugar: "San Pedro Garza García",
@@ -241,6 +244,25 @@ const EN: Record<VivaId, VivaTexto> = {
 
 export function vivasTexto(lang: LanguageCode): { L: Record<VivaId, VivaTexto>; C: VivasComun; lang: "es" | "en" } {
   return lang === "es" ? { L: ES, C: ES_COMUN, lang: "es" } : { L: EN, C: EN_COMUN, lang: "en" };
+}
+
+/** CMS copy can replace text, never figure modes, formulas, functions or structural lengths. */
+export function editableVivasTexto(lang: LanguageCode, content: unknown): Omit<ReturnType<typeof vivasTexto>, "lang"> & { lang: LanguageCode } {
+  const base = vivasTexto(lang);
+  const stored = content && typeof content === "object" && !Array.isArray(content) ? content as Record<string, unknown> : {};
+  function merge<T>(fallback: T, value: unknown): T {
+    if (typeof fallback === "string") return (typeof value === "string" ? value : fallback) as T;
+    if (Array.isArray(fallback)) return fallback.map((item, index) => merge(item, Array.isArray(value) ? value[index] : undefined)) as T;
+    if (fallback && typeof fallback === "object") {
+      const record = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+      return Object.fromEntries(Object.entries(fallback).map(([key, item]) => [key, merge(item, record[key])])) as T;
+    }
+    return fallback;
+  }
+  const C = merge(base.C, stored.comun);
+  const L = merge(base.L, stored.placas);
+  const localized = JSON.stringify({ C, L }) !== JSON.stringify({ C: base.C, L: base.L });
+  return { C, L, lang: localized ? lang : base.lang };
 }
 
 /** Obligaciones del mes m (0 = enero): los mismos plazos y artículos de la lámina anterior */

@@ -58,10 +58,10 @@ export default function Contact() {
       <V3Main vista="contacto">
         <section className="sh-contacto" id="contacto" aria-labelledby="contacto-h" data-testid="section-contact">
           <div className="sh-wrap sh-contacto__grid">
-            {blockVisible(layout, "contact", "datos") && <div className="sh-contacto__datos" data-testid="section-contact-office">
+            {(blockVisible(layout, "contact", "datos") || blockVisible(layout, "contact", "hero")) && <div className="sh-contacto__datos" data-testid="section-contact-office">
               {blockVisible(layout, "contact", "hero") && <h1 id="contacto-h" className="sh-h2" data-testid="text-contact-title">{cmsText(t.title)}</h1>}
               {/* bdi: en árabe (RTL) el punto final de «N.L.» no salta al principio de la línea */}
-              <address className="sh-dir" data-testid="text-office-address">
+              {blockVisible(layout, "contact", "datos") && <><address className="sh-dir" data-testid="text-office-address">
                 {firm.address.map((line, i) => <span key={i}><bdi>{cmsText(line)}</bdi></span>)}
               </address>
               <dl className="sh-datos">
@@ -93,13 +93,13 @@ export default function Contact() {
                   Waze<span className="sr-only">{cmsText(` ${t.newTab}`, false)}</span>
                 </a>
               </p>
-              {showPartnersNote ? <p className="ct-nota" data-testid="text-contact-subtitle">{cmsText(t.partnersNote)}</p> : null}
+              {showPartnersNote ? <p className="ct-nota" data-testid="text-contact-subtitle">{cmsText(t.partnersNote)}</p> : null}</>}
             </div>}
             {blockVisible(layout, "contact", "formulario") && <FormularioContacto idPrefix="f" dePagina />}
           </div>
         </section>
 
-        <Oficinas direccion={firm.address} mapaUrl={mapaUrl} mapaTitulo={`${t.officesTitle} — ${t.addressLabel}`} />
+        <Oficinas direccion={firm.address} mapaUrl={mapaUrl} mapaTitulo={`${t.officesTitle} — ${t.addressLabel}`} showPhotos={blockVisible(layout, "contact", "oficinas")} showMap={blockVisible(layout, "contact", "mapa")} showOfficeLink={pageVisibility(layout, "offices").enabled} />
       </V3Main>
       <Footer />
     </div>

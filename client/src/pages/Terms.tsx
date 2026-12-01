@@ -1,3 +1,4 @@
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { cmsPlainText } from "@shared/cmsText";
 import { CmsText } from "@/components/editorial/CmsText";
 // Términos de uso (/terms) con el lenguaje de la demo v3 aprobada (5-11-2026), que no tenía esta
@@ -6,7 +7,7 @@ import { CmsText } from "@/components/editorial/CmsText";
 // la maquetación está en v3/paginas-extra/Legal.tsx.
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { layoutDefaults } from "@/lib/cmsLightDefaults";
-import { pageVisibility } from "@/lib/pageVisibility";
+import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 // Los iconos solo quedan en los datos de cada sección; la página ya no los dibuja.
 import { FileText, Scale, Globe, AlertTriangle, Users, Shield, Gavel, BookOpen, Bell, Phone } from "lucide-react";
 import Header from "@/components/Header";
@@ -17,7 +18,7 @@ import { useSiteContact, useSiteDetails } from "@/components/home26/useSiteConta
 import { chrome26 } from "@/components/home26/chrome26";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
 import { LegalBody } from "@/v3/paginas-extra/Legal";
-import { nextLabel, useFotoOficina } from "@/v3/paginas-extra/piezas";
+import { useFotoOficina } from "@/v3/paginas-extra/piezas";
 
 type SupportedLanguage = 'en' | 'es' | 'de' | 'zh' | 'ko' | 'ja' | 'ar' | 'ru' | 'fr' | 'it';
 
@@ -1965,7 +1966,9 @@ Escluse le festività federali messicane`
   const editableContent = useCmsContent("terms", content);
   const t = editableContent[language as SupportedLanguage] || editableContent.en;
   // h1 = el nombre del enlace del pie en cada idioma (E5), el mismo que el título de la pestaña
-  const title = (cmsChrome[language] ?? cmsChrome.en).footer.terms;
+  const chrome = cmsChrome[language] ?? cmsChrome.en;
+  const navigation = useSiteNavigation(language, chrome);
+  const title = navigation.labelFor("/terms", chrome.footer.terms);
 
   const contactText: Record<SupportedLanguage, string> = useCmsContent("terms-contact", {
     en: "For inquiries about these terms and conditions:",
@@ -1981,7 +1984,7 @@ Escluse le festività federali messicane`
   });
 
   const foto = useFotoOficina()("biblioteca", language as SupportedLanguage);
-  const nextTitle = (cmsChrome[language] ?? cmsChrome.en).footer.privacy;
+  const nextTitle = navigation.labelFor("/privacy-policy", chrome.footer.privacy);
 
   if (!pageVisible) return <div data-testid="page-hidden" aria-hidden="true" />;
 
@@ -1992,7 +1995,7 @@ Escluse le festività federali messicane`
 
       <V3Main vista="terminos" className="px">
         {/* Sin cejilla: las páginas legales no están en el menú */}
-        <div data-testid="section-terms-hero">
+        {blockVisible(layout, "terms", "hero") && <div data-testid="section-terms-hero">
           <V3PageHeader
             id="px-terminos-h"
             img={foto.src}
@@ -2005,7 +2008,7 @@ Escluse le festività federali messicane`
           >
             <p className="px-fecha" data-testid="text-terms-updated"><CmsText text={t.lastUpdated} /></p>
           </V3PageHeader>
-        </div>
+        </div>}
 
         <LegalBody
           sections={t.sections}
@@ -2017,9 +2020,11 @@ Escluse le festività federali messicane`
           phone={phone}
           phoneHref={phoneHref}
           phoneTestId="link-terms-phone"
+          showLegal={blockVisible(layout, "terms", "legal")}
+          showContact={blockVisible(layout, "terms", "contacto")}
         />
 
-        <V3NextPage href="/privacy-policy" title={nextTitle} label={nextLabel(language as SupportedLanguage)} ariaLabel={cmsPlainText(title)} />
+        <V3NextPage href="/privacy-policy" title={nextTitle} ariaLabel={cmsPlainText(title)} />
       </V3Main>
 
       <Footer />

@@ -164,10 +164,11 @@ export function isCmsFormattingField(section: string, path: string[]): boolean {
   if (["seo", "theme", "layout", "integrations", "voice", "contactData", "links", "media", "officeLabels", "practice-names", "practice-short-names"].includes(section)) return false;
   const fields = path.filter(part => !/^\d+$/.test(part) && !/^(es|en|de|zh|ko|ja|ar|ru|fr|it)$/.test(part));
   const field = fields.at(-1) ?? "";
+  if (section === "v3" && fields.includes("media")) return false;
   if (!field || fields.some(part => /^(seo|attrs|altByLanguage|words|practiceWords)$/i.test(part))) return false;
   if (fields.includes("hero") && field === "tagline") return false;
   if (/(?:url|href|path|slug|locale|email|phone|tel|whatsapp|aria|alt|placeholder|favicon|poster|image|video|logo|code|token|password|secret|font|color|focal|crop)/i.test(field)) return false;
-  if (/^(id|enabled|visible|published|order|version|value|suffix|noindex|type|format|date|year|lastUpdated|expiresAt|validityMonths|band|level|latitude|longitude|zoom|speed|duration|delay|size|width|height|target|rel|since|address|hoursDetails|salaryRange)$/i.test(field)) return false;
+  if (/^(id|enabled|visible|published|order|version|value|entitiesValue|pos|suffix|noindex|type|format|date|year|lastUpdated|expiresAt|validityMonths|band|level|latitude|longitude|zoom|speed|duration|delay|size|width|height|target|rel|since|address|hoursDetails|salaryRange|skipToMain|skipToNav)$/i.test(field)) return false;
   if (section === "navigation" && /^(id|pageId|kind|route|external|openInNewTab)$/.test(field)) return false;
   return true;
 }

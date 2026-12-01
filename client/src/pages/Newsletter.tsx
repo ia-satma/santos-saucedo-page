@@ -1,3 +1,4 @@
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { cmsPlainText } from "@shared/cmsText";
 import { CmsText } from "@/components/editorial/CmsText";
 /* Suscripción al Monitor Laboral (/newsletter) con el diseño de la demo v3 (aprobada el 5-11-2026): como
@@ -9,7 +10,7 @@ import { CmsText } from "@/components/editorial/CmsText";
 import { forms as formsDefaults } from "@shared/cms-defaults.json";
 import { useCmsContent } from "@/hooks/useCmsContent";
 import { layoutDefaults } from "@/lib/cmsLightDefaults";
-import { pageVisibility } from "@/lib/pageVisibility";
+import { blockVisible, pageVisibility } from "@/lib/pageVisibility";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -282,15 +283,16 @@ export default function Newsletter() {
   const firmEmail = useSiteContact(language === "en" ? "en" : "es").email;
   // Página siguiente: el Monitor Laboral, con la etiqueta del menú (nav[3]) en cada idioma
   const liveChrome = useCmsContent("chrome", chrome26);
-  const nav = (liveChrome[language as keyof typeof chrome26] ?? liveChrome.en).nav;
-  const nextLabel = etiquetaSiguiente(language);
+  const chrome = liveChrome[language as keyof typeof chrome26] ?? liveChrome.en;
+  const nav = chrome.nav;
+  const navigation = useSiteNavigation(language, chrome);
   // La entrada: la frase con que el sitio presenta el Monitor (la de /news y la portada)
   const intro = useMonitorIntro(language);
   // Al pie, las tres notas más recientes (si hay alguna publicada), como al pie de cada nota
   const related = useCmsContent("news-detail", MONITOR_RELATED);
   const relatedTitle = (related[language] ?? related.en).relatedNews;
   const { data: allNews } = useQuery<News[]>({ queryKey: ["/api/news"] });
-  const hasNews = !!allNews?.some((item) => item.published !== false);
+  const hasNews = pageVisibility(layout, "news").enabled && !!allNews?.some((item) => item.published !== false);
 
   const formSettings = useCmsContent("forms",formsDefaults).newsletter;
   const form = useForm<NewsletterFormData>({
@@ -365,13 +367,13 @@ export default function Newsletter() {
           <section className="sh-contacto ps-bol" aria-labelledby="newsletter-title">
             <div className="sh-wrap sh-contacto__grid">
               {/* El título (h1) y la frase que presenta el Monitor, como los datos de Contacto en la demo */}
-              <div className="sh-contacto__datos" data-testid="section-newsletter-hero">
+              {blockVisible(layout, "newsletter", "hero") && <div className="sh-contacto__datos" data-testid="section-newsletter-hero">
                 <h1 id="newsletter-title" className="sh-h2" tabIndex={-1} data-testid="text-newsletter-title"><CmsText text={t.title} /></h1>
                 {intro ? <p className="sh-lead"><CmsText text={intro} /></p> : null}
-              </div>
+              </div>}
 
               {/* El formulario en el panel azul. Sin entrada al aparecer (G3). */}
-              <div data-testid="section-newsletter-form">
+              {blockVisible(layout, "newsletter", "formulario") && <div data-testid="section-newsletter-form">
                 {!formSettings.enabled ? (
                   <div className="sh-form">
                     <h2 className="sh-form__h" data-testid="text-newsletter-subtitle"><CmsText text={t.subtitle} /></h2>
@@ -439,11 +441,11 @@ export default function Newsletter() {
                     </button>
                   </form>
                 )}
-              </div>
+              </div>}
             </div>
           </section>
 
-          {hasNews ? (
+          {blockVisible(layout, "newsletter", "relacionadas") && hasNews ? (
             <section className="ps-rel ps-rel--bol" aria-labelledby="bol-rel-h" data-testid="section-newsletter-news">
               <div className="sh-wrap">
                 <div className="ps-rel__cab">
@@ -461,7 +463,7 @@ export default function Newsletter() {
             </section>
           ) : null}
 
-          <V3NextPage href="/news" label={nextLabel} title={nav[3].label} ariaLabel={nextLabel} />
+          <V3NextPage href="/news" title={navigation.labelFor("/news", nav.find(item => item.href === "/news")?.label || "")} />
         </div>
       </V3Main>
 

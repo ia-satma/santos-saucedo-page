@@ -52,12 +52,15 @@ function initOficinas(sec: HTMLElement): (() => void) | void {
 }
 
 export function Oficinas({
-  direccion, mapaUrl, mapaTitulo,
+  direccion, mapaUrl, mapaTitulo, showPhotos = true, showMap = true, showOfficeLink = true,
 }: {
   /** Líneas de la dirección del sitio (useSiteContact) */
   direccion: string[];
   mapaUrl: string;
   mapaTitulo: string;
+  showPhotos?: boolean;
+  showMap?: boolean;
+  showOfficeLink?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   useV3Module(ref, initOficinas);
@@ -66,6 +69,7 @@ export function Oficinas({
   const { locale: v3 } = useV3Content();
   const ct = v3.contacto as unknown as TextosV3;
   const media = useCmsMedia();
+  const { contactGallery } = useCmsContent("media", { contactGallery: FOTOS.map(f => ({ slot: f.k, photo: f.foto as string, enabled: true })) });
   const offices = useCmsContent("offices", officesDefaults as OfficesCms);
   const officeAlt = (offices[language] ?? offices.en)?.alt ?? {};
 
@@ -86,25 +90,33 @@ export function Oficinas({
     return { alt: txt, en: false };
   };
 
+  if (!showPhotos && !showMap) return null;
+
   return (
     <section ref={ref} className="sh-oficinas" id="oficinas" aria-labelledby="oficinas-h" data-testid="section-contact-offices">
       <div className="sh-wrap sh-oficinas__cab">
         <h2 id="oficinas-h" className="sh-h2"><CmsText text={titulo} /></h2>
         <div className="ct-ofi-texto">
           <p className="sh-oficinas__lead"><CmsText text={lead} /></p>
-          <p className="ct-ofi-mas" {...attrs}>
+          {showOfficeLink && <p className="ct-ofi-mas" {...attrs}>
             <Link href="/offices" data-testid="link-contact-offices"><CmsText text={ct.oficinasMas} allowLinks={false} /></Link>
-          </p>
+          </p>}
         </div>
       </div>
       <div className="sh-wrap">
         <div className="sh-ofi" data-ofi>
-          {FOTOS.map((f) => {
+          {showPhotos && contactGallery.map((item, index) => {
+            // The CSS slots keep the approved grid. Reordering references moves photos
+            // between those slots, rather than moving a grid-area that stays in place.
+            const slot = FOTOS[index];
+            const original = FOTOS.find(f => f.k === item.slot);
+            if (!slot || !original || item.enabled === false || !(item.photo in media.photos)) return null;
+            const f = { ...slot, foto: item.photo as MediaFoto, k: original.k, alt: item.photo };
             const m = media.photos[f.foto];
             const { alt, en } = altDe(f);
             const cap = ct.fotos[f.k];
             return (
-              <figure key={f.k} className={`sh-ofi__f sh-ofi__f--${f.k}`}>
+              <figure key={item.slot} className={`sh-ofi__f sh-ofi__f--${slot.k}`} data-testid={`contact-photo-${item.slot}`}>
                 <div className="sh-ofi__m">
                   <img
                     src={m.url}
@@ -123,7 +135,7 @@ export function Oficinas({
             );
           })}
           {/* El mapa que la página ya tenía (Google Maps, diferido), como última lámina del mosaico */}
-          <figure className="sh-ofi__f sh-ofi__f--mapa" data-ui="map" data-testid="panel-contact-map">
+          {showMap && <figure className="sh-ofi__f sh-ofi__f--mapa" data-ui="map" data-testid="panel-contact-map">
             <div className="sh-ofi__m">
               <iframe
                 src={mapaUrl}
@@ -137,7 +149,7 @@ export function Oficinas({
             <figcaption>
               <span className="sh-cap" {...attrs}><CmsText text={ct.mapaCap} /></span> {direccion.slice(0, 2).join(", ")}
             </figcaption>
-          </figure>
+          </figure>}
         </div>
       </div>
     </section>

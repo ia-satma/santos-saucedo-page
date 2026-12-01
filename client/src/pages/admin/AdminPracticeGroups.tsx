@@ -1,5 +1,6 @@
 import { cmsPlainText } from "@shared/cmsText";
 import { TextEditor } from "@/features/admin/TextEditor";
+import { notifyCmsSaved } from "@/hooks/useCmsContent";
 import { MediaField } from "@/features/site-config/MediaField";
 import type { TeamMember } from "@shared/schema";
 import { useEffect, useState } from "react";
@@ -659,6 +660,7 @@ export default function AdminPracticeGroups() {
       toast({ title: t.saveSuccess });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/practice-groups"] });
       queryClient.invalidateQueries({ queryKey: ["/api/practice-groups"] });
+      notifyCmsSaved();
       setIsDialogOpen(false);
       setEditingGroup(null);
       form.reset();
@@ -682,6 +684,7 @@ export default function AdminPracticeGroups() {
       toast({ title: t.deleteSuccess });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/practice-groups"] });
       queryClient.invalidateQueries({ queryKey: ["/api/practice-groups"] });
+      notifyCmsSaved();
     },
     onError: () => {
       toast({ title: t.deleteError, variant: "destructive" });
@@ -923,6 +926,7 @@ export default function AdminPracticeGroups() {
                       />
                     </div>
 
+                    <FormField control={form.control} name="imageUrl" render={({field})=><FormItem><FormLabel>Imagen de la práctica</FormLabel><FormControl><MediaField value={field.value||''} onChange={field.onChange}/></FormControl><FormDescription>La misma imagen aparece en Inicio, el listado y la ficha de esta práctica.</FormDescription><FormMessage/></FormItem>}/>
                     <label className="flex items-center gap-3 my-5"><input type="checkbox" checked={form.watch("published")} onChange={e=>form.setValue("published",e.target.checked,{shouldDirty:true})}/> Publicar práctica en el sitio</label>
                     <fieldset className="border p-4 space-y-3"><legend>Equipo relacionado con esta práctica</legend><p className="text-sm text-muted-foreground">Seleccione los perfiles que la atienden. Solo se mostrarán los perfiles publicados. Sin selección explícita se conserva la relación anterior.</p><div className="grid gap-2 sm:grid-cols-2">{teamQuery.data?.map(member=><label key={member.id} className="flex gap-2 text-sm"><input type="checkbox" checked={(form.watch("teamMemberIds")??[]).includes(member.id)} onChange={e=>{const ids=form.getValues("teamMemberIds")??[];form.setValue("teamMemberIds",e.target.checked?[...ids,member.id]:ids.filter(id=>id!==member.id),{shouldDirty:true});}}/>{cmsPlainText(member.name)}</label>)}</div><Button type="button" variant="outline" size="sm" onClick={()=>form.setValue("teamMemberIds",[],{shouldDirty:true})}>No mostrar equipo relacionado</Button><Button type="button" variant="ghost" size="sm" onClick={()=>form.setValue("teamMemberIds",null,{shouldDirty:true})}>Usar relación anterior</Button></fieldset>
                     <div className="flex justify-end gap-2 pt-4">

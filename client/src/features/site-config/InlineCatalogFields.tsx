@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfigFields } from "@/features/site-config/ConfigFields";
 import { adminApiRequest } from "@/lib/adminAuth";
 import { useToast } from "@/hooks/use-toast";
+import { notifyCmsSaved } from "@/hooks/useCmsContent";
 import type { CmsValue } from "@shared/cms";
 
 type CatalogKind = "practice" | "industry" | "team" | "news" | "job";
@@ -71,6 +72,7 @@ export function InlineCatalogFields({ kind }: { kind: CatalogKind }) {
     onSuccess: () => {
       setDraft(null);
       void queryClient.invalidateQueries({ queryKey: [entry.endpoint] });
+      notifyCmsSaved();
       toast({ title: "Ficha guardada" });
     },
   });

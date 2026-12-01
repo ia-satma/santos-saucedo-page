@@ -1,9 +1,10 @@
-import type { CmsSection } from "@shared/cms";
+import { cmsSections, type CmsSection } from "@shared/cms";
 
 export type CmsEditorTab = {
   section: CmsSection;
   label: string;
   description: string;
+  fields?: string[];
 };
 
 export type CmsEditorPage = {
@@ -19,7 +20,8 @@ export type CmsEditorPage = {
   tabs: CmsEditorTab[];
 };
 
-const tab = (section: CmsSection, label: string, description: string): CmsEditorTab => ({ section, label, description });
+const chromeFields = ["header", "search", "heroVideo", "toast", "langs", "footer.office", "footer.firm", "footer.legal", "footer.cookies", "footer.disclaimer", "footer.rights", "footer.creditLabel", "footer.creditUrl", "footer.adminLabel"];
+const tab = (section: CmsSection, label: string, description: string, fields = section === "chrome" ? chromeFields : undefined): CmsEditorTab => ({ section, label, description, ...(fields ? { fields } : {}) });
 
 export const cmsEditorPages: CmsEditorPage[] = [
   {
@@ -35,12 +37,12 @@ export const cmsEditorPages: CmsEditorPage[] = [
     tabs: [
       tab("home", "Inicio", "Hero, frase principal y bloques destacados"),
       tab("layout", "Secciones visibles", "Orden y visibilidad de bloques"),
-      tab("media", "Medios", "Video, poster, logos y fotografías"),
+      tab("media", "Medios", "Video, poster, logos y fotografías de la portada", ["brand", "hero", "photos.fachada", "photos.salaJuntas"]),
       tab("links", "Enlaces y botones", "Destinos de llamadas a la acción"),
-      tab("heroLabels", "Etiquetas", "Textos breves sobre los títulos"),
-      tab("chrome", "Menú y pie", "Nombres visibles del sitio"),
+      tab("navigation", "Menú, submenús y pie", "Enlaces, etiquetas, orden y visibilidad compartidos por todo el sitio"),
+      tab("chrome", "Etiquetas compartidas", "Buscador, video, accesibilidad y textos del pie", ["header", "search", "heroVideo", "toast", "langs", "footer.office", "footer.firm", "footer.legal", "footer.cookies", "footer.disclaimer", "footer.rights", "footer.creditLabel", "footer.creditUrl", "footer.adminLabel"]),
       tab("contactData", "Datos del despacho", "Dirección, teléfonos y correos"),
-      tab("seo", "SEO", "Título y descripción para buscadores y compartir"),
+      tab("seo", "SEO", "Título y descripción para buscadores y compartir", ["home"]),
     ],
   },
   {
@@ -55,8 +57,9 @@ export const cmsEditorPages: CmsEditorPage[] = [
     manualId: "nuestra-firma",
     tabs: [
       tab("about", "Historia y valores", "Introducción, historia, cifras y principios"),
-      tab("v3", "Láminas visuales", "Láminas animadas, textos, medios y accesibilidad"),
-      tab("seo", "SEO", "Título y descripción de buscadores"),
+      tab("v3", "Láminas y medios compartidos", "Etiquetas compartidas de las láminas y fotografía del encabezado", ["media.about"]),
+      tab("media", "Fotografías", "Fotografías compartidas de la oficina", ["photos"]),
+      tab("seo", "SEO", "Título y descripción de buscadores", ["about"]),
     ],
   },
   {
@@ -72,11 +75,12 @@ export const cmsEditorPages: CmsEditorPage[] = [
     tabs: [
       tab("practices", "Portada", "Título, entradilla, tarjetas y medios"),
       tab("practice-services", "Servicios", "Qué hacemos en cada área"),
-      tab("practice-detail", "Fichas", "Etiquetas y textos de detalle"),
+      tab("practice-detail", "Fichas", "Etiquetas de perfiles y casos autorizados; los casos sin publicación aprobada no aparecen", ["ourTeam", "partners", "successCasesTitle", "successCasesSubtitle", "errorMessage", "featured", "client"]),
       tab("practice-names", "Idiomas", "Nombres por idioma"),
-      tab("v3", "Lámina Capacidad de reacción", "Contenido compartido con Nuestra firma; aparece al final de Prácticas"),
+      tab("about", "Lámina Capacidad de reacción", "Textos y etapas de la lámina al final de Prácticas", ["response"]),
+      tab("v3", "Láminas de las fichas y medios", "Textos, controles accesibles y medios de las prácticas", ["anatomia", "pagina", "figuras", "laminasVivas.comun.tools", "laminasVivas.comun.lamina", "laminasVivas.comun.lugar", "laminasVivas.comun.espera", "laminasVivas.comun.figura", "laminasVivas.comun.cta", "laminasVivas.placas.diagnostico", "laminasVivas.placas.despido", "laminasVivas.placas.compra", "laminasVivas.placas.estancias", "media.practices", "media.practiceDetails", "firma.lamina", "firma.lugar"]),
       tab("layout", "Visibilidad", "Bloques visibles de Prácticas"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("seo", "SEO", "Título y descripción para buscadores", ["practiceGroups"]),
     ],
   },
   {
@@ -91,9 +95,9 @@ export const cmsEditorPages: CmsEditorPage[] = [
     manualId: "industrias",
     tabs: [
       tab("industries", "Portada", "Introducción y textos del listado"),
-      tab("industry-detail", "Fichas", "Etiquetas de cada industria"),
+      tab("v3", "Fotografías de Industrias", "Fotografía del encabezado y referencias visuales del listado", ["media.industries", "pagina"]),
       tab("layout", "Visibilidad", "Bloques visibles de Industrias"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("seo", "SEO", "Título y descripción para buscadores", ["industries"]),
     ],
   },
   {
@@ -109,9 +113,10 @@ export const cmsEditorPages: CmsEditorPage[] = [
     tabs: [
       tab("team", "Portada", "Introducción y títulos del directorio"),
       tab("profile", "Perfiles", "Biografía, formación y contacto"),
+      tab("v3", "Carrusel y navegación", "Textos, pausa, reproducción y enlaces de los perfiles", ["socios", "perfil"]),
       tab("layout", "Visibilidad", "Bloques visibles de Socios y equipo"),
       tab("media", "Carrusel de colaboradores", "Fotos, orden, visibilidad, recorte y textos alternativos"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("seo", "SEO", "Título y descripción para buscadores", ["team"]),
     ],
   },
   {
@@ -130,7 +135,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
       tab("monitor-subscribe", "Suscripción", "Llamadas del formulario"),
       tab("news-detail", "Notas", "Etiquetas de cada publicación"),
       tab("layout", "Visibilidad", "Bloques visibles del Monitor"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("v3", "Navegación siguiente", "Etiqueta compartida al final de la página", ["pagina.next", "pagina.nextAria"]), tab("seo", "SEO", "Título y descripción para buscadores", ["news"]),
     ],
   },
   {
@@ -145,12 +150,15 @@ export const cmsEditorPages: CmsEditorPage[] = [
     manualId: "contacto",
     tabs: [
       tab("contact", "Contenido", "Títulos, instrucciones y estados"),
+      tab("v3", "Formulario, fotos y mapa", "Pasos del formulario, pies de foto, mapa y barra de contacto", ["contacto", "pagina.next", "pagina.nextAria"]),
+      tab("media", "Fotografías de Contacto", "Fotografías y orden del mosaico de Contacto", ["contactGallery", "photos"]),
+      tab("practice-short-names", "Nombres de prácticas del formulario", "Etiquetas compartidas de las prácticas en los idiomas adicionales"),
       tab("contactData", "Datos del despacho", "Dirección, teléfonos y correos"),
       tab("contact-consent", "Consentimiento", "Aviso y casillas del formulario"),
       tab("contact-feedback", "Respuestas", "Mensajes después del envío"),
-      tab("forms", "Controles del formulario", "Activación y mensajes cuando se pausa"),
+      tab("forms", "Controles del formulario", "Activación y mensajes cuando se pausa", ["contact"]),
       tab("layout", "Visibilidad", "Bloques visibles de Contacto"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("seo", "SEO", "Título y descripción para buscadores", ["contact"]),
     ],
   },
   {
@@ -169,7 +177,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
       tab("layout", "Visibilidad", "Bloques visibles de Oficinas"),
       tab("media", "Medios", "Fotografías de la oficina"),
       tab("contactData", "Datos del despacho", "Datos compartidos de contacto"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("v3", "Navegación siguiente", "Etiqueta compartida al final de la página", ["pagina.next", "pagina.nextAria"]), tab("seo", "SEO", "Título y descripción para buscadores", ["offices"]),
     ],
   },
   {
@@ -185,11 +193,12 @@ export const cmsEditorPages: CmsEditorPage[] = [
     tabs: [
       tab("careers", "Carreras", "Textos de reclutamiento"),
       tab("interns", "Pasantías", "Programa de prácticas profesionales"),
-      tab("forms", "Formularios", "Activación y mensajes públicos"),
+      tab("v3", "Carga del currículum", "Etiquetas del selector de archivos", ["px.elegirArchivo", "px.sinArchivo", "pagina.next", "pagina.nextAria"]),
+      tab("forms", "Formularios", "Activación y mensajes públicos", ["careers"]),
       tab("layout", "Visibilidad", "Bloques visibles de Carreras"),
       tab("media", "Medios", "Fotografías de Carreras"),
       tab("contactData", "Datos del despacho", "Datos compartidos de contacto"),
-      tab("seo", "SEO", "Título y descripción para buscadores"),
+      tab("seo", "SEO", "Título y descripción para buscadores", ["careers"]),
     ],
   },
   {
@@ -202,7 +211,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
     description: "Edita los textos del módulo y revisa los testimonios desde su bandeja de aprobación.",
     impact: "Afecta la página pública de testimonios",
     manualId: "testimonios",
-    tabs: [tab("testimonials", "Contenido", "Título, introducción y formulario"), tab("layout", "Visibilidad", "Bloques visibles de Testimonios"), tab("media", "Medios", "Imagen del encabezado"), tab("contactData", "Datos del despacho", "Datos compartidos de contacto"), tab("seo", "SEO", "Título y descripción para buscadores")],
+    tabs: [tab("testimonials", "Contenido", "Título, introducción y formulario"), tab("layout", "Visibilidad", "Bloques visibles de Testimonios"), tab("media", "Medios", "Imagen del encabezado"), tab("contactData", "Datos del despacho", "Datos compartidos de contacto"), tab("v3", "Navegación siguiente", "Etiqueta compartida al final de la página", ["pagina.next", "pagina.nextAria"]), tab("seo", "SEO", "Título y descripción para buscadores", ["testimonials","testimonialWrite"])],
   },
   {
     id: "media",
@@ -228,7 +237,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
     description: "Edita la página de Pasantías S&S y su llamada a postularse.",
     impact: "Afecta Pasantías S&S y sus postulaciones",
     manualId: "pasantias",
-    tabs: [tab("interns", "Pasantías", "Hero, postulación y mensajes del formulario"), tab("forms", "Formularios", "Controles y estados"), tab("contactData", "Datos del despacho", "Datos compartidos de contacto"), tab("seo", "SEO", "Título y descripción para buscadores")],
+    tabs: [tab("interns", "Pasantías", "Hero, postulación y mensajes del formulario"), tab("v3", "Carga del currículum", "Etiquetas del selector de archivos", ["px.elegirArchivo", "px.sinArchivo", "px.mezanineAlt", "pagina.next", "pagina.nextAria"]), tab("media", "Fotografía", "Fotografía compartida del entrepiso", ["photos.mezanine"]), tab("forms", "Formularios", "Controles y estados", ["careers"]), tab("contactData", "Datos del despacho", "Datos compartidos de contacto"), tab("seo", "SEO", "Título y descripción para buscadores", ["interns"])],
   },
   {
     id: "newsletter",
@@ -240,7 +249,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
     description: "Edita la suscripción al Monitor Laboral y sus mensajes.",
     impact: "Afecta el Boletín y sus formularios",
     manualId: "boletin",
-    tabs: [tab("newsletter", "Contenido", "Título, formulario y estados"), tab("forms", "Formularios", "Activación y estados"), tab("news-detail", "Notas relacionadas", "Etiquetas de notas relacionadas"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores")],
+    tabs: [tab("newsletter", "Contenido", "Título, formulario y estados"), tab("forms", "Formularios", "Activación y estados", ["newsletter", "unsubscribe"]), tab("news-detail", "Notas relacionadas", "Etiquetas de notas relacionadas"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("v3", "Navegación siguiente", "Etiqueta compartida al final de la página", ["pagina.next", "pagina.nextAria"]), tab("seo", "SEO", "Título y descripción para buscadores", ["newsletter"])],
   },
   {
     id: "privacy",
@@ -252,7 +261,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
     description: "Edita el Aviso de privacidad por bloques y por idioma.",
     impact: "Afecta el Aviso de privacidad y sus enlaces",
     manualId: "privacidad",
-    tabs: [tab("privacy", "Contenido", "Hero, texto legal y contacto"), tab("privacy-contact", "Contacto", "Texto de contacto del aviso"), tab("media", "Medios", "Imagen del encabezado"), tab("contactData", "Datos del despacho", "Datos compartidos de contacto"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores")],
+    tabs: [tab("privacy", "Contenido", "Hero, texto legal y contacto"), tab("privacy-contact", "Contacto", "Texto de contacto del aviso"), tab("v3", "Índice del documento", "Etiquetas de navegación del aviso", ["px.indice", "px.indiceLabel", "pagina.next", "pagina.nextAria"]), tab("media", "Medios", "Imagen del encabezado"), tab("contactData", "Datos del despacho", "Datos compartidos de contacto"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores", ["privacyPolicy"])],
   },
   {
     id: "terms",
@@ -264,7 +273,7 @@ export const cmsEditorPages: CmsEditorPage[] = [
     description: "Edita los Términos de uso por bloques y por idioma.",
     impact: "Afecta los Términos de uso y sus enlaces",
     manualId: "terminos",
-    tabs: [tab("terms", "Contenido", "Hero, texto legal y contacto"), tab("terms-contact", "Contacto", "Texto de contacto de los términos"), tab("media", "Medios", "Imagen del encabezado"), tab("contactData", "Datos compartidos", "Datos de contacto"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores")],
+    tabs: [tab("terms", "Contenido", "Hero, texto legal y contacto"), tab("terms-contact", "Contacto", "Texto de contacto de los términos"), tab("v3", "Índice del documento", "Etiquetas de navegación de los términos", ["px.indice", "px.indiceLabel", "pagina.next", "pagina.nextAria"]), tab("media", "Medios", "Imagen del encabezado"), tab("contactData", "Datos compartidos", "Datos de contacto"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores", ["terms"])],
   },
   {
     id: "not-found",
@@ -276,25 +285,27 @@ export const cmsEditorPages: CmsEditorPage[] = [
     description: "Edita la página que aparece cuando una ruta no existe.",
     impact: "Afecta la experiencia de rutas no encontradas",
     manualId: "pagina-no-encontrada",
-    tabs: [tab("not-found", "Contenido", "Título, texto y enlaces"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores")],
+    tabs: [tab("not-found", "Contenido", "Título, texto y enlaces"), tab("chrome", "Menú y pie", "Etiquetas compartidas"), tab("seo", "SEO", "Título y descripción para buscadores", ["notFound"])],
   },
 ];
 
-const sectionToPage = new Map<CmsSection, CmsEditorPage>();
-for (const page of cmsEditorPages) for (const item of page.tabs) sectionToPage.set(item.section, page);
-
 export function getCmsEditorPage(section: CmsSection): CmsEditorPage {
-  return sectionToPage.get(section) ?? {
-    id: section,
-    label: "Configuración del sitio",
+  const owners = cmsEditorPages.filter(page => page.tabs.some(item => item.section === section));
+  const dedicated = owners.find(page => page.tabs.length === 1);
+  if (dedicated) return dedicated;
+  if (owners.length === 1 && !["navigation", "chrome", "forms", "links", "contactData", "seo", "layout", "v3"].includes(section)) return owners[0];
+  const source = cmsSections.find(item => item.key === section);
+  return {
+    id: "configuracion",
+    label: source?.label ?? "Configuración del sitio",
     group: "Configuración",
-    description: "Edita esta configuración del sitio desde un espacio organizado.",
-    impact: "Puede afectar varias páginas públicas",
+    description: source?.help ?? "Edita esta configuración del sitio desde un espacio organizado.",
+    impact: owners.length ? `Contenido compartido por: ${owners.map(page => page.label).join(", ")}` : "Puede afectar varias páginas públicas",
     manualId: "configuracion",
-    path: "/",
+    path: source?.path ?? "/",
     aliases: [],
     blocks: ["Contenido"],
-    tabs: [{ section, label: "Contenido", description: "Campos editables de esta sección" }],
+    tabs: [tab(section, "Contenido", "Campos editables de esta sección")],
   };
 }
 

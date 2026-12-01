@@ -7,6 +7,8 @@ import { ExplicitAboutFields, ExplicitHomeFields, ExplicitPracticeFields } from 
 import { PageVisibilityPanel } from "@/features/site-config/PageVisibilityPanel";
 import { InlineCatalogFields } from "@/features/site-config/InlineCatalogFields";
 import { TeamMosaicFields } from "@/features/site-config/TeamMosaicFields";
+import { NavigationFields } from "@/features/site-config/NavigationFields";
+import type { SiteNavigation } from "@shared/siteControls";
 import { AdminPageHelp } from "@/components/admin/AdminPageHelp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAdminAuth, adminApiRequest } from "@/lib/adminAuth";
@@ -37,7 +39,8 @@ const catalogLinks: Record<string, { label: string; href: string }[]> = {
 };
 
 const sharedCmsLinks: { section: CmsSection; label: string; href: string; description: string }[] = [
-  { section: "chrome", label: "Menú y pie de página", href: "/admin/site-config/chrome", description: "Etiquetas que pueden aparecer en varias páginas." },
+  { section: "navigation", label: "Menú, submenús y enlaces del pie", href: "/admin/navigation", description: "Etiquetas, destinos, orden y visibilidad de los enlaces." },
+  { section: "chrome", label: "Etiquetas, buscador y textos del pie", href: "/admin/site-config/chrome", description: "Textos compartidos de navegación y accesibilidad." },
   { section: "contactData", label: "Datos del despacho", href: "/admin/site-config/contactData", description: "Dirección, teléfonos y correos compartidos." },
   { section: "media", label: "Biblioteca de medios", href: "/admin/media", description: "Imágenes, videos y documentos reutilizables." },
   { section: "links", label: "Enlaces y botones", href: "/admin/site-config/links", description: "Destinos usados por varias llamadas a la acción." },
@@ -166,7 +169,7 @@ export default function AdminPageEditor() {
 
   const updateSection = (section: string, next: CmsValue) => setDrafts((current) => ({ ...current, [section]: next }));
   const links = catalogLinks[page.id] ?? [];
-  const sharedLinks = sharedCmsLinks.filter((item) => sections.includes(item.section) && item.href !== `/admin/page/${page.id}`);
+  const sharedLinks = sharedCmsLinks.filter((item) => (sections.includes(item.section) || (item.section === "navigation" && sections.includes("chrome"))) && item.href !== `/admin/page/${page.id}`);
 
   return (
     <div className="cms-editor-page">
@@ -214,21 +217,27 @@ export default function AdminPageEditor() {
               const localized = isLanguageMap(content) && content[lang] !== undefined;
               const current = localized ? content[lang] : content;
               const update = (next: CmsValue) => updateSection(tab.section, localized ? { ...content, [lang]: next } : next);
+              const testimonialForms = tab.section === "testimonials" ? (content as Record<string, CmsValue>).form as Record<string, CmsValue> | undefined : undefined;
+              const formLanguage = testimonialForms && lang in testimonialForms ? lang : "en";
               const fields = tab.section === "home"
                 ? <ExplicitHomeFields value={current} onChange={update} />
+                : tab.section === "navigation"
+                  ? <NavigationFields value={current as unknown as SiteNavigation} onChange={next => update(next as unknown as CmsValue)} />
+                : tab.section === "about" && page.id === "practices"
+                  ? <ExplicitPracticeFields value={current} onChange={update} />
                 : tab.section === "about"
-                  ? <ExplicitAboutFields value={current} onChange={update} />
-                  : tab.section === "v3" && page.id === "practices"
-                    ? <ExplicitPracticeFields value={current} onChange={update} />
+                  ? <ExplicitAboutFields value={current} onChange={update} v3Value={(drafts.v3 as Record<string, CmsValue> | undefined)?.[lang]} onV3Change={next => updateSection("v3", { ...(drafts.v3 as Record<string, CmsValue>), [lang]: next })} />
                   : tab.section === "media" && page.id === "team"
-                    ? <><TeamMosaicFields value={current} onChange={update} language={lang} /><ConfigFields section={tab.section} value={current} onChange={update} path={localized ? [lang] : []} media excludeKeys={["teamMosaic"]} /></>
-                    : <ConfigFields section={tab.section} value={current} onChange={update} path={localized ? [lang] : []} media={tab.section === "media" || tab.section === "v3"} />;
+                    ? <TeamMosaicFields value={current} onChange={update} language={lang} />
+                    : tab.section === "testimonials" && testimonialForms
+                      ? <><ConfigFields section={tab.section} value={current} onChange={update} path={[lang]} /><fieldset className="mt-8 space-y-5 border-t pt-5"><legend className="text-lg font-semibold">Formulario de invitación</legend><p className="text-sm text-muted-foreground">Textos de la página «Escribir testimonio». {formLanguage !== lang ? "El formulario utiliza inglés en este idioma. Estos campos editan esa versión compartida en inglés." : "Se editan en el idioma seleccionado."}</p><ConfigFields section={tab.section} value={testimonialForms[formLanguage]} path={["form", formLanguage]} onChange={next => updateSection(tab.section, { ...(content as Record<string, CmsValue>), form: { ...testimonialForms, [formLanguage]: next } })} /></fieldset></>
+                    : <ConfigFields section={tab.section} value={current} onChange={update} path={localized ? [lang] : []} media={tab.section === "media" || tab.section === "v3"} includePaths={tab.fields} />;
               const blockKey = tabBlockKeys[page.id]?.[tab.label];
               const guide = getPageBlockMeta(page.id, blockKey || tab.section);
               if (tab.section === "layout") {
                 return <section id={`page-block-${index}`} key={`${tab.section}-${index}`} className="cms-editor-card mb-5 scroll-mt-6"><div className="cms-editor-section-intro"><div><h2>Visibilidad y orden</h2><p>Activa u oculta los bloques de esta página desde el panel de visibilidad. El orden y los límites que todavía necesitan edición aparecen debajo.</p><p className="cms-editor-section-guide"><strong>Dónde aparece:</strong> En esta página pública. Los cambios de visibilidad se guardan con «Guardar visibilidad».</p></div><span className="text-xs text-muted-foreground">Bloque {index + 1} de {page.tabs.length}</span></div><ConfigFields section={tab.section} value={current} onChange={update} path={localized ? [lang] : []} excludeKeys={["pages", "home"]} /></section>;
               }
-              return <section id={`page-block-${index}`} key={`${tab.section}-${index}`} className="cms-editor-card mb-5 scroll-mt-6"><div className="cms-editor-section-intro"><div><h2>{guide.label || tab.label}</h2><p>{tab.description}</p><p className="cms-editor-section-guide"><strong>Dónde aparece:</strong> {guide.where}. {guide.description}</p></div><span className="text-xs text-muted-foreground">Bloque {index + 1} de {page.tabs.length}</span></div>{fields}</section>;
+              return <section id={`page-block-${index}`} key={`${tab.section}-${index}`} className="cms-editor-card mb-5 scroll-mt-6"><div className="cms-editor-section-intro"><div><h2>{tab.label}</h2><p>{tab.description}</p><p className="cms-editor-section-guide"><strong>Dónde aparece:</strong> {guide.where}. {guide.description}</p></div><span className="text-xs text-muted-foreground">Bloque {index + 1} de {page.tabs.length}</span></div>{fields}</section>;
             })}
             {showPreview && previewSrc && <div className="cms-editor-card mt-5 p-0 overflow-hidden"><p className="p-4 text-sm text-muted-foreground">Vista previa privada del borrador actual. También funciona mientras esta página esté oculta al público. Los cambios no se publican hasta confirmar «Publicar cambios».</p><iframe title={`Vista previa de ${page.label}`} src={previewSrc} className="w-full h-[760px] border-t" /></div>}
           </div>

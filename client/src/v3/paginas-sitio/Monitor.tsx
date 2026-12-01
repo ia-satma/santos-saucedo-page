@@ -11,6 +11,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useCmsContent } from "@/hooks/useCmsContent";
+import { layoutDefaults } from "@/lib/cmsLightDefaults";
+import { pageVisibility } from "@/lib/pageVisibility";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTranslatedContent } from "@/hooks/useTranslatedContent";
 import { formatNewsDate } from "@/lib/newsDate";
@@ -127,12 +129,12 @@ function Nota({
         <Heading className="ps-nota__t" data-testid={testIds.title?.(item)} lang={titleIsSource ? "en" : undefined}>
           {/* El enlace cubre toda la tarjeta (::after); el titular se subraya al pasar */}
           <Link href={`/news/${item.slug}`} className="ps-nota__a inline-link">
-            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : title}
+            {titleIsSource ? <bdi lang="en" dir="ltr">{cmsText(title, false)}</bdi> : cmsText(title, false)}
           </Link>
         </Heading>
         {excerpt ? (
           <p className="ps-nota__p" data-testid={testIds.excerpt?.(item)} lang={excerptIsSource ? "en" : undefined}>
-            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : excerpt}
+            {excerptIsSource ? <bdi lang="en" dir="ltr">{cmsText(excerpt)}</bdi> : cmsText(excerpt)}
           </p>
         ) : null}
       </div>
@@ -165,7 +167,9 @@ export function MonitorNotas({
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, error } = useQuery<News[]>({ queryKey: ["/api/news"] });
+  const pageLayout = useCmsContent("layout", layoutDefaults);
+  const newsVisible = pageVisibility(pageLayout, "news").enabled;
+  const { data, isLoading, error } = useQuery<News[]>({ queryKey: ["/api/news"], enabled: newsVisible });
 
   // Solo lo publicado, del más reciente al más antiguo (con límite, primero las destacadas en portada)
   const items = useMemo(() => {
@@ -208,6 +212,7 @@ export function MonitorNotas({
     if (typeof document !== "undefined") document.getElementById("ps-mon-lista")?.scrollIntoView({ block: "start" });
   };
 
+  if (!newsVisible) return null;
   return (
     <div className="ps-mon">
       {(showFilters || showSearch) && !error && items.length > 0 ? (
@@ -342,7 +347,8 @@ export function MonitorSuscripcion({
 }) {
   const { language } = useLanguage();
   const t = useCmsContent("monitor-subscribe", MONITOR_SUBSCRIBE)[language] || MONITOR_SUBSCRIBE.en;
-  if (isStaticSite) return null;
+  const layout = useCmsContent("layout", layoutDefaults);
+  if (isStaticSite || !pageVisibility(layout, "newsletter").enabled) return null;
   return (
     <section className="ps-sus sobre-azul" data-testid={testId}>
       <figure className="ps-sus__foto" aria-hidden="true" data-testid={fotoTestId}>

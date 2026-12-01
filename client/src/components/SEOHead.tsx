@@ -412,6 +412,7 @@ interface SEOHeadProps {
   customImage?: string;
   /** Ruta canónica; por defecto, la ruta actual (sin la base de GitHub Pages) */
   customPath?: string;
+  noindex?: boolean;
 }
 
 export default function SEOHead({
@@ -421,6 +422,7 @@ export default function SEOHead({
   customDescription,
   customImage,
   customPath,
+  noindex = false,
 }: SEOHeadProps) {
   const [location] = useLocation();
   const liveChrome = useCmsContent("chrome", chrome26);
@@ -439,6 +441,7 @@ export default function SEOHead({
   useEffect(() => {
     const config = liveSEO[page];
     if (!config) return;
+    const excludeFromSearch = noindex || config.noindex || window.location.pathname.startsWith("/admin/preview/");
 
     const title = cmsPlainText(customTitle || config.title[language] || config.title.es);
     const description = cmsPlainText(customDescription || config.description[language] || config.description.es);
@@ -471,7 +474,7 @@ export default function SEOHead({
     };
 
     updateOrCreateMeta("description", description);
-    updateOrCreateMeta("robots", config.noindex || window.location.pathname.startsWith("/admin/preview/") ? "noindex, nofollow" : "index, follow");
+    updateOrCreateMeta("robots", excludeFromSearch ? "noindex, nofollow" : "index, follow");
 
     updateOrCreateMeta("og:title", title, true);
     updateOrCreateMeta("og:description", description, true);
@@ -496,7 +499,7 @@ export default function SEOHead({
       es: "es-MX", en: "en", de: "de", zh: "zh-CN", ko: "ko-KR",
       ja: "ja-JP", ar: "ar", ru: "ru", fr: "fr", it: "it",
     };
-    if (!config.noindex) {
+    if (!excludeFromSearch) {
       LANGS.forEach((altLanguage) => {
         const alternate = document.createElement("link");
         alternate.rel = "alternate";
@@ -518,7 +521,7 @@ export default function SEOHead({
     }
 
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (config.noindex) {
+    if (excludeFromSearch) {
       canonical?.remove();
     } else {
       if (!canonical) {
@@ -528,7 +531,7 @@ export default function SEOHead({
       }
       canonical.setAttribute("href", url);
     }
-  }, [page, language, customTitle, customDescription, customImage, customPath, location, integrations.siteUrl, liveSEO, liveChrome, officeName, media.brand.favicon, media.brand.name, media.brand.socialImage]);
+  }, [page, language, customTitle, customDescription, customImage, customPath, noindex, location, integrations.siteUrl, liveSEO, liveChrome, officeName, media.brand.favicon, media.brand.name, media.brand.socialImage]);
 
   return null;
 }

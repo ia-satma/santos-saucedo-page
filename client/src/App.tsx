@@ -131,7 +131,6 @@ const GalleryAdmin = lazy(() => import("@/pages/admin/GalleryAdmin"));
 function SkipLinks() {
   const { language } = useLanguage();
   const [location] = useLocation();
-  if(location.startsWith("/admin")&&!location.startsWith("/admin/preview/"))return null;
   
   const labels = {
     en: {
@@ -176,7 +175,9 @@ function SkipLinks() {
     },
   };
   
-  const t = labels[language as keyof typeof labels] || labels.en;
+  const editableLabels = useCmsContent("chrome", Object.fromEntries(Object.entries(labels).map(([code, header]) => [code, { header }])));
+  const t = editableLabels[language]?.header ?? labels.en;
+  if (location.startsWith("/admin") && !location.startsWith("/admin/preview/")) return null;
   
   // Los enlaces van en el idioma del visitante y lo declaran: en la portada en inglés,
   // <html> lleva lang="en" (Home.tsx) aunque el visitante haya elegido otro

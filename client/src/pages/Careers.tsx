@@ -1,3 +1,4 @@
+import { useSiteNavigation } from "@/components/home26/useSiteNavigation";
 import { cmsTextLabel } from "@/components/editorial/CmsText";
 import { cmsPlainText } from "@shared/cmsText";
 import { CmsText } from "@/components/editorial/CmsText";
@@ -23,7 +24,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { keepFirmName } from "@/lib/firmName";
 import type { LanguageCode } from "@shared/schema";
 import { V3Main, V3NextPage, V3PageHeader } from "@/v3/shared";
-import { BandaFoto, Flecha, nextLabel, useChrome, useFotoOficina } from "@/v3/paginas-extra/piezas";
+import { BandaFoto, Flecha, useChrome, useFotoOficina } from "@/v3/paginas-extra/piezas";
 import { Candidatura } from "@/v3/paginas-extra/Candidatura";
 
 // Vacantes abiertas. La redacción aprobada dice que hoy no hay ninguna: la lista va vacía en
@@ -33,21 +34,6 @@ type Position = { title: string; department: string; location: string; type: str
 // "Pasantías S&S" con espacio duro al pintarlo: el nombre del programa no se parte entre líneas
 // (en alemán quedaba "Pasantías" al final de una línea y "S&S" al principio de la siguiente)
 const keepProgramName = (text: string) => text.replace(/Pasantías S&S/g, "Pasantías\u00a0S&S").replace(/S&S Internships/g, "S&S\u00a0Internships");
-
-// Texto alternativo de la foto del área de trabajo: el mismo de /offices en cada idioma
-const workAreaAlt: Record<LanguageCode, string> = {
-  es: "Área de trabajo abierta de la oficina de Santos & Saucedo",
-  en: "Open work area at the Santos & Saucedo office",
-  de: "Offener Arbeitsbereich der Kanzlei Santos & Saucedo",
-  zh: "Santos & Saucedo办公室的开放式办公区",
-  ko: "Santos & Saucedo 사무실의 개방형 업무 공간",
-  ja: "Santos & Saucedoのオフィスのオープンな執務エリア",
-  ar: "مساحة عمل مفتوحة في مكتب Santos & Saucedo",
-  ru: "Открытая рабочая зона офиса Santos & Saucedo",
-  fr: "Espace de travail ouvert du bureau de Santos & Saucedo",
-  it: "Area di lavoro aperta della sede di Santos & Saucedo",
-};
-
 
 export default function Careers() {
   const layout = useCmsContent("layout", layoutDefaults);
@@ -264,13 +250,15 @@ export default function Careers() {
     },
   };
 
-  const editableContent = useCmsContent("careers", content);
+  const careerContent = Object.fromEntries(Object.entries(content).map(([lang, copy]) => [lang, { ...copy, positionsError: "" }]));
+  const editableContent = useCmsContent("careers", careerContent);
   const baseT = editableContent[language as keyof typeof content] || editableContent.en;
   const { data: jobs = [], isError: jobsError } = useQuery<JobOpening[]>({ queryKey: ["/api/jobs"] });
   const positions = jobs.map(j => ({ ...j, title: language === "es" ? j.titleEs : j.title, department: (language === "es" ? j.departmentEs : j.department) || "", location: (language === "es" ? j.locationEs : j.location) || "", description: language === "es" ? j.descriptionEs : j.description, type: jobTypes.find(type => type.value === j.type)?.[language === "es" ? "es" : "en"] || j.type }));
   const t = { ...baseT, applyEmail: siteDetails.recruitmentEmail, positions };
 
   const chrome = useChrome(language as LanguageCode);
+  const navigation = useSiteNavigation(language, chrome);
   const foto = useFotoOficina();
   // Correo de reclutamiento en dos piezas: se parte tras la arroba si la columna es estrecha
   const [emailUser, emailDomain] = t.applyEmail.split("@");
@@ -278,7 +266,7 @@ export default function Careers() {
   const mesaTrabajo = foto("mesaTrabajo", language as LanguageCode);
   // La banda de Pasantías S&S lleva la foto de la cabecera de su página (el mezanine)
   const mezanine = foto("mezanine", language as LanguageCode);
-  const contacto = chrome.nav.find((n) => n.href === "/contact")?.label ?? chrome.nav[5].label;
+  const contacto = navigation.labelFor("/contact", chrome.nav.find((n) => n.href === "/contact")?.label || "");
 
   if (pageHidden) return <div data-testid="page-hidden" aria-hidden="true" />;
 
@@ -292,7 +280,7 @@ export default function Careers() {
           <V3PageHeader
             id="px-carreras-h"
             img={areaTrabajo.src}
-            alt={keepFirmName(workAreaAlt[language as LanguageCode] ?? workAreaAlt.en)}
+            alt={areaTrabajo.alt}
             width={1536}
             height={1024}
             position="50% 60%"
@@ -339,7 +327,7 @@ export default function Careers() {
         </section>}
 
         {/* Pasantías S&S: la banda azul con foto del inicio de la demo; el título lleva a su página */}
-        {blockVisible(layout, "careers", "informacion") && <BandaFoto img={mezanine} labelledBy="px-pasantias-h" testId="section-internship">
+        {blockVisible(layout, "careers", "informacion") && pageVisibility(layout, "interns").enabled && <BandaFoto img={mezanine} labelledBy="px-pasantias-h" testId="section-internship">
           <h2 id="px-pasantias-h" className="sh-h2 px-banda__h" data-testid="text-internship-title">
             <Link className="px-banda__a" href="/careers/interns" data-testid="card-internship-cta">
               <span className="px-banda__t"><CmsText text={keepProgramName(t.internshipTitle)} allowLinks={false} /></span> <Flecha />
@@ -359,7 +347,7 @@ export default function Careers() {
                 )}
                 {jobsError && (
                   <p role="status" className="px-vac__error">
-                    {language === "es" ? "No se pudieron cargar las vacantes. Puede postularse por correo." : "Openings could not be loaded. You can apply by email."}
+                    <CmsText text={(t as typeof t & { positionsError?: string }).positionsError || (language === "es" ? "No se pudieron cargar las vacantes. Puede postularse por correo." : "Openings could not be loaded. You can apply by email.")} />
                   </p>
                 )}
                 {t.positions.length > 0 && (
@@ -367,7 +355,7 @@ export default function Careers() {
                     {t.positions.map((position, index) => (
                       <li key={index} className="px-vac__item" data-testid={`card-position-${index}`}>
                         <p className="sh-cap px-vac__meta">
-                          {[position.type, position.department, position.location].filter(Boolean).join(" · ")}
+                          {[position.type, position.department, position.location].filter(Boolean).map((text, i) => <span key={i}>{i > 0 ? " · " : ""}<CmsText text={text} /></span>)}
                         </p>
                         <h3 className="px-vac__t"><CmsText text={position.title} /></h3>
                         <p className="px-vac__p"><CmsText text={position.description} /></p>
@@ -408,7 +396,7 @@ export default function Careers() {
           </div>
         </section>}
 
-        <V3NextPage href="/contact" title={contacto} label={nextLabel(language as LanguageCode)} ariaLabel={cmsPlainText(t.heroTitle)} />
+        <V3NextPage href="/contact" title={contacto} ariaLabel={cmsPlainText(t.heroTitle)} />
       </V3Main>
 
       <Footer />

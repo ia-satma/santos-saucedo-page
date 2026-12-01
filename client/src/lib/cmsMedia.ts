@@ -154,6 +154,38 @@ export const mediaDefaults = {
     "/editorial/team-36.webp",
     "/editorial/team-37.webp"
   ],
+  "contactGallery": [
+    {
+      "slot": "fachada",
+      "photo": "fachada",
+      "enabled": true
+    },
+    {
+      "slot": "vestibulo",
+      "photo": "vestibulo",
+      "enabled": true
+    },
+    {
+      "slot": "sala",
+      "photo": "salaJuntas",
+      "enabled": true
+    },
+    {
+      "slot": "biblioteca",
+      "photo": "escalera",
+      "enabled": true
+    },
+    {
+      "slot": "escultura",
+      "photo": "escultura",
+      "enabled": true
+    },
+    {
+      "slot": "mezanine",
+      "photo": "mezanine",
+      "enabled": true
+    }
+  ],
   "officeGallery": [
     {
       "photo": "recepcionGeneral",
