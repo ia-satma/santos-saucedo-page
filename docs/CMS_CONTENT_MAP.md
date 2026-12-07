@@ -94,4 +94,4 @@ La auditoría del [1 de diciembre de 2026](CMS_FRONTEND_AUDIT_2026-12-01.md) reg
 - Las pestañas compartidas usan `fields` para mostrar solo sus ramas de esa página; guardar conserva la sección completa. Menús y enlaces del pie se editan en `navigation`. Las etiquetas técnicas antiguas de `chrome.nav` no se presentan como el menú vigente.
 - Los redirects de Express priorizan el alias más específico: `/es/careers/interns` debe llegar a `/es/pasantias`, sin ser capturado por el prefijo de Carreras y conservando parámetros.
 
-El [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md) separa las comprobaciones locales, el código publicado y las verificaciones de producción pendientes.
+El [contexto vigente](CONTEXTO_ACTUAL_2026-12-07.md) separa las comprobaciones locales, el código publicado y las verificaciones de producción pendientes.

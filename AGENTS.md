@@ -2,7 +2,7 @@
 
 Estas reglas aplican a cualquier persona, agente o automatización que cambie este repositorio.
 
-Leer primero el [contexto operativo vigente](docs/CONTEXTO_ACTUAL_2026-12-01.md) y el [inventario frontend–CMS](docs/CMS_FRONTEND_AUDIT_2026-12-01.md). El editor vigente es por formularios; no reintroducir Puck.
+Leer primero el [contexto operativo vigente](docs/CONTEXTO_ACTUAL_2026-12-07.md) y el [inventario frontend–CMS](docs/CMS_FRONTEND_AUDIT_2026-12-01.md). El editor vigente es por formularios; no reintroducir Puck.
 
 ## Fuentes únicas de verdad
 

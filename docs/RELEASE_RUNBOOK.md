@@ -16,7 +16,7 @@
 npm run start:workspace
 ```
 
-Comprueba `/healthz`, `/readyz`, una ruta pública, `/admin/login` y la pantalla CMS afectada. Usa datos sintéticos para mutaciones. En la URL pública de Replit usa `/healthz/`: el 404 del edge para `/healthz` sin barra está registrado en el [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md).
+Comprueba `/healthz`, `/readyz`, una ruta pública, `/admin/login` y la pantalla CMS afectada. Usa datos sintéticos para mutaciones. En la URL pública de Replit usa `/healthz/`: el 404 del edge para `/healthz` sin barra está registrado en el [contexto vigente](CONTEXTO_ACTUAL_2026-12-07.md).
 
 ## Publicación Replit
 

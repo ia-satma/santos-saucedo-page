@@ -84,7 +84,7 @@ No se debe usar un snapshot de Pages para probar persistencia del CMS de Replit.
 
 ## Estado actual conocido
 
-- El corte operativo es el [1 de diciembre de 2026](CONTEXTO_ACTUAL_2026-12-01.md). El editor por páginas conserva formularios explícitos y campos estructurados acotados con `fields`; el directorio técnico queda como respaldo. Puck está retirado.
+- El corte operativo es el [7 de diciembre de 2026](CONTEXTO_ACTUAL_2026-12-07.md). El editor por páginas conserva formularios explícitos y campos estructurados acotados con `fields`; el directorio técnico queda como respaldo. Puck está retirado.
 - La [auditoría frontend–CMS](CMS_FRONTEND_AUDIT_2026-12-01.md) registra fuentes y consumidores de todas las rutas activas y sus fichas. Las páginas legales, Pasantías y Boletín tienen gates de bloque y casos integrados de ocultar/reactivar.
 - Contacto usa `media.contactGallery` para seis referencias; las láminas activas se editan en `about.response` y `v3.laminasVivas`; las fichas conservan fuentes de catálogo. No duplicar estos datos en un renderer alternativo.
 - La cobertura integrada no equivale a editar manualmente cada campo de producción. La comprobación autenticada del panel publicado y la matriz de navegadores pendiente están indicadas en el contexto vigente.

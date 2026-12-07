@@ -1,5 +1,7 @@
 # Contexto actual — Santos & Saucedo
 
+> Base histórica de arquitectura y cobertura. Para estado operativo, recuperación y pruebas posteriores, leer el [corte del 7 de diciembre](CONTEXTO_ACTUAL_2026-12-07.md).
+
 Fecha de corte: **1 de diciembre de 2026**, America/Monterrey. Responsable: equipo de mantenimiento del repositorio; verificación de este corte: Codex. Sustituye como referencia operativa los cortes de octubre y noviembre, que se conservan como historia.
 
 ## Repositorio y publicación comprobados

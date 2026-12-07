@@ -37,4 +37,4 @@ La presentación de cada campo se define en `shared/cmsTextPresentation.ts` y se
 
 Para una regresión completa, editar un título y un párrafo desde el CMS, guardar borrador, recargar, comprobar que no son públicos, publicar, verificar las rutas ES/EN y restaurar la versión anterior como borrador. Comprobar también móvil, RTL, enlaces y movimiento reducido.
 
-La [auditoría del 1 de diciembre](CMS_FRONTEND_AUDIT_2026-12-01.md) registra los consumidores activos y las pruebas realizadas. El [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md) distingue la edición real de cuatro bloques locales de la cobertura con fixtures y de la lectura en producción; no implica una edición manual de cada campo publicado.
+La [auditoría del 1 de diciembre](CMS_FRONTEND_AUDIT_2026-12-01.md) registra los consumidores activos y las pruebas realizadas. El [contexto vigente](CONTEXTO_ACTUAL_2026-12-07.md) distingue la edición real de cuatro bloques locales de la cobertura con fixtures y de la lectura en producción; no implica una edición manual de cada campo publicado.

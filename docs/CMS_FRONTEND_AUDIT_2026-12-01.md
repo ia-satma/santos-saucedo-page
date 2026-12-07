@@ -1,5 +1,7 @@
 # Cobertura del frontend en el CMS — 1 de diciembre de 2026
 
+> Evidencia de la auditoría original. El [cierre y contexto del 7 de diciembre](CONTEXTO_ACTUAL_2026-12-07.md) registra la revisión posterior, las correcciones y la publicación vigente.
+
 Se recorrieron las rutas públicas activas de `App.tsx`, sus fichas, aliases, componentes y fuentes de datos. Se conservaron el diseño, las animaciones, el CMS actual y sus catálogos. No se reintrodujo Puck.
 
 ## Resultado de la revisión

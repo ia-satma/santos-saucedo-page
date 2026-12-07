@@ -8,7 +8,8 @@
 | [CMS_CONTENT_MAP.md](CMS_CONTENT_MAP.md) | Páginas, bloques, fichas, aliases y fuentes |
 | [ENGINEERING_RULES.md](ENGINEERING_RULES.md) | Reglas para cambiar código, contenido y contratos |
 | [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md) | Workspace, pruebas, publicación y rollback |
-| [CONTEXTO_ACTUAL_2026-12-01.md](CONTEXTO_ACTUAL_2026-12-01.md) | Estado operativo vigente, código publicado, pruebas y pendientes |
+| [CONTEXTO_ACTUAL_2026-12-07.md](CONTEXTO_ACTUAL_2026-12-07.md) | Estado operativo vigente, recuperación, correcciones y QA |
+| [CONTEXTO_ACTUAL_2026-12-01.md](CONTEXTO_ACTUAL_2026-12-01.md) | Base de arquitectura y auditoría frontend–CMS de diciembre |
 | [CMS_FRONTEND_AUDIT_2026-12-01.md](CMS_FRONTEND_AUDIT_2026-12-01.md) | Cobertura por página, bloque, campo, fuente, editor y prueba |
 | [CMS_TEXT_FORMATTING.md](CMS_TEXT_FORMATTING.md) | Fuentes, formato editorial, guardado y validación |
 | [LETTERHEADS.md](LETTERHEADS.md) | Catálogo, carga y pruebas de hojas membretadas |
@@ -18,7 +19,7 @@
 
 ## Documentos históricos
 
-Los documentos con fecha de julio, octubre y noviembre conservan decisiones, evidencia y antecedentes. No son el estado operativo vigente. Antes de usarlos, confirma que la carpeta, el runtime, las rutas y el commit todavía coinciden con el [contexto vigente](CONTEXTO_ACTUAL_2026-12-01.md) y [ARCHITECTURE.md](ARCHITECTURE.md).
+Los documentos con fecha de julio, octubre y noviembre conservan decisiones, evidencia y antecedentes. No son el estado operativo vigente. Antes de usarlos, confirma que la carpeta, el runtime, las rutas y el commit todavía coinciden con el [contexto vigente](CONTEXTO_ACTUAL_2026-12-07.md) y [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Entre los documentos históricos están los de paridad CMS, pruebas de agentes, localización, investigación inicial, handoff y el contexto antiguo de GitHub Pages.
 
