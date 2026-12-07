@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildIndustryItems } from "../../client/src/lib/industryCatalog";
 import { parsePracticeText } from "../../client/src/lib/practiceText";
+import { getPracticeImageDimensions, PRACTICE_IMAGES } from "../../client/src/lib/practiceIndustryImages";
+import sharp from "sharp";
+import { fileURLToPath } from "node:url";
 import { firmPartners } from "../../client/src/v3/socios/partners";
 import { editableVivasTexto, vivasTexto } from "../../client/src/v3/practicas/vivas";
 import { cmsPlainText, serializeCmsText } from "../../shared/cmsText";
@@ -9,6 +12,19 @@ import type { IndustryGroup, TeamMember } from "../../shared/schema";
 
 const editorial = [{ id: "acero", nombre: "Acero", linea: "Anterior", lista: ["Lista anterior"], img: "/old.webp", w: 2000, h: 1333, pos: "42% 50%" }];
 const industry = (overrides: Partial<IndustryGroup> = {}): IndustryGroup => ({ id: "2", slug: "acero", slugEs: null, name: "Steel", nameEs: "Acero editado", description: "New summary", descriptionEs: "Resumen nuevo", fullDescription: "New details", fullDescriptionEs: "Detalle nuevo", imageUrl: "/new.webp", iconName: null, order: 3, published: true, ...overrides });
+
+test("practice image dimensions match versioned assets and never leak to a different CMS photograph", async () => {
+  for (const original of Object.values(PRACTICE_IMAGES)) {
+    for (const url of [original, original.replace(/\.webp$/, "-480.webp")]) {
+      const metadata = await sharp(fileURLToPath(new URL(`../../client/public${url}`, import.meta.url))).metadata();
+      assert.deepEqual(getPracticeImageDimensions(url), { width: metadata.width, height: metadata.height });
+      assert.deepEqual(getPracticeImageDimensions(`https://santos-saucedo.replit.app${url}?v=1`), getPracticeImageDimensions(url));
+    }
+  }
+  assert.equal(getPracticeImageDimensions("/media/public/media/new-landscape.webp"), undefined);
+  assert.equal(getPracticeImageDimensions("/v3/c-laboral.webp"), undefined);
+  assert.equal(getPracticeImageDimensions(null), undefined);
+});
 
 test("an empty, loading or entirely hidden catalog never resurrects editorial industries", () => {
   for (const catalog of [undefined, [], [industry({ published: false })]]) assert.deepEqual(buildIndustryItems(catalog, editorial, "es"), []);

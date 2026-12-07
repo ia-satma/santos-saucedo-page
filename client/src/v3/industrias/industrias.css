@@ -36,13 +36,12 @@
 }
 html.rm .v3 .mp[data-mp] .mp-pie{ display: none }
 
-/* ---- Teléfono: el letrero de la sede al norte («MONTERREY · SEDE») llegaba al borde derecho de la
-   pantalla (a 390 px quedaban 10 px; a 375 se partía como «MONTERREY ·» / «SEDE»; en inglés, «MONTERREY
-   OFFICE», igual). En el teléfono va siempre en dos renglones, sin el separador: «MONTERREY» / «SEDE». ---- */
-.v3[data-vista="industrias"] .mp-letrero-l{ white-space: nowrap }
+/* El mapa se comparte con Socios: en teléfono la sede usa dos renglones y deja margen al borde. */
+.v3 .mp[data-mp] .mp-letrero-l{ white-space: nowrap }
 @media (max-width: 699.98px){
-  .v3[data-vista="industrias"] .mp-letrero--norte .mp-letrero-l{ display: block }
-  .v3[data-vista="industrias"] .mp-letrero--norte .mp-letrero-sep{ display: none }
+  .v3 .mp[data-mp] .mp-letrero--norte{ max-width: calc(100% - var(--x) - 10px); white-space: normal; overflow-wrap: anywhere }
+  .v3 .mp[data-mp] .mp-letrero--norte .mp-letrero-l{ display: block; white-space: normal }
+  .v3 .mp[data-mp] .mp-letrero--norte .mp-letrero-sep{ display: none }
 }
 
 /* ---- Mapa con teclado: el plano es la lista de entidades. Foco visible del sitio (lima sobre azul, de

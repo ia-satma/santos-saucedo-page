@@ -17,6 +17,7 @@ import { home26 } from "@/components/home26/content";
 import { useV3Module, v3SrcSet, type V3Lang } from "@/v3/shared";
 import { homeCopyFor, PRACTICE_PHOTOS } from "./copy";
 import { usePracticeNames } from "@/lib/practiceNames";
+import { getPracticeImageDimensions } from "@/lib/practiceIndustryImages";
 import { initPracticas } from "./scripts";
 // La foto de cada cuadro en el teléfono (hm-bk-foto): también la usa la página de Prácticas
 import "./home.css";
@@ -27,9 +28,9 @@ const CUADRO_SIZES = "(max-width: 588px) 294px, 50vw";
 const FONDO_SIZES = "(max-width: 588px) 294px, (max-width: 767.98px) or (hover: none) or (pointer: coarse) 50vw, 1200px";
 const PRACTICE_IMAGE_RE = /^(.*\/editorial\/practice-(?:litigio|corporativo|laboral|migratorio))\.webp$/;
 
-function practiceSrcSet(src: string, width: number) {
+function practiceSrcSet(src: string, width?: number) {
   const match = PRACTICE_IMAGE_RE.exec(src);
-  return match ? `${match[1]}-480.webp 480w, ${src} 960w` : v3SrcSet(src, width);
+  return match ? `${match[1]}-480.webp 480w, ${src} 960w` : v3SrcSet(src, width ?? 0);
 }
 
 function practiceFallbackSrc(src: string) {
@@ -39,7 +40,7 @@ function practiceFallbackSrc(src: string) {
 }
 
 export type PracticeItem = {
-  slug: string; clave: string; name: string; summary: string; img?: string; w: number; h: number;
+  slug: string; clave: string; name: string; summary: string; img?: string; w?: number; h?: number;
   /** Fuera de ES/EN, el nombre o el resumen que se quedan en inglés lo declaran (lang="en") */
   nameLang?: string; summaryLang?: string;
 };
@@ -68,7 +69,9 @@ export function usePracticeItems(lang: V3Lang): PracticeItem[] {
       const ph = PRACTICE_PHOTOS[p.slug];
       const cmsImage = liveHome[language]?.media?.practices?.[ph?.clave ?? ""];
       const catalogImage = data?.find((group) => group.slug === p.slug)?.imageUrl;
-      return { ...p, clave: ph?.clave ?? `p${i}`, img: catalogImage || cmsImage || ph?.img, w: ph?.w ?? 2000, h: ph?.h ?? 1333 };
+      const img = catalogImage || cmsImage || ph?.img;
+      const dimensions = getPracticeImageDimensions(img);
+      return { ...p, clave: ph?.clave ?? `p${i}`, img, w: dimensions?.width ?? (img === ph?.img ? ph?.w : undefined), h: dimensions?.height ?? (img === ph?.img ? ph?.h : undefined) };
     });
   }, [data, isError, lang, language, liveHome, cmsPracticeName]);
 }

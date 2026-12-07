@@ -128,7 +128,8 @@ export function Recorrido({
                     return (
                       <figure key={`${f.src}-${i}`} className={`sh-ofi__f ps-rec__f${r < 1 ? " ps-rec__f--vertical" : ""}`} style={style}>
                         <div className="sh-ofi__m">
-                          <button type="button" className="ps-rec__btn" onClick={() => onAbrir(i)} aria-label={`${cmsPlainText(ampliar)}: ${cmsPlainText(f.alt)}`}>
+                          {/* Safari no enfoca el botón al pulsarlo: fijar el origen antes de abrir el diálogo. */}
+                          <button type="button" className="ps-rec__btn" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); onAbrir(i); }} aria-label={`${cmsPlainText(ampliar)}: ${cmsPlainText(f.alt)}`}>
                             <img
                               src={f.src}
                               srcSet={f.small !== f.src ? `${f.small} 768w, ${f.src} 1536w` : undefined}
@@ -179,10 +180,18 @@ export function FotoAmpliada({
   siguiente: string;
 }) {
   const foto = indice === null ? undefined : fotos[indice];
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Dialog open={foto !== undefined} onOpenChange={(open) => { if (!open) onCerrar(); }}>
       <DialogContent
         className="v3 ps-caja"
+        onOpenAutoFocus={() => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current?.isConnected) {
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") { event.preventDefault(); onPaso(-1); }
           if (event.key === "ArrowRight") { event.preventDefault(); onPaso(1); }

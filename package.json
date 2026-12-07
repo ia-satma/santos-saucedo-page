@@ -146,7 +146,7 @@
     "tw-animate-css": "^1.2.5",
     "vaul": "^1.1.2",
     "wouter": "^3.3.5",
-    "ws": "^8.18.0",
+    "ws": "^8.23.0",
     "zod": "4.6.7",
     "zod-validation-error": "5.0.0"
   },
@@ -191,8 +191,8 @@
     "proxy-addr": "2.0.8",
     "image-size": "2.1.0",
     "postcss-selector-parser": "6.1.5",
-    "glob": "14.0.5",
-    "minimatch": "11.0.8",
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
     "uuid": "11.1.1"
   }
 }
